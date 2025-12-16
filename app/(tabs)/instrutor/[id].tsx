@@ -1,0 +1,438 @@
+import { ThemedText } from "@/components/themed-text";
+import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import {
+  Image,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
+
+interface Instrutor {
+  id: string;
+  nome: string;
+  preco_hora: number;
+  precos_categoria: Record<string, number>;
+  nota_media: number;
+  verificado: boolean;
+  imagem: string;
+  tipo_carteira: string[];
+  distancia: number;
+  telefone?: string;
+}
+
+// Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
+const getAdultImageUrl = (
+  nome: string,
+  genero: "male" | "female" = "male"
+): string => {
+  const seed = nome.toLowerCase().replace(/\s+/g, "");
+  const hash = Math.abs(
+    seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  );
+  const id = (hash % 50) + 1;
+
+  if (genero === "female") {
+    return `https://randomuser.me/api/portraits/women/${id}.jpg`;
+  }
+  return `https://randomuser.me/api/portraits/men/${id}.jpg`;
+};
+
+const instrutoresMockados: Instrutor[] = [
+  {
+    id: "1",
+    nome: "João Silva",
+    preco_hora: 80,
+    precos_categoria: {
+      B: 80,
+      C: 90,
+    },
+    nota_media: 4.8,
+    verificado: true,
+    imagem: getAdultImageUrl("João Silva"),
+    tipo_carteira: ["B", "C"],
+    distancia: 2.5,
+    telefone: "5511999999999",
+  },
+  {
+    id: "2",
+    nome: "Maria Santos",
+    preco_hora: 75,
+    precos_categoria: {
+      A: 70,
+      B: 75,
+      ACC: 65,
+    },
+    nota_media: 4.9,
+    verificado: true,
+    imagem: getAdultImageUrl("Maria Santos", "female"),
+    tipo_carteira: ["A", "B", "ACC"],
+    distancia: 5.2,
+    telefone: "5511888888888",
+  },
+  {
+    id: "3",
+    nome: "Carlos Oliveira",
+    preco_hora: 90,
+    precos_categoria: {
+      B: 90,
+      D: 100,
+      E: 110,
+    },
+    nota_media: 4.7,
+    verificado: false,
+    imagem: getAdultImageUrl("Carlos Oliveira"),
+    tipo_carteira: ["B", "D", "E"],
+    distancia: 1.8,
+    telefone: "5511777777777",
+  },
+  {
+    id: "4",
+    nome: "Ana Costa",
+    preco_hora: 85,
+    precos_categoria: {
+      A: 80,
+      B: 85,
+    },
+    nota_media: 4.6,
+    verificado: true,
+    imagem: getAdultImageUrl("Ana Costa", "female"),
+    tipo_carteira: ["A", "B"],
+    distancia: 3.7,
+    telefone: "5511666666666",
+  },
+  {
+    id: "5",
+    nome: "Pedro Alves",
+    preco_hora: 70,
+    precos_categoria: {
+      B: 70,
+      C: 80,
+      D: 85,
+    },
+    nota_media: 4.5,
+    verificado: false,
+    imagem: getAdultImageUrl("Pedro Alves"),
+    tipo_carteira: ["B", "C", "D"],
+    distancia: 8.1,
+    telefone: "5511555555555",
+  },
+];
+
+export default function InstrutorDetalhesScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const instrutor = instrutoresMockados.find((i) => i.id === id);
+
+  if (!instrutor) {
+    return (
+      <View style={styles.container}>
+        <ThemedText>Instrutor não encontrado</ThemedText>
+      </View>
+    );
+  }
+
+  const renderStars = (nota: number) => {
+    const stars = [];
+    const fullStars = Math.floor(nota);
+    const hasHalfStar = nota % 1 >= 0.5;
+
+    for (let i = 0; i < 5; i++) {
+      if (i < fullStars) {
+        stars.push(<Ionicons key={i} name="star" size={20} color="#FFC300" />);
+      } else if (i === fullStars && hasHalfStar) {
+        stars.push(
+          <Ionicons key={i} name="star-half" size={20} color="#FFC300" />
+        );
+      } else {
+        stars.push(
+          <Ionicons key={i} name="star-outline" size={20} color="#FFC300" />
+        );
+      }
+    }
+    return stars;
+  };
+
+  const handleWhatsApp = () => {
+    if (instrutor.telefone) {
+      const message = `Olá ${instrutor.nome}, gostaria de saber mais sobre suas aulas!`;
+      const url = `https://wa.me/${
+        instrutor.telefone
+      }?text=${encodeURIComponent(message)}`;
+      Linking.openURL(url).catch((err) =>
+        console.error("Erro ao abrir WhatsApp:", err)
+      );
+    }
+  };
+
+  const handleChat = () => {
+    // Aqui você pode implementar a navegação para uma tela de chat
+    // Por enquanto, apenas um alerta
+    alert("Funcionalidade de chat em desenvolvimento");
+  };
+
+  return (
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* Header com botão voltar */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+        >
+          <Ionicons name="arrow-back" size={24} color="#000000" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Foto e informações principais */}
+      <View style={styles.profileSection}>
+        <View style={styles.imageContainer}>
+          <Image source={{ uri: instrutor.imagem }} style={styles.image} />
+          {instrutor.verificado && (
+            <View style={styles.verifiedBadge}>
+              <Ionicons name="checkmark-circle" size={24} color="#3498db" />
+            </View>
+          )}
+        </View>
+
+        <View style={styles.nameRow}>
+          <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
+          {instrutor.verificado && (
+            <Ionicons name="shield-checkmark" size={20} color="#3498db" />
+          )}
+        </View>
+
+        <View style={styles.ratingRow}>
+          <View style={styles.starsContainer}>
+            {renderStars(instrutor.nota_media)}
+          </View>
+          <ThemedText style={styles.nota}>{instrutor.nota_media}</ThemedText>
+        </View>
+
+        <View style={styles.distanciaRow}>
+          <Ionicons name="location" size={18} color="#000000" />
+          <ThemedText style={styles.distancia}>
+            {instrutor.distancia.toFixed(1)} km de distância
+          </ThemedText>
+        </View>
+      </View>
+
+      {/* Carteiras */}
+      <View style={styles.section}>
+        <ThemedText style={styles.sectionTitle}>
+          Carteiras Disponíveis
+        </ThemedText>
+        <View style={styles.carteiraBadges}>
+          {instrutor.tipo_carteira.map((tipo) => (
+            <View key={tipo} style={styles.carteiraBadge}>
+              <ThemedText style={styles.carteiraText}>{tipo}</ThemedText>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Preços por categoria */}
+      <View style={styles.section}>
+        <ThemedText style={styles.sectionTitle}>
+          Preços por Categoria
+        </ThemedText>
+        {Object.entries(instrutor.precos_categoria).map(
+          ([categoria, preco]) => (
+            <View key={categoria} style={styles.precoRow}>
+              <View style={styles.categoriaBadge}>
+                <ThemedText style={styles.categoriaText}>
+                  {categoria}
+                </ThemedText>
+              </View>
+              <ThemedText style={styles.preco}>
+                R$ {preco.toFixed(2)}/hora
+              </ThemedText>
+            </View>
+          )
+        )}
+      </View>
+
+      {/* Botões de ação */}
+      <View style={styles.actionsSection}>
+        <TouchableOpacity
+          style={[styles.actionButton, styles.chatButton]}
+          onPress={handleChat}
+        >
+          <Ionicons name="chatbubble-ellipses" size={24} color="#FFFFFF" />
+          <ThemedText style={styles.actionButtonText}>Chat</ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, styles.whatsappButton]}
+          onPress={handleWhatsApp}
+        >
+          <Ionicons name="logo-whatsapp" size={24} color="#FFFFFF" />
+          <ThemedText style={styles.actionButtonText}>WhatsApp</ThemedText>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: 60,
+    paddingBottom: 16,
+  },
+  backButton: {
+    padding: 8,
+  },
+  profileSection: {
+    alignItems: "center",
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+  },
+  imageContainer: {
+    position: "relative",
+    marginBottom: 16,
+  },
+  image: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: "#F5F5F5",
+  },
+  verifiedBadge: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    width: 32,
+    height: 32,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+  },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  nome: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#000000",
+  },
+  ratingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  starsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+  },
+  nota: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#000000",
+  },
+  distanciaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  distancia: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#666666",
+  },
+  section: {
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderTopColor: "#E0E0E0",
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#000000",
+    marginBottom: 16,
+  },
+  carteiraBadges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  carteiraBadge: {
+    backgroundColor: "#FFC300",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#000000",
+  },
+  carteiraText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#000000",
+  },
+  precoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  categoriaBadge: {
+    backgroundColor: "#FFC300",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#000000",
+  },
+  categoriaText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#000000",
+  },
+  preco: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#FFC300",
+  },
+  actionsSection: {
+    paddingHorizontal: 24,
+    paddingVertical: 24,
+    gap: 12,
+  },
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    gap: 8,
+  },
+  chatButton: {
+    backgroundColor: "#3498db",
+  },
+  whatsappButton: {
+    backgroundColor: "#25D366",
+  },
+  actionButtonText: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+});

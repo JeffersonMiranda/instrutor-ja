@@ -1,6 +1,7 @@
 import LogoCarroEstrada from "@/components/logo-carro-estrada";
 import { ThemedText } from "@/components/themed-text";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import {
   FlatList,
   Image,
@@ -12,12 +13,14 @@ import {
 interface Instrutor {
   id: string;
   nome: string;
-  preco_hora: number;
+  preco_hora: number; // preço base/geral
+  precos_categoria: Record<string, number>; // preços por categoria de CNH
   nota_media: number;
   verificado: boolean;
   imagem: string;
   tipo_carteira: string[];
   distancia: number; // em km
+  telefone?: string; // telefone para WhatsApp
 }
 
 // Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
@@ -47,51 +50,79 @@ const instrutoresMockados: Instrutor[] = [
     id: "1",
     nome: "João Silva",
     preco_hora: 80,
+    precos_categoria: {
+      B: 80,
+      C: 90,
+    },
     nota_media: 4.8,
     verificado: true,
     imagem: getAdultImageUrl("João Silva"),
     tipo_carteira: ["B", "C"],
     distancia: 2.5,
+    telefone: "5511999999999",
   },
   {
     id: "2",
     nome: "Maria Santos",
     preco_hora: 75,
+    precos_categoria: {
+      A: 70,
+      B: 75,
+      ACC: 65,
+    },
     nota_media: 4.9,
     verificado: true,
     imagem: getAdultImageUrl("Maria Santos", "female"),
     tipo_carteira: ["A", "B", "ACC"],
     distancia: 5.2,
+    telefone: "5511888888888",
   },
   {
     id: "3",
     nome: "Carlos Oliveira",
     preco_hora: 90,
+    precos_categoria: {
+      B: 90,
+      D: 100,
+      E: 110,
+    },
     nota_media: 4.7,
     verificado: false,
     imagem: getAdultImageUrl("Carlos Oliveira"),
     tipo_carteira: ["B", "D", "E"],
     distancia: 1.8,
+    telefone: "5511777777777",
   },
   {
     id: "4",
     nome: "Ana Costa",
     preco_hora: 85,
+    precos_categoria: {
+      A: 80,
+      B: 85,
+    },
     nota_media: 4.6,
     verificado: true,
     imagem: getAdultImageUrl("Ana Costa", "female"),
     tipo_carteira: ["A", "B"],
     distancia: 3.7,
+    telefone: "5511666666666",
   },
   {
     id: "5",
     nome: "Pedro Alves",
     preco_hora: 70,
+    precos_categoria: {
+      B: 70,
+      C: 80,
+      D: 85,
+    },
     nota_media: 4.5,
     verificado: false,
     imagem: getAdultImageUrl("Pedro Alves"),
     tipo_carteira: ["B", "C", "D"],
     distancia: 8.1,
+    telefone: "5511555555555",
   },
 ];
 
@@ -122,7 +153,10 @@ export default function InstrutoresScreen() {
 
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
     return (
-      <TouchableOpacity style={styles.card}>
+      <TouchableOpacity
+        style={styles.card}
+        onPress={() => router.push(`/(tabs)/instrutor/${item.id}`)}
+      >
         <View style={styles.cardContent}>
           <View style={styles.imageContainer}>
             <Image source={{ uri: item.imagem }} style={styles.image} />
