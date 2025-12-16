@@ -3,6 +3,7 @@ import { ThemedTextInput } from "@/components/themed-text-input";
 import { ThemedView } from "@/components/themed-view";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -145,11 +146,7 @@ export default function LoginScreen() {
               <ThemedText style={styles.signUpText}>
                 Não tem uma conta?{" "}
               </ThemedText>
-              <TouchableOpacity
-                onPress={() =>
-                  Alert.alert("Cadastro", "Funcionalidade em desenvolvimento")
-                }
-              >
+              <TouchableOpacity onPress={() => router.push("/register")}>
                 <ThemedText type="link" style={styles.signUpLink}>
                   Cadastre-se
                 </ThemedText>
