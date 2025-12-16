@@ -1,4 +1,5 @@
 import { ThemedText } from "@/components/themed-text";
+import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -173,104 +174,107 @@ export default function InstrutorDetalhesScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header com botão voltar */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={24} color="#000000" />
-        </TouchableOpacity>
-      </View>
-
-      {/* Foto e informações principais */}
-      <View style={styles.profileSection}>
-        <View style={styles.imageContainer}>
-          <Image source={{ uri: instrutor.imagem }} style={styles.image} />
-          {instrutor.verificado && (
-            <View style={styles.verifiedBadge}>
-              <Ionicons name="checkmark-circle" size={24} color="#3498db" />
-            </View>
-          )}
+    <View style={styles.container}>
+      <UserHeader nome="Usuário" />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header com botão voltar */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-back" size={24} color="#000000" />
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.nameRow}>
-          <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
-          {instrutor.verificado && (
-            <Ionicons name="shield-checkmark" size={20} color="#3498db" />
-          )}
-        </View>
-
-        <View style={styles.ratingRow}>
-          <View style={styles.starsContainer}>
-            {renderStars(instrutor.nota_media)}
+        {/* Foto e informações principais */}
+        <View style={styles.profileSection}>
+          <View style={styles.imageContainer}>
+            <Image source={{ uri: instrutor.imagem }} style={styles.image} />
+            {instrutor.verificado && (
+              <View style={styles.verifiedBadge}>
+                <Ionicons name="checkmark-circle" size={24} color="#3498db" />
+              </View>
+            )}
           </View>
-          <ThemedText style={styles.nota}>{instrutor.nota_media}</ThemedText>
-        </View>
 
-        <View style={styles.distanciaRow}>
-          <Ionicons name="location" size={18} color="#000000" />
-          <ThemedText style={styles.distancia}>
-            {instrutor.distancia.toFixed(1)} km de distância
-          </ThemedText>
-        </View>
-      </View>
+          <View style={styles.nameRow}>
+            <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
+            {instrutor.verificado && (
+              <Ionicons name="shield-checkmark" size={20} color="#3498db" />
+            )}
+          </View>
 
-      {/* Carteiras */}
-      <View style={styles.section}>
-        <ThemedText style={styles.sectionTitle}>
-          Carteiras Disponíveis
-        </ThemedText>
-        <View style={styles.carteiraBadges}>
-          {instrutor.tipo_carteira.map((tipo) => (
-            <View key={tipo} style={styles.carteiraBadge}>
-              <ThemedText style={styles.carteiraText}>{tipo}</ThemedText>
+          <View style={styles.ratingRow}>
+            <View style={styles.starsContainer}>
+              {renderStars(instrutor.nota_media)}
             </View>
-          ))}
-        </View>
-      </View>
+            <ThemedText style={styles.nota}>{instrutor.nota_media}</ThemedText>
+          </View>
 
-      {/* Preços por categoria */}
-      <View style={styles.section}>
-        <ThemedText style={styles.sectionTitle}>
-          Preços por Categoria
-        </ThemedText>
-        {Object.entries(instrutor.precos_categoria).map(
-          ([categoria, preco]) => (
-            <View key={categoria} style={styles.precoRow}>
-              <View style={styles.categoriaBadge}>
-                <ThemedText style={styles.categoriaText}>
-                  {categoria}
+          <View style={styles.distanciaRow}>
+            <Ionicons name="location" size={18} color="#000000" />
+            <ThemedText style={styles.distancia}>
+              {instrutor.distancia.toFixed(1)} km de distância
+            </ThemedText>
+          </View>
+        </View>
+
+        {/* Carteiras */}
+        <View style={styles.section}>
+          <ThemedText style={styles.sectionTitle}>
+            Carteiras Disponíveis
+          </ThemedText>
+          <View style={styles.carteiraBadges}>
+            {instrutor.tipo_carteira.map((tipo) => (
+              <View key={tipo} style={styles.carteiraBadge}>
+                <ThemedText style={styles.carteiraText}>{tipo}</ThemedText>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Preços por categoria */}
+        <View style={styles.section}>
+          <ThemedText style={styles.sectionTitle}>
+            Preços por Categoria
+          </ThemedText>
+          {Object.entries(instrutor.precos_categoria).map(
+            ([categoria, preco]) => (
+              <View key={categoria} style={styles.precoRow}>
+                <View style={styles.categoriaBadge}>
+                  <ThemedText style={styles.categoriaText}>
+                    {categoria}
+                  </ThemedText>
+                </View>
+                <ThemedText style={styles.preco}>
+                  R$ {preco.toFixed(2)}/hora
                 </ThemedText>
               </View>
-              <ThemedText style={styles.preco}>
-                R$ {preco.toFixed(2)}/hora
-              </ThemedText>
-            </View>
-          )
-        )}
-      </View>
+            )
+          )}
+        </View>
 
-      {/* Botões de ação */}
-      <View style={styles.actionsSection}>
-        <TouchableOpacity
-          style={[styles.actionButton, styles.chatButton]}
-          onPress={handleChat}
-        >
-          <Ionicons name="chatbubble-ellipses" size={24} color="#FFFFFF" />
-          <ThemedText style={styles.actionButtonText}>Chat</ThemedText>
-        </TouchableOpacity>
+        {/* Botões de ação */}
+        <View style={styles.actionsSection}>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.chatButton]}
+            onPress={handleChat}
+          >
+            <Ionicons name="chatbubble-ellipses" size={24} color="#FFFFFF" />
+            <ThemedText style={styles.actionButtonText}>Chat</ThemedText>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.actionButton, styles.whatsappButton]}
-          onPress={handleWhatsApp}
-        >
-          <Ionicons name="logo-whatsapp" size={24} color="#FFFFFF" />
-          <ThemedText style={styles.actionButtonText}>WhatsApp</ThemedText>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.whatsappButton]}
+            onPress={handleWhatsApp}
+          >
+            <Ionicons name="logo-whatsapp" size={24} color="#FFFFFF" />
+            <ThemedText style={styles.actionButtonText}>WhatsApp</ThemedText>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -283,7 +287,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingTop: 60,
+    paddingTop: 0,
     paddingBottom: 16,
   },
   backButton: {

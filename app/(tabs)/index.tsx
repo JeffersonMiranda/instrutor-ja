@@ -1,5 +1,5 @@
-import LogoCarroEstrada from "@/components/logo-carro-estrada";
 import { ThemedText } from "@/components/themed-text";
+import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -409,8 +409,7 @@ export default function InstrutoresScreen() {
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <LogoCarroEstrada width={80} height={80} color="#FFC300" />
-      <ThemedText style={styles.title}>Instrutores</ThemedText>
+      <UserHeader nome="Usuário" />
 
       {/* Botão Toggle Filtros */}
       <TouchableOpacity
@@ -471,6 +470,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
     gap: 12,
+    width: "100%",
   },
   title: {
     fontSize: 28,

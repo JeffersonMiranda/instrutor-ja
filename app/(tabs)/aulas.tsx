@@ -1,10 +1,12 @@
 import { ThemedText } from "@/components/themed-text";
+import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 export default function AulasScreen() {
   return (
     <View style={styles.container}>
+      <UserHeader nome="Usuário" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -34,7 +36,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 24,
-    paddingTop: 60,
+    paddingTop: 0,
   },
   header: {
     alignItems: "center",

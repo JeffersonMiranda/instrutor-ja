@@ -1,4 +1,5 @@
 import { ThemedText } from "@/components/themed-text";
+import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
@@ -26,14 +27,12 @@ export default function PerfilScreen() {
 
   return (
     <View style={styles.container}>
+      <UserHeader nome="Usuário" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View style={styles.avatarContainer}>
-            <Ionicons name="person" size={48} color="#000000" />
-          </View>
           <ThemedText style={styles.title}>Perfil</ThemedText>
           <ThemedText style={styles.subtitle}>
             Gerencie suas informações pessoais
@@ -76,7 +75,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 24,
-    paddingTop: 60,
+    paddingTop: 0,
   },
   header: {
     alignItems: "center",
