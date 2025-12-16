@@ -16,13 +16,28 @@ const getAdultImageUrl = (nome: string): string => {
   return `https://randomuser.me/api/portraits/women/${id}.jpg`;
 };
 
+// Função para obter saudação baseada no horário
+const getSaudacao = (): string => {
+  const hora = new Date().getHours();
+  if (hora >= 5 && hora < 12) {
+    return "Bom dia";
+  } else if (hora >= 12 && hora < 18) {
+    return "Boa tarde";
+  } else {
+    return "Boa noite";
+  }
+};
+
 export function UserHeader({ nome, foto }: UserHeaderProps) {
   const fotoUrl = foto || getAdultImageUrl(nome);
+  const saudacao = getSaudacao();
 
   return (
     <View style={styles.container}>
       <Image source={{ uri: fotoUrl }} style={styles.avatar} />
-      <ThemedText style={styles.greeting}>Olá, {nome}</ThemedText>
+      <ThemedText style={styles.greeting}>
+        {saudacao}, {nome}
+      </ThemedText>
     </View>
   );
 }
@@ -31,7 +46,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 24,
+    paddingHorizontal: 0,
     paddingTop: 0,
     paddingBottom: 12,
     backgroundColor: "#FFFFFF",

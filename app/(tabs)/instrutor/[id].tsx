@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
   },
   profileSection: {
     alignItems: "center",
-    paddingHorizontal: 24,
-    paddingBottom: 24,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   imageContainer: {
     position: "relative",
@@ -359,8 +359,8 @@ const styles = StyleSheet.create({
     color: "#666666",
   },
   section: {
-    paddingHorizontal: 24,
-    paddingVertical: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     borderTopWidth: 1,
     borderTopColor: "#E0E0E0",
   },
@@ -376,17 +376,17 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   carteiraBadge: {
-    backgroundColor: "#FFC300",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: "#CCCCCC",
+    backgroundColor: "transparent",
   },
   carteiraText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#000000",
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#666666",
   },
   precoRow: {
     flexDirection: "row",
@@ -397,17 +397,17 @@ const styles = StyleSheet.create({
     borderBottomColor: "#F0F0F0",
   },
   categoriaBadge: {
-    backgroundColor: "#FFC300",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 6,
+    borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: "#CCCCCC",
+    backgroundColor: "transparent",
   },
   categoriaText: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#000000",
+    fontWeight: "600",
+    color: "#666666",
   },
   preco: {
     fontSize: 18,
@@ -415,8 +415,8 @@ const styles = StyleSheet.create({
     color: "#FFC300",
   },
   actionsSection: {
-    paddingHorizontal: 24,
-    paddingVertical: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     gap: 12,
   },
   actionButton: {

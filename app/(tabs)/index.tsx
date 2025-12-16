@@ -1,5 +1,5 @@
+import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
-import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -409,8 +409,6 @@ export default function InstrutoresScreen() {
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <UserHeader nome="Usuário" />
-
       {/* Botão Toggle Filtros */}
       <TouchableOpacity
         style={styles.toggleFiltrosButton}
@@ -434,7 +432,7 @@ export default function InstrutoresScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer scrollable={false}>
       <FlatList
         data={instrutoresFiltrados}
         renderItem={renderInstrutorCard}
@@ -452,19 +450,15 @@ export default function InstrutoresScreen() {
           </View>
         }
       />
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
   scrollContent: {
-    padding: 24,
-    paddingTop: 60,
-    paddingBottom: 24,
+    paddingTop: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   header: {
     alignItems: "center",
@@ -585,17 +579,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   carteiraBadge: {
-    backgroundColor: "#FFC300",
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: "#CCCCCC",
+    backgroundColor: "transparent",
   },
   carteiraText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#000000",
+    fontWeight: "600",
+    color: "#666666",
   },
   preco: {
     fontSize: 16,
@@ -769,7 +763,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 60,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   emptyText: {
     fontSize: 16,

@@ -61,21 +61,18 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="pagamentos"
-        options={{
-          title: "Pagamentos",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="card" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="perfil"
         options={{
           title: "Perfil",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="instrutor/[id]"
+        options={{
+          href: null, // Oculta do menu inferior
         }}
       />
     </Tabs>

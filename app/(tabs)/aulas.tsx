@@ -1,43 +1,29 @@
+import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
-import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 export default function AulasScreen() {
   return (
-    <View style={styles.container}>
-      <UserHeader nome="Usuário" />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Ionicons name="book" size={64} color="#000000" />
-          <ThemedText style={styles.title}>Minhas Aulas</ThemedText>
-          <ThemedText style={styles.subtitle}>
-            Gerencie suas aulas e agendamentos
-          </ThemedText>
-        </View>
+    <ScreenContainer>
+      <View style={styles.header}>
+        <Ionicons name="book" size={64} color="#000000" />
+        <ThemedText style={styles.title}>Minhas Aulas</ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Gerencie suas aulas e agendamentos
+        </ThemedText>
+      </View>
 
-        <View style={styles.content}>
-          <ThemedText style={styles.sectionTitle}>
-            Você ainda não possui aulas agendadas
-          </ThemedText>
-        </View>
-      </ScrollView>
-    </View>
+      <View style={styles.content}>
+        <ThemedText style={styles.sectionTitle}>
+          Você ainda não possui aulas agendadas
+        </ThemedText>
+      </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
-  scrollContent: {
-    padding: 24,
-    paddingTop: 0,
-  },
   header: {
     alignItems: "center",
     marginBottom: 32,

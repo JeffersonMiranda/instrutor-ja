@@ -1,14 +1,8 @@
+import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
-import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function PerfilScreen() {
   const handleLogout = () => {
@@ -26,57 +20,43 @@ export default function PerfilScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <UserHeader nome="Usuário" />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <ThemedText style={styles.title}>Perfil</ThemedText>
-          <ThemedText style={styles.subtitle}>
-            Gerencie suas informações pessoais
-          </ThemedText>
+    <ScreenContainer>
+      <View style={styles.header}>
+        <ThemedText style={styles.title}>Perfil</ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Gerencie suas informações pessoais
+        </ThemedText>
+      </View>
+
+      <View style={styles.content}>
+        <View style={styles.menuItem}>
+          <Ionicons name="person-outline" size={24} color="#000000" />
+          <ThemedText style={styles.menuText}>Editar Perfil</ThemedText>
+          <Ionicons name="chevron-forward" size={24} color="#9E9E9E" />
         </View>
 
-        <View style={styles.content}>
-          <View style={styles.menuItem}>
-            <Ionicons name="person-outline" size={24} color="#000000" />
-            <ThemedText style={styles.menuText}>Editar Perfil</ThemedText>
-            <Ionicons name="chevron-forward" size={24} color="#9E9E9E" />
-          </View>
-
-          <View style={styles.menuItem}>
-            <Ionicons name="settings-outline" size={24} color="#000000" />
-            <ThemedText style={styles.menuText}>Configurações</ThemedText>
-            <Ionicons name="chevron-forward" size={24} color="#9E9E9E" />
-          </View>
-
-          <View style={styles.menuItem}>
-            <Ionicons name="help-circle-outline" size={24} color="#000000" />
-            <ThemedText style={styles.menuText}>Ajuda</ThemedText>
-            <Ionicons name="chevron-forward" size={24} color="#9E9E9E" />
-          </View>
-
-          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-            <Ionicons name="log-out-outline" size={24} color="#FFFFFF" />
-            <ThemedText style={styles.logoutText}>Sair</ThemedText>
-          </TouchableOpacity>
+        <View style={styles.menuItem}>
+          <Ionicons name="settings-outline" size={24} color="#000000" />
+          <ThemedText style={styles.menuText}>Configurações</ThemedText>
+          <Ionicons name="chevron-forward" size={24} color="#9E9E9E" />
         </View>
-      </ScrollView>
-    </View>
+
+        <View style={styles.menuItem}>
+          <Ionicons name="help-circle-outline" size={24} color="#000000" />
+          <ThemedText style={styles.menuText}>Ajuda</ThemedText>
+          <Ionicons name="chevron-forward" size={24} color="#9E9E9E" />
+        </View>
+
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={24} color="#FFFFFF" />
+          <ThemedText style={styles.logoutText}>Sair</ThemedText>
+        </TouchableOpacity>
+      </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
-  scrollContent: {
-    padding: 24,
-    paddingTop: 0,
-  },
   header: {
     alignItems: "center",
     marginBottom: 32,
