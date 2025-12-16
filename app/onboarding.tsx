@@ -61,7 +61,7 @@ export default function OnboardingScreen() {
           ) : (
             <Text style={styles.text}>
               {beforeHighlight}
-              <Text style={styles.highlight}>{item.highlightText}</Text>
+              <Text style={styles.highlight}> {item.highlightText} </Text>
               {afterHighlight}
             </Text>
           )}
@@ -71,11 +71,7 @@ export default function OnboardingScreen() {
   };
 
   const renderNextButton = () => {
-    return (
-      <View style={styles.buttonContainer}>
-        <Ionicons name="arrow-forward" size={24} color="#FFFFFF" />
-      </View>
-    );
+    return <Ionicons name="arrow-forward" size={28} color="#000000" />;
   };
 
   const renderDoneButton = () => {
@@ -90,100 +86,99 @@ export default function OnboardingScreen() {
   };
 
   const renderPrevButton = () => {
-    return (
-      <View style={styles.buttonContainer}>
-        <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-      </View>
-    );
+    return <Ionicons name="arrow-back" size={28} color="#000000" />;
   };
 
   return (
-    <AppIntroSlider
-      data={slides}
-      renderItem={renderItem}
-      renderNextButton={renderNextButton}
-      renderDoneButton={renderDoneButton}
-      renderPrevButton={renderPrevButton}
-      activeDotStyle={styles.activeDot}
-      dotStyle={styles.dot}
-      showPrevButton
-      onDone={() => router.replace("/login")}
-    />
+    <View style={styles.container}>
+      <AppIntroSlider
+        data={slides}
+        renderItem={renderItem}
+        renderNextButton={renderNextButton}
+        renderDoneButton={renderDoneButton}
+        renderPrevButton={renderPrevButton}
+        activeDotStyle={styles.activeDot}
+        dotStyle={styles.dot}
+        showPrevButton
+        onDone={() => router.replace("/login")}
+        bottomButton
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFC300",
+  },
   slide: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFC300",
     paddingHorizontal: 32,
-    paddingTop: 60,
-    paddingBottom: 100,
+    paddingVertical: 20,
   },
   iconContainer: {
-    marginBottom: 48,
+    marginBottom: 24,
     alignItems: "center",
     justifyContent: "center",
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#FFFFFF",
   },
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#34495e",
+    color: "#000000",
     textAlign: "center",
-    marginBottom: 24,
+    marginBottom: 16,
     paddingHorizontal: 20,
     lineHeight: 32,
   },
   textContainer: {
     paddingHorizontal: 20,
     alignItems: "center",
+    maxWidth: "100%",
   },
   text: {
     fontSize: 16,
-    color: "#34495e",
+    color: "#000000",
     textAlign: "center",
-    lineHeight: 24,
-    marginBottom: 12,
+    lineHeight: 22,
+    marginTop: 0,
   },
   highlight: {
-    color: "#FFC300",
+    color: "#000000",
     fontWeight: "700",
+    textDecorationLine: "underline",
   },
   alertBox: {
-    backgroundColor: "#FFC300",
+    backgroundColor: "#FFFFFF",
     padding: 16,
     borderRadius: 12,
-    marginBottom: 16,
+    marginBottom: 12,
     width: "100%",
+    borderWidth: 2,
+    borderColor: "#000000",
   },
   alertText: {
     fontSize: 16,
     color: "#000000",
-    fontWeight: "600",
+    fontWeight: "700",
     textAlign: "center",
-    lineHeight: 24,
-  },
-  buttonContainer: {
-    width: 44,
-    height: 44,
-    backgroundColor: "#FFC300",
-    borderRadius: 22,
-    justifyContent: "center",
-    alignItems: "center",
-    marginHorizontal: 8,
+    lineHeight: 22,
   },
   doneButton: {
-    backgroundColor: "#FFC300",
+    backgroundColor: "#FFFFFF",
     paddingVertical: 14,
     paddingHorizontal: 32,
     borderRadius: 25,
     marginHorizontal: 8,
+    borderWidth: 2,
+    borderColor: "#000000",
   },
   doneButtonText: {
     color: "#000000",
@@ -191,13 +186,14 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   activeDot: {
-    backgroundColor: "#FFC300",
+    backgroundColor: "#000000",
     width: 10,
     height: 10,
   },
   dot: {
-    backgroundColor: "#E0E0E0",
+    backgroundColor: "#000000",
     width: 8,
     height: 8,
+    opacity: 0.3,
   },
 });
