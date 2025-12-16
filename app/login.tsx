@@ -23,7 +23,7 @@ export default function LoginScreen() {
 
   const tintColor = useThemeColor({}, "tint");
   const backgroundColor = "#FFC300";
-  const textColor = useThemeColor({}, "text");
+  const textColor = "#000000";
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -183,10 +183,12 @@ const styles = StyleSheet.create({
   title: {
     marginBottom: 8,
     textAlign: "center",
+    color: "#000000",
   },
   subtitle: {
     textAlign: "center",
     opacity: 0.7,
+    color: "#000000",
   },
   form: {
     gap: 20,
@@ -221,6 +223,7 @@ const styles = StyleSheet.create({
   },
   forgotPasswordText: {
     fontSize: 14,
+    color: "#000000",
   },
   loginButton: {
     marginTop: 8,
@@ -241,9 +244,11 @@ const styles = StyleSheet.create({
   },
   signUpText: {
     fontSize: 14,
+    color: "#000000",
   },
   signUpLink: {
     fontSize: 14,
     fontWeight: "600",
+    color: "#000000",
   },
 });

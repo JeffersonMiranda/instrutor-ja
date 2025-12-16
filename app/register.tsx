@@ -26,7 +26,7 @@ export default function RegisterScreen() {
 
   const tintColor = useThemeColor({}, "tint");
   const backgroundColor = "#FFC300";
-  const textColor = useThemeColor({}, "text");
+  const textColor = "#000000";
 
   const handleRegister = async () => {
     if (
@@ -233,10 +233,12 @@ const styles = StyleSheet.create({
   title: {
     marginBottom: 8,
     textAlign: "center",
+    color: "#000000",
   },
   subtitle: {
     textAlign: "center",
     opacity: 0.7,
+    color: "#000000",
   },
   form: {
     gap: 20,
@@ -284,9 +286,11 @@ const styles = StyleSheet.create({
   },
   loginText: {
     fontSize: 14,
+    color: "#000000",
   },
   loginLink: {
     fontSize: 14,
     fontWeight: "600",
+    color: "#000000",
   },
 });
