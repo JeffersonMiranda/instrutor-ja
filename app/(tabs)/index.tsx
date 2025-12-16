@@ -96,6 +96,30 @@ const instrutoresMockados: Instrutor[] = [
 ];
 
 export default function InstrutoresScreen() {
+  const renderStars = (nota: number) => {
+    const stars = [];
+    const fullStars = Math.floor(nota);
+    const hasHalfStar = nota % 1 >= 0.5;
+
+    for (let i = 0; i < 5; i++) {
+      if (i < fullStars) {
+        // Estrela cheia
+        stars.push(<Ionicons key={i} name="star" size={16} color="#FFC300" />);
+      } else if (i === fullStars && hasHalfStar) {
+        // Meia estrela
+        stars.push(
+          <Ionicons key={i} name="star-half" size={16} color="#FFC300" />
+        );
+      } else {
+        // Estrela vazia
+        stars.push(
+          <Ionicons key={i} name="star-outline" size={16} color="#FFC300" />
+        );
+      }
+    }
+    return stars;
+  };
+
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
     return (
       <TouchableOpacity style={styles.card}>
@@ -115,7 +139,9 @@ export default function InstrutoresScreen() {
             </View>
 
             <View style={styles.ratingRow}>
-              <Ionicons name="star" size={16} color="#FFC300" />
+              <View style={styles.starsContainer}>
+                {renderStars(item.nota_media)}
+              </View>
               <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
             </View>
 
@@ -150,9 +176,7 @@ export default function InstrutoresScreen() {
     <View style={styles.header}>
       <LogoCarroEstrada width={80} height={80} color="#FFC300" />
       <ThemedText style={styles.title}>Instrutores</ThemedText>
-      <ThemedText style={styles.subtitle}>
-        Encontre os melhores instrutores para você
-      </ThemedText>
+
       <ThemedText style={styles.sectionTitle}>
         Instrutores Disponíveis
       </ThemedText>
@@ -262,6 +286,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     marginBottom: 8,
+  },
+  starsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
   },
   nota: {
     fontSize: 16,
