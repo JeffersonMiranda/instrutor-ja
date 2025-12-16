@@ -5,20 +5,21 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#000000",
-        tabBarInactiveTintColor: "#9E9E9E",
+        tabBarActiveTintColor: "#FFC300",
+        tabBarInactiveTintColor: "#666666",
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: "#FFC300",
-          borderTopWidth: 0,
-          elevation: 8,
+          backgroundColor: "#FFFFFF",
+          borderTopWidth: 1,
+          borderTopColor: "#E0E0E0",
+          elevation: 4,
           shadowColor: "#000",
           shadowOffset: {
             width: 0,
-            height: -2,
+            height: -1,
           },
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
           minHeight: 85,
           paddingBottom: 20,
           paddingTop: 8,

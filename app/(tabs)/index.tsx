@@ -8,6 +8,7 @@ import {
   FlatList,
   Image,
   Modal,
+  PanResponder,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -129,7 +130,7 @@ const instrutoresMockados: Instrutor[] = [
   },
 ];
 
-// Componente Slider customizado
+// Componente Slider customizado com PanResponder
 const CustomSlider = ({
   value,
   onValueChange,
@@ -151,7 +152,75 @@ const CustomSlider = ({
     setSliderWidth(event.nativeEvent.layout.width);
   };
 
+  const updateValue = (x: number) => {
+    if (sliderWidth === 0) return;
+    const newValue =
+      minimumValue + (x / sliderWidth) * (maximumValue - minimumValue);
+    const clampedValue = Math.max(
+      minimumValue,
+      Math.min(maximumValue, newValue)
+    );
+    onValueChange(Math.round(clampedValue));
+  };
+
+  const panResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (evt) => {
+      updateValue(evt.nativeEvent.locationX);
+    },
+    onPanResponderMove: (evt) => {
+      updateValue(evt.nativeEvent.locationX);
+    },
+  });
+
+  return (
+    <View style={[styles.sliderContainer, style]} onLayout={handleLayout}>
+      <View style={styles.sliderTrack} {...panResponder.panHandlers}>
+        <View style={[styles.sliderFill, { width: `${percentage}%` }]} />
+        <View
+          style={[
+            styles.sliderThumb,
+            { left: `${percentage}%`, marginLeft: -10 },
+          ]}
+        />
+      </View>
+    </View>
+  );
+};
+
+// Componente Range Slider (min e max)
+const RangeSlider = ({
+  minValue,
+  maxValue,
+  onMinChange,
+  onMaxChange,
+  minimumValue,
+  maximumValue,
+  style,
+}: {
+  minValue: number;
+  maxValue: number;
+  onMinChange: (value: number) => void;
+  onMaxChange: (value: number) => void;
+  minimumValue: number;
+  maximumValue: number;
+  style?: any;
+}) => {
+  const [sliderWidth, setSliderWidth] = useState(0);
+  const minPercentage =
+    ((minValue - minimumValue) / (maximumValue - minimumValue)) * 100;
+  const maxPercentage =
+    ((maxValue - minimumValue) / (maximumValue - minimumValue)) * 100;
+  const fillLeft = minPercentage;
+  const fillWidth = maxPercentage - minPercentage;
+
+  const handleLayout = (event: any) => {
+    setSliderWidth(event.nativeEvent.layout.width);
+  };
+
   const handlePress = (event: any) => {
+    if (sliderWidth === 0) return;
     const x = event.nativeEvent.locationX;
     const newValue =
       minimumValue + (x / sliderWidth) * (maximumValue - minimumValue);
@@ -159,17 +228,100 @@ const CustomSlider = ({
       minimumValue,
       Math.min(maximumValue, newValue)
     );
-    onValueChange(clampedValue);
+    const roundedValue = Math.round(clampedValue);
+
+    // Determina qual thumb mover baseado na proximidade
+    const distanceToMin = Math.abs(newValue - minValue);
+    const distanceToMax = Math.abs(newValue - maxValue);
+
+    if (distanceToMin < distanceToMax) {
+      if (roundedValue < maxValue) {
+        onMinChange(roundedValue);
+      }
+    } else {
+      if (roundedValue > minValue) {
+        onMaxChange(roundedValue);
+      }
+    }
   };
+
+  const updateMinValue = (x: number) => {
+    if (sliderWidth === 0) return;
+    const newValue =
+      minimumValue + (x / sliderWidth) * (maximumValue - minimumValue);
+    const clampedValue = Math.max(
+      minimumValue,
+      Math.min(maxValue - 1, newValue)
+    );
+    onMinChange(Math.round(clampedValue));
+  };
+
+  const updateMaxValue = (x: number) => {
+    if (sliderWidth === 0) return;
+    const newValue =
+      minimumValue + (x / sliderWidth) * (maximumValue - minimumValue);
+    const clampedValue = Math.max(
+      minValue + 1,
+      Math.min(maximumValue, newValue)
+    );
+    onMaxChange(Math.round(clampedValue));
+  };
+
+  const minPanResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (evt) => {
+      updateMinValue(evt.nativeEvent.locationX);
+    },
+    onPanResponderMove: (evt) => {
+      updateMinValue(evt.nativeEvent.locationX);
+    },
+  });
+
+  const maxPanResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (evt) => {
+      updateMaxValue(evt.nativeEvent.locationX);
+    },
+    onPanResponderMove: (evt) => {
+      updateMaxValue(evt.nativeEvent.locationX);
+    },
+  });
+
+  const trackPanResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (evt) => {
+      handlePress(evt);
+    },
+    onPanResponderMove: (evt) => {
+      handlePress(evt);
+    },
+  });
 
   return (
     <View style={[styles.sliderContainer, style]} onLayout={handleLayout}>
-      <View style={styles.sliderTrack}>
-        <View style={[styles.sliderFill, { width: `${percentage}%` }]} />
-        <TouchableOpacity
-          style={[styles.sliderThumb, { left: `${percentage}%` }]}
-          onPress={handlePress}
-          activeOpacity={1}
+      <View style={styles.sliderTrack} {...trackPanResponder.panHandlers}>
+        <View
+          style={[
+            styles.sliderFill,
+            { left: `${fillLeft}%`, width: `${fillWidth}%` },
+          ]}
+        />
+        <View
+          style={[
+            styles.sliderThumb,
+            { left: `${minPercentage}%`, marginLeft: -10 },
+          ]}
+          {...minPanResponder.panHandlers}
+        />
+        <View
+          style={[
+            styles.sliderThumb,
+            { left: `${maxPercentage}%`, marginLeft: -10 },
+          ]}
+          {...maxPanResponder.panHandlers}
         />
       </View>
     </View>
@@ -181,7 +333,8 @@ export default function InstrutoresScreen() {
   const [filtroDistancia, setFiltroDistancia] = useState<number>(5);
   const [filtroDistanciaAtivo, setFiltroDistanciaAtivo] = useState(false);
   const [filtroReview, setFiltroReview] = useState<number | null>(null);
-  const [filtroPreco, setFiltroPreco] = useState<number>(120);
+  const [filtroPrecoMin, setFiltroPrecoMin] = useState<number>(50);
+  const [filtroPrecoMax, setFiltroPrecoMax] = useState<number>(120);
 
   const filtrarInstrutores = () => {
     return instrutoresMockados.filter((instrutor) => {
@@ -195,8 +348,11 @@ export default function InstrutoresScreen() {
         return false;
       }
 
-      // Filtro por preço (preço máximo)
-      if (instrutor.preco_hora > filtroPreco) {
+      // Filtro por preço (faixa de preço)
+      if (
+        instrutor.preco_hora < filtroPrecoMin ||
+        instrutor.preco_hora > filtroPrecoMax
+      ) {
         return false;
       }
 
@@ -379,18 +535,22 @@ export default function InstrutoresScreen() {
                   Faixa de Preço
                 </ThemedText>
                 <View style={styles.precoRangeContainer}>
-                  <ThemedText style={styles.precoRangeText}>R$ 50</ThemedText>
+                  <ThemedText style={styles.precoRangeText}>
+                    R$ {filtroPrecoMin.toFixed(0)}
+                  </ThemedText>
                   <View style={styles.sliderWrapper}>
-                    <CustomSlider
-                      value={filtroPreco}
-                      onValueChange={setFiltroPreco}
+                    <RangeSlider
+                      minValue={filtroPrecoMin}
+                      maxValue={filtroPrecoMax}
+                      onMinChange={setFiltroPrecoMin}
+                      onMaxChange={setFiltroPrecoMax}
                       minimumValue={50}
                       maximumValue={120}
                       style={styles.slider}
                     />
                   </View>
                   <ThemedText style={styles.precoRangeText}>
-                    R$ {filtroPreco.toFixed(0)}
+                    R$ {filtroPrecoMax.toFixed(0)}
                   </ThemedText>
                 </View>
               </View>
