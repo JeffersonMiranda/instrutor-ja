@@ -2,6 +2,7 @@ import LogoCarroEstrada from "@/components/logo-carro-estrada";
 import { ThemedText } from "@/components/themed-text";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useState } from "react";
 import {
   FlatList,
   Image,
@@ -126,7 +127,84 @@ const instrutoresMockados: Instrutor[] = [
   },
 ];
 
+// Componente Slider customizado
+const CustomSlider = ({
+  value,
+  onValueChange,
+  minimumValue,
+  maximumValue,
+  style,
+}: {
+  value: number;
+  onValueChange: (value: number) => void;
+  minimumValue: number;
+  maximumValue: number;
+  style?: any;
+}) => {
+  const [sliderWidth, setSliderWidth] = useState(0);
+  const percentage =
+    ((value - minimumValue) / (maximumValue - minimumValue)) * 100;
+
+  const handleLayout = (event: any) => {
+    setSliderWidth(event.nativeEvent.layout.width);
+  };
+
+  const handlePress = (event: any) => {
+    const x = event.nativeEvent.locationX;
+    const newValue =
+      minimumValue + (x / sliderWidth) * (maximumValue - minimumValue);
+    const clampedValue = Math.max(
+      minimumValue,
+      Math.min(maximumValue, newValue)
+    );
+    onValueChange(clampedValue);
+  };
+
+  return (
+    <View style={[styles.sliderContainer, style]} onLayout={handleLayout}>
+      <View style={styles.sliderTrack}>
+        <View style={[styles.sliderFill, { width: `${percentage}%` }]} />
+        <TouchableOpacity
+          style={[styles.sliderThumb, { left: `${percentage}%` }]}
+          onPress={handlePress}
+          activeOpacity={1}
+        />
+      </View>
+    </View>
+  );
+};
+
 export default function InstrutoresScreen() {
+  const [mostrarFiltros, setMostrarFiltros] = useState(false);
+  const [filtroDistancia, setFiltroDistancia] = useState<number>(20);
+  const [filtroDistanciaAtivo, setFiltroDistanciaAtivo] = useState(false);
+  const [filtroReview, setFiltroReview] = useState<number | null>(null);
+  const [filtroPreco, setFiltroPreco] = useState<number>(100);
+  const [filtroPrecoAtivo, setFiltroPrecoAtivo] = useState(false);
+
+  const filtrarInstrutores = () => {
+    return instrutoresMockados.filter((instrutor) => {
+      // Filtro por distância
+      if (filtroDistanciaAtivo && instrutor.distancia > filtroDistancia) {
+        return false;
+      }
+
+      // Filtro por review (nota mínima)
+      if (filtroReview !== null && instrutor.nota_media < filtroReview) {
+        return false;
+      }
+
+      // Filtro por preço (preço máximo)
+      if (filtroPrecoAtivo && instrutor.preco_hora > filtroPreco) {
+        return false;
+      }
+
+      return true;
+    });
+  };
+
+  const instrutoresFiltrados = filtrarInstrutores();
+
   const renderStars = (nota: number) => {
     const stars = [];
     const fullStars = Math.floor(nota);
@@ -206,13 +284,152 @@ export default function InstrutoresScreen() {
     );
   };
 
+  const renderFiltros = () => {
+    if (!mostrarFiltros) return null;
+
+    return (
+      <View style={styles.filtrosContainer}>
+        <ThemedText style={styles.filtrosTitle}>Filtros</ThemedText>
+
+        {/* Filtro por Distância */}
+        <View style={styles.filtroSection}>
+          <View style={styles.filtroHeader}>
+            <ThemedText style={styles.filtroLabel}>
+              Distância: {filtroDistancia.toFixed(1)} km
+            </ThemedText>
+            <TouchableOpacity
+              style={[
+                styles.toggleSwitch,
+                filtroDistanciaAtivo && styles.toggleSwitchActive,
+              ]}
+              onPress={() => setFiltroDistanciaAtivo(!filtroDistanciaAtivo)}
+            >
+              <View
+                style={[
+                  styles.toggleCircle,
+                  filtroDistanciaAtivo && styles.toggleCircleActive,
+                ]}
+              />
+            </TouchableOpacity>
+          </View>
+          <CustomSlider
+            value={filtroDistancia}
+            onValueChange={setFiltroDistancia}
+            minimumValue={1}
+            maximumValue={20}
+            style={styles.slider}
+          />
+        </View>
+
+        {/* Filtro por Review */}
+        <View style={styles.filtroSection}>
+          <ThemedText style={styles.filtroLabel}>Avaliação Mínima</ThemedText>
+          <View style={styles.filtroButtons}>
+            {[
+              { label: "Todos", value: null },
+              { label: "4.5+", value: 4.5 },
+              { label: "4.0+", value: 4.0 },
+              { label: "3.5+", value: 3.5 },
+            ].map((opcao) => (
+              <TouchableOpacity
+                key={opcao.label}
+                style={[
+                  styles.filtroButton,
+                  filtroReview === opcao.value && styles.filtroButtonActive,
+                ]}
+                onPress={() => setFiltroReview(opcao.value)}
+              >
+                <ThemedText
+                  style={[
+                    styles.filtroButtonText,
+                    filtroReview === opcao.value &&
+                      styles.filtroButtonTextActive,
+                  ]}
+                >
+                  {opcao.label}
+                </ThemedText>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Filtro por Preço */}
+        <View style={styles.filtroSection}>
+          <View style={styles.filtroHeader}>
+            <ThemedText style={styles.filtroLabel}>
+              Preço Máximo: R$ {filtroPreco.toFixed(0)}/hora
+            </ThemedText>
+            <TouchableOpacity
+              style={[
+                styles.toggleSwitch,
+                filtroPrecoAtivo && styles.toggleSwitchActive,
+              ]}
+              onPress={() => setFiltroPrecoAtivo(!filtroPrecoAtivo)}
+            >
+              <View
+                style={[
+                  styles.toggleCircle,
+                  filtroPrecoAtivo && styles.toggleCircleActive,
+                ]}
+              />
+            </TouchableOpacity>
+          </View>
+          <CustomSlider
+            value={filtroPreco}
+            onValueChange={setFiltroPreco}
+            minimumValue={50}
+            maximumValue={120}
+            style={styles.slider}
+          />
+        </View>
+
+        {/* Botão Limpar Filtros */}
+        {(filtroDistanciaAtivo ||
+          filtroReview !== null ||
+          filtroPrecoAtivo) && (
+          <TouchableOpacity
+            style={styles.limparFiltrosButton}
+            onPress={() => {
+              setFiltroDistancia(20);
+              setFiltroDistanciaAtivo(false);
+              setFiltroReview(null);
+              setFiltroPreco(100);
+              setFiltroPrecoAtivo(false);
+            }}
+          >
+            <Ionicons name="close-circle" size={18} color="#000000" />
+            <ThemedText style={styles.limparFiltrosText}>
+              Limpar Filtros
+            </ThemedText>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  };
+
   const renderHeader = () => (
     <View style={styles.header}>
       <LogoCarroEstrada width={80} height={80} color="#FFC300" />
       <ThemedText style={styles.title}>Instrutores</ThemedText>
 
+      {/* Botão Toggle Filtros */}
+      <TouchableOpacity
+        style={styles.toggleFiltrosButton}
+        onPress={() => setMostrarFiltros(!mostrarFiltros)}
+      >
+        <Ionicons
+          name={mostrarFiltros ? "filter" : "filter-outline"}
+          size={20}
+          color="#000000"
+        />
+        <ThemedText style={styles.toggleFiltrosText}>
+          {mostrarFiltros ? "Ocultar Filtros" : "Mostrar Filtros"}
+        </ThemedText>
+      </TouchableOpacity>
+
+      {renderFiltros()}
       <ThemedText style={styles.sectionTitle}>
-        Instrutores Disponíveis
+        Instrutores Disponíveis ({instrutoresFiltrados.length})
       </ThemedText>
     </View>
   );
@@ -220,13 +437,21 @@ export default function InstrutoresScreen() {
   return (
     <View style={styles.container}>
       <FlatList
-        data={instrutoresMockados}
+        data={instrutoresFiltrados}
         renderItem={renderInstrutorCard}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="search-outline" size={48} color="#CCCCCC" />
+            <ThemedText style={styles.emptyText}>
+              Nenhum instrutor encontrado com os filtros selecionados
+            </ThemedText>
+          </View>
+        }
       />
     </View>
   );
@@ -379,5 +604,177 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 16,
+  },
+  toggleFiltrosButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    marginTop: 16,
+    marginBottom: 8,
+    backgroundColor: "#FFC300",
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "#000000",
+  },
+  toggleFiltrosText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#000000",
+  },
+  filtrosContainer: {
+    width: "100%",
+    marginTop: 12,
+    marginBottom: 16,
+    padding: 16,
+    backgroundColor: "#F9F9F9",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  filtrosTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#000000",
+    marginBottom: 16,
+  },
+  filtroSection: {
+    marginBottom: 20,
+  },
+  filtroHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  filtroLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#000000",
+    flex: 1,
+  },
+  sliderContainer: {
+    width: "100%",
+    height: 40,
+    justifyContent: "center",
+    paddingVertical: 10,
+  },
+  sliderTrack: {
+    width: "100%",
+    height: 4,
+    backgroundColor: "#E0E0E0",
+    borderRadius: 2,
+    position: "relative",
+  },
+  sliderFill: {
+    height: "100%",
+    backgroundColor: "#FFC300",
+    borderRadius: 2,
+    position: "absolute",
+    left: 0,
+  },
+  sliderThumb: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#FFC300",
+    borderWidth: 2,
+    borderColor: "#000000",
+    position: "absolute",
+    top: -8,
+    marginLeft: -10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    elevation: 5,
+  },
+  slider: {
+    width: "100%",
+  },
+  toggleSwitch: {
+    width: 50,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#E0E0E0",
+    justifyContent: "center",
+    paddingHorizontal: 2,
+  },
+  toggleSwitchActive: {
+    backgroundColor: "#FFC300",
+  },
+  toggleCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+  toggleCircleActive: {
+    transform: [{ translateX: 22 }],
+  },
+  filtroButtons: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  filtroButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  filtroButtonActive: {
+    backgroundColor: "#FFC300",
+    borderColor: "#000000",
+    borderWidth: 2,
+  },
+  filtroButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#666666",
+  },
+  filtroButtonTextActive: {
+    color: "#000000",
+    fontWeight: "700",
+  },
+  limparFiltrosButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    marginTop: 8,
+  },
+  limparFiltrosText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#000000",
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 60,
+    paddingHorizontal: 24,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: "#999999",
+    textAlign: "center",
+    marginTop: 16,
   },
 });
