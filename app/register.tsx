@@ -1,6 +1,6 @@
+import LogoCarroEstrada from "@/components/logo-carro-estrada";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedTextInput } from "@/components/themed-text-input";
-import { ThemedView } from "@/components/themed-view";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -12,6 +12,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  View,
 } from "react-native";
 
 export default function RegisterScreen() {
@@ -24,11 +25,16 @@ export default function RegisterScreen() {
   const [isLoading, setIsLoading] = useState(false);
 
   const tintColor = useThemeColor({}, "tint");
-  const backgroundColor = useThemeColor({}, "background");
+  const backgroundColor = "#FFC300";
   const textColor = useThemeColor({}, "text");
 
   const handleRegister = async () => {
-    if (!name.trim() || !email.trim() || !password.trim() || !confirmPassword.trim()) {
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !password.trim() ||
+      !confirmPassword.trim()
+    ) {
       Alert.alert("Erro", "Por favor, preencha todos os campos");
       return;
     }
@@ -72,21 +78,22 @@ export default function RegisterScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <ThemedView style={styles.content}>
+        <View style={[styles.content, { backgroundColor }]}>
           {/* Header */}
-          <ThemedView style={styles.header}>
+          <View style={styles.header}>
+            <LogoCarroEstrada width={120} height={120} color="#FFC300" />
             <ThemedText type="title" style={styles.title}>
               Criar Conta
             </ThemedText>
             <ThemedText style={styles.subtitle}>
               Preencha os dados para se cadastrar
             </ThemedText>
-          </ThemedView>
+          </View>
 
           {/* Form */}
-          <ThemedView style={styles.form}>
+          <View style={styles.form}>
             {/* Name Input */}
-            <ThemedView style={styles.inputContainer}>
+            <View style={styles.inputContainer}>
               <ThemedText style={styles.label}>Nome</ThemedText>
               <ThemedTextInput
                 placeholder="Seu nome completo"
@@ -97,10 +104,10 @@ export default function RegisterScreen() {
                 autoCorrect={false}
                 style={styles.input}
               />
-            </ThemedView>
+            </View>
 
             {/* Email Input */}
-            <ThemedView style={styles.inputContainer}>
+            <View style={styles.inputContainer}>
               <ThemedText style={styles.label}>Email</ThemedText>
               <ThemedTextInput
                 placeholder="seu@email.com"
@@ -112,12 +119,12 @@ export default function RegisterScreen() {
                 autoCorrect={false}
                 style={styles.input}
               />
-            </ThemedView>
+            </View>
 
             {/* Password Input */}
-            <ThemedView style={styles.inputContainer}>
+            <View style={styles.inputContainer}>
               <ThemedText style={styles.label}>Senha</ThemedText>
-              <ThemedView style={styles.passwordContainer}>
+              <View style={styles.passwordContainer}>
                 <ThemedTextInput
                   placeholder="Mínimo 6 caracteres"
                   value={password}
@@ -139,13 +146,13 @@ export default function RegisterScreen() {
                     color={textColor}
                   />
                 </TouchableOpacity>
-              </ThemedView>
-            </ThemedView>
+              </View>
+            </View>
 
             {/* Confirm Password Input */}
-            <ThemedView style={styles.inputContainer}>
+            <View style={styles.inputContainer}>
               <ThemedText style={styles.label}>Confirmar Senha</ThemedText>
-              <ThemedView style={styles.passwordContainer}>
+              <View style={styles.passwordContainer}>
                 <ThemedTextInput
                   placeholder="Digite a senha novamente"
                   value={confirmPassword}
@@ -162,13 +169,15 @@ export default function RegisterScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
                   <Ionicons
-                    name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
+                    name={
+                      showConfirmPassword ? "eye-off-outline" : "eye-outline"
+                    }
                     size={24}
                     color={textColor}
                   />
                 </TouchableOpacity>
-              </ThemedView>
-            </ThemedView>
+              </View>
+            </View>
 
             {/* Register Button */}
             <TouchableOpacity
@@ -185,7 +194,7 @@ export default function RegisterScreen() {
             </TouchableOpacity>
 
             {/* Login Link */}
-            <ThemedView style={styles.loginContainer}>
+            <View style={styles.loginContainer}>
               <ThemedText style={styles.loginText}>
                 Já tem uma conta?{" "}
               </ThemedText>
@@ -194,9 +203,9 @@ export default function RegisterScreen() {
                   Fazer login
                 </ThemedText>
               </TouchableOpacity>
-            </ThemedView>
-          </ThemedView>
-        </ThemedView>
+            </View>
+          </View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -219,6 +228,7 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 40,
     alignItems: "center",
+    gap: 16,
   },
   title: {
     marginBottom: 8,
@@ -238,6 +248,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     marginBottom: 4,
+    color: "#000000",
   },
   input: {
     width: "100%",
@@ -279,4 +290,3 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 });
-

@@ -1,6 +1,6 @@
+import LogoCarroEstrada from "@/components/logo-carro-estrada";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedTextInput } from "@/components/themed-text-input";
-import { ThemedView } from "@/components/themed-view";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -12,6 +12,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  View,
 } from "react-native";
 
 export default function LoginScreen() {
@@ -21,7 +22,7 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
 
   const tintColor = useThemeColor({}, "tint");
-  const backgroundColor = useThemeColor({}, "background");
+  const backgroundColor = "#FFC300";
   const textColor = useThemeColor({}, "text");
 
   const handleLogin = async () => {
@@ -56,21 +57,22 @@ export default function LoginScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <ThemedView style={styles.content}>
+        <View style={[styles.content, { backgroundColor }]}>
           {/* Header */}
-          <ThemedView style={styles.header}>
+          <View style={styles.header}>
+            <LogoCarroEstrada width={120} height={120} color="#FFC300" />
             <ThemedText type="title" style={styles.title}>
               Bem-vindo
             </ThemedText>
             <ThemedText style={styles.subtitle}>
               Faça login para continuar
             </ThemedText>
-          </ThemedView>
+          </View>
 
           {/* Form */}
-          <ThemedView style={styles.form}>
+          <View style={styles.form}>
             {/* Email Input */}
-            <ThemedView style={styles.inputContainer}>
+            <View style={styles.inputContainer}>
               <ThemedText style={styles.label}>Email</ThemedText>
               <ThemedTextInput
                 placeholder="seu@email.com"
@@ -82,12 +84,12 @@ export default function LoginScreen() {
                 autoCorrect={false}
                 style={styles.input}
               />
-            </ThemedView>
+            </View>
 
             {/* Password Input */}
-            <ThemedView style={styles.inputContainer}>
+            <View style={styles.inputContainer}>
               <ThemedText style={styles.label}>Senha</ThemedText>
-              <ThemedView style={styles.passwordContainer}>
+              <View style={styles.passwordContainer}>
                 <ThemedTextInput
                   placeholder="Digite sua senha"
                   value={password}
@@ -109,8 +111,8 @@ export default function LoginScreen() {
                     color={textColor}
                   />
                 </TouchableOpacity>
-              </ThemedView>
-            </ThemedView>
+              </View>
+            </View>
 
             {/* Forgot Password Link */}
             <TouchableOpacity
@@ -142,7 +144,7 @@ export default function LoginScreen() {
             </TouchableOpacity>
 
             {/* Sign Up Link */}
-            <ThemedView style={styles.signUpContainer}>
+            <View style={styles.signUpContainer}>
               <ThemedText style={styles.signUpText}>
                 Não tem uma conta?{" "}
               </ThemedText>
@@ -151,9 +153,9 @@ export default function LoginScreen() {
                   Cadastre-se
                 </ThemedText>
               </TouchableOpacity>
-            </ThemedView>
-          </ThemedView>
-        </ThemedView>
+            </View>
+          </View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -176,6 +178,7 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 40,
     alignItems: "center",
+    gap: 16,
   },
   title: {
     marginBottom: 8,
@@ -195,6 +198,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     marginBottom: 4,
+    color: "#000000",
   },
   input: {
     width: "100%",

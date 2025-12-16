@@ -21,7 +21,7 @@ export function ThemedTextInput({
     { light: lightColor, dark: darkColor },
     "text"
   );
-  const backgroundColor = useThemeColor({}, "background");
+  const backgroundColor = "#FFFFFF";
   const borderColor = useThemeColor(
     { light: lightBorderColor, dark: darkBorderColor },
     "icon"
