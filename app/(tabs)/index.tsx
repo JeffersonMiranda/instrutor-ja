@@ -11,6 +11,7 @@ import {
   PanResponder,
   StyleSheet,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
 
@@ -449,124 +450,132 @@ export default function InstrutoresScreen() {
         animationType="slide"
         onRequestClose={() => setMostrarFiltros(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {/* Header do Modal */}
-            <View style={styles.modalHeader}>
-              <ThemedText style={styles.modalTitle}>Filtrar busca</ThemedText>
-              <TouchableOpacity
-                onPress={() => setMostrarFiltros(false)}
-                style={styles.closeButton}
-              >
-                <Ionicons name="close" size={24} color="#000000" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.filtrosContainer}>
-              {/* Filtro por Distância */}
-              <View style={styles.filtroSection}>
-                <ThemedText style={styles.filtroLabel}>Distância</ThemedText>
-                <View style={styles.distanciaButtons}>
-                  {[5, 10, 20].map((dist) => (
-                    <TouchableOpacity
-                      key={dist}
-                      style={[
-                        styles.filtroOptionButton,
-                        filtroDistancia === dist &&
-                          styles.filtroOptionButtonActive,
-                      ]}
-                      onPress={() => {
-                        setFiltroDistancia(dist);
-                        setFiltroDistanciaAtivo(true);
-                      }}
-                    >
-                      <ThemedText
-                        style={[
-                          styles.filtroOptionText,
-                          filtroDistancia === dist &&
-                            styles.filtroOptionTextActive,
-                        ]}
-                      >
-                        {dist}km
-                      </ThemedText>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              {/* Filtro por Review */}
-              <View style={styles.filtroSection}>
-                <ThemedText style={styles.filtroLabel}>
-                  Avaliação Mínima
-                </ThemedText>
-                <View style={styles.filtroButtons}>
-                  {[
-                    { label: "Todos", value: null },
-                    { label: "4.5+", value: 4.5 },
-                    { label: "4.0+", value: 4.0 },
-                    { label: "3.5+", value: 3.5 },
-                  ].map((opcao) => (
-                    <TouchableOpacity
-                      key={opcao.label}
-                      style={[
-                        styles.filtroButton,
-                        filtroReview === opcao.value &&
-                          styles.filtroButtonActive,
-                      ]}
-                      onPress={() => setFiltroReview(opcao.value)}
-                    >
-                      <ThemedText
-                        style={[
-                          styles.filtroButtonText,
-                          filtroReview === opcao.value &&
-                            styles.filtroButtonTextActive,
-                        ]}
-                      >
-                        {opcao.label}
-                      </ThemedText>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              {/* Filtro por Preço */}
-              <View style={styles.filtroSection}>
-                <ThemedText style={styles.filtroLabel}>
-                  Faixa de Preço
-                </ThemedText>
-                <View style={styles.precoRangeContainer}>
-                  <ThemedText style={styles.precoRangeText}>
-                    R$ {filtroPrecoMin.toFixed(0)}
+        <TouchableWithoutFeedback onPress={() => setMostrarFiltros(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback onPress={() => {}}>
+              <View style={styles.modalContent}>
+                {/* Header do Modal */}
+                <View style={styles.modalHeader}>
+                  <ThemedText style={styles.modalTitle}>
+                    Filtrar busca
                   </ThemedText>
-                  <View style={styles.sliderWrapper}>
-                    <RangeSlider
-                      minValue={filtroPrecoMin}
-                      maxValue={filtroPrecoMax}
-                      onMinChange={setFiltroPrecoMin}
-                      onMaxChange={setFiltroPrecoMax}
-                      minimumValue={50}
-                      maximumValue={120}
-                      style={styles.slider}
-                    />
+                  <TouchableOpacity
+                    onPress={() => setMostrarFiltros(false)}
+                    style={styles.closeButton}
+                  >
+                    <Ionicons name="close" size={24} color="#000000" />
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.filtrosContainer}>
+                  {/* Filtro por Distância */}
+                  <View style={styles.filtroSection}>
+                    <ThemedText style={styles.filtroLabel}>
+                      Distância
+                    </ThemedText>
+                    <View style={styles.distanciaButtons}>
+                      {[5, 10, 20].map((dist) => (
+                        <TouchableOpacity
+                          key={dist}
+                          style={[
+                            styles.filtroOptionButton,
+                            filtroDistancia === dist &&
+                              styles.filtroOptionButtonActive,
+                          ]}
+                          onPress={() => {
+                            setFiltroDistancia(dist);
+                            setFiltroDistanciaAtivo(true);
+                          }}
+                        >
+                          <ThemedText
+                            style={[
+                              styles.filtroOptionText,
+                              filtroDistancia === dist &&
+                                styles.filtroOptionTextActive,
+                            ]}
+                          >
+                            {dist}km
+                          </ThemedText>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
                   </View>
-                  <ThemedText style={styles.precoRangeText}>
-                    R$ {filtroPrecoMax.toFixed(0)}
-                  </ThemedText>
-                </View>
-              </View>
-            </View>
 
-            {/* Botão Aplicar Filtros */}
-            <TouchableOpacity
-              style={styles.applyButton}
-              onPress={() => setMostrarFiltros(false)}
-            >
-              <ThemedText style={styles.applyButtonText}>
-                Aplicar Filtros
-              </ThemedText>
-            </TouchableOpacity>
+                  {/* Filtro por Review */}
+                  <View style={styles.filtroSection}>
+                    <ThemedText style={styles.filtroLabel}>
+                      Avaliação Mínima
+                    </ThemedText>
+                    <View style={styles.filtroButtons}>
+                      {[
+                        { label: "Todos", value: null },
+                        { label: "4.5+", value: 4.5 },
+                        { label: "4.0+", value: 4.0 },
+                        { label: "3.5+", value: 3.5 },
+                      ].map((opcao) => (
+                        <TouchableOpacity
+                          key={opcao.label}
+                          style={[
+                            styles.filtroButton,
+                            filtroReview === opcao.value &&
+                              styles.filtroButtonActive,
+                          ]}
+                          onPress={() => setFiltroReview(opcao.value)}
+                        >
+                          <ThemedText
+                            style={[
+                              styles.filtroButtonText,
+                              filtroReview === opcao.value &&
+                                styles.filtroButtonTextActive,
+                            ]}
+                          >
+                            {opcao.label}
+                          </ThemedText>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+
+                  {/* Filtro por Preço */}
+                  <View style={styles.filtroSection}>
+                    <ThemedText style={styles.filtroLabel}>
+                      Faixa de Preço
+                    </ThemedText>
+                    <View style={styles.precoRangeContainer}>
+                      <ThemedText style={styles.precoRangeText}>
+                        R$ {filtroPrecoMin.toFixed(0)}
+                      </ThemedText>
+                      <View style={styles.sliderWrapper}>
+                        <RangeSlider
+                          minValue={filtroPrecoMin}
+                          maxValue={filtroPrecoMax}
+                          onMinChange={setFiltroPrecoMin}
+                          onMaxChange={setFiltroPrecoMax}
+                          minimumValue={50}
+                          maximumValue={120}
+                          style={styles.slider}
+                        />
+                      </View>
+                      <ThemedText style={styles.precoRangeText}>
+                        R$ {filtroPrecoMax.toFixed(0)}
+                      </ThemedText>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Botão Aplicar Filtros */}
+                <TouchableOpacity
+                  style={styles.applyButton}
+                  onPress={() => setMostrarFiltros(false)}
+                >
+                  <ThemedText style={styles.applyButtonText}>
+                    Aplicar Filtros
+                  </ThemedText>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </Modal>
     );
   };
