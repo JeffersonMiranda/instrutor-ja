@@ -1,7 +1,7 @@
-import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
-import AppIntroSlider from "react-native-app-intro-slider";
-import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import AppIntroSlider from "react-native-app-intro-slider";
 
 const slides = [
   {
@@ -23,13 +23,14 @@ const slides = [
     title: "Pagamento Simples, sem Complicações",
     text: "Você paga o valor total diretamente ao instrutor no início da aula. Aceitamos Pix, dinheiro ou cartão (conforme o instrutor).",
     icon: "card",
-    highlightText: "Você paga o valor total diretamente ao instrutor no início da aula",
+    highlightText:
+      "Você paga o valor total diretamente ao instrutor no início da aula",
     isAlert: true,
   },
 ];
 
 export default function OnboardingScreen() {
-  const renderItem = ({ item }: { item: typeof slides[0] }) => {
+  const renderItem = ({ item }: { item: (typeof slides)[0] }) => {
     // Destacar o texto específico
     const parts = item.text.split(item.highlightText);
     const beforeHighlight = parts[0];
@@ -200,4 +201,3 @@ const styles = StyleSheet.create({
     height: 8,
   },
 });
-
