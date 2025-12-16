@@ -1,4 +1,3 @@
-import LogoCarroEstrada from "@/components/logo-carro-estrada";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
 import { Ionicons } from "@expo/vector-icons";
@@ -584,10 +583,6 @@ export default function InstrutoresScreen() {
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <LogoCarroEstrada width={80} height={80} color="#FFC300" />
-      <ThemedText style={styles.title}>Instrutores</ThemedText>
-
-      {/* Botão Toggle Filtros */}
       <TouchableOpacity
         style={styles.toggleFiltrosButton}
         onPress={() => setMostrarFiltros(true)}
