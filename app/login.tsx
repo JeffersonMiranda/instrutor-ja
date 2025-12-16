@@ -60,7 +60,7 @@ export default function LoginScreen() {
         <View style={[styles.content, { backgroundColor }]}>
           {/* Header */}
           <View style={styles.header}>
-            <LogoCarroEstrada width={120} height={120} color="#FFC300" />
+            <LogoCarroEstrada width={100} height={100} color="#FFC300" />
             <ThemedText type="title" style={styles.title}>
               Bem-vindo
             </ThemedText>
@@ -168,7 +168,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    padding: 20,
+    padding: 24,
+    paddingVertical: 32,
   },
   content: {
     width: "100%",
@@ -176,31 +177,36 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   header: {
-    marginBottom: 40,
+    marginBottom: 32,
     alignItems: "center",
-    gap: 16,
+    gap: 12,
   },
   title: {
-    marginBottom: 8,
+    marginBottom: 6,
     textAlign: "center",
     color: "#000000",
+    fontSize: 28,
+    fontWeight: "700",
+    letterSpacing: 0.5,
   },
   subtitle: {
     textAlign: "center",
-    opacity: 0.7,
-    color: "#000000",
+    color: "#333333",
+    fontSize: 15,
+    fontWeight: "400",
   },
   form: {
-    gap: 20,
+    gap: 24,
   },
   inputContainer: {
-    gap: 8,
+    gap: 10,
   },
   label: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "600",
-    marginBottom: 4,
-    color: "#000000",
+    marginBottom: 6,
+    color: "#1A1A1A",
+    letterSpacing: 0.3,
   },
   input: {
     width: "100%",
@@ -213,42 +219,55 @@ const styles = StyleSheet.create({
   },
   eyeIcon: {
     position: "absolute",
-    right: 12,
-    top: 12,
+    right: 16,
+    top: 16,
     zIndex: 1,
   },
   forgotPassword: {
     alignSelf: "flex-end",
-    marginTop: -8,
+    marginTop: -4,
   },
   forgotPasswordText: {
     fontSize: 14,
-    color: "#000000",
+    color: "#1A1A1A",
+    fontWeight: "500",
   },
   loginButton: {
-    marginTop: 8,
-    paddingVertical: 16,
-    borderRadius: 8,
+    marginTop: 12,
+    paddingVertical: 18,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 52,
+    minHeight: 56,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 4,
   },
   loginButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 17,
+    fontWeight: "700",
+    letterSpacing: 0.5,
   },
   signUpContainer: {
     flexDirection: "row",
     justifyContent: "center",
-    marginTop: 24,
+    marginTop: 28,
+    alignItems: "center",
   },
   signUpText: {
-    fontSize: 14,
-    color: "#000000",
+    fontSize: 15,
+    color: "#1A1A1A",
+    fontWeight: "400",
   },
   signUpLink: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#000000",
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#1A1A1A",
+    textDecorationLine: "underline",
   },
 });

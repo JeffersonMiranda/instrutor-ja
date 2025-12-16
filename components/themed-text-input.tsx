@@ -22,10 +22,14 @@ export function ThemedTextInput({
     "text"
   );
   const backgroundColor = "#FFFFFF";
-  const borderColor = useThemeColor(
-    { light: lightBorderColor, dark: darkBorderColor },
-    "icon"
-  );
+  const borderColor =
+    useThemeColor(
+      {
+        light: lightBorderColor || "#E0E0E0",
+        dark: darkBorderColor || "#424242",
+      },
+      "icon"
+    ) || "#E0E0E0";
 
   return (
     <TextInput
@@ -38,7 +42,7 @@ export function ThemedTextInput({
         },
         style,
       ]}
-      placeholderTextColor={borderColor}
+      placeholderTextColor="#9E9E9E"
       {...otherProps}
     />
   );
@@ -46,11 +50,19 @@ export function ThemedTextInput({
 
 const styles = StyleSheet.create({
   input: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
     fontSize: 16,
-    minHeight: 48,
+    minHeight: 56,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
 });
