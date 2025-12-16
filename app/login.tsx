@@ -26,25 +26,13 @@ export default function LoginScreen() {
   const textColor = "#000000";
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert("Erro", "Por favor, preencha todos os campos");
-      return;
-    }
-
-    if (!email.includes("@")) {
-      Alert.alert("Erro", "Por favor, insira um email válido");
-      return;
-    }
-
     setIsLoading(true);
 
-    // Simulação de login - substitua pela sua lógica de autenticação
+    // Navegação direta para a home (sem validação por enquanto)
     setTimeout(() => {
       setIsLoading(false);
-      // TODO: Navegar para a tela principal após login bem-sucedido
-      // router.replace("/home");
-      Alert.alert("Sucesso", "Login realizado com sucesso!");
-    }, 1000);
+      router.replace("/(tabs)");
+    }, 500);
   };
 
   return (
