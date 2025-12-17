@@ -2,6 +2,7 @@ import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
 import {
   Image,
   Linking,
@@ -10,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Calendar, DateData } from "react-native-calendars";
 
 interface Instrutor {
   id: string;
@@ -24,6 +26,15 @@ interface Instrutor {
   possui_veiculo: boolean;
   telefone?: string;
 }
+
+// Mock de disponibilidade (datas -> horários)
+// Nota: datas em formato YYYY-MM-DD (ISO) para o Calendar
+const DISPONIBILIDADE_MOCK: Record<string, string[]> = {
+  "2025-12-18": ["08:00", "10:00", "14:00", "16:00"],
+  "2025-12-19": ["09:00", "11:00", "15:00"],
+  "2025-12-21": ["08:00", "13:00", "17:00"],
+  "2025-12-23": ["10:00", "12:00", "18:00"],
+};
 
 // Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
 const getAdultImageUrl = (
@@ -131,6 +142,32 @@ const instrutoresMockados: Instrutor[] = [
 export default function InstrutorDetalhesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const instrutor = instrutoresMockados.find((i) => i.id === id);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+
+  const markedDates = useMemo(() => {
+    const marks: Record<string, any> = {};
+    Object.keys(DISPONIBILIDADE_MOCK).forEach((date) => {
+      marks[date] = {
+        marked: true,
+        dotColor: "#111111",
+      };
+    });
+
+    if (selectedDate) {
+      marks[selectedDate] = {
+        ...(marks[selectedDate] || {}),
+        selected: true,
+        selectedColor: "#111111",
+      };
+    }
+
+    return marks;
+  }, [selectedDate]);
+
+  const horariosDisponiveis = selectedDate
+    ? DISPONIBILIDADE_MOCK[selectedDate] || []
+    : [];
 
   if (!instrutor) {
     return (
@@ -268,6 +305,73 @@ export default function InstrutorDetalhesScreen() {
               </View>
             )
           )}
+        </View>
+
+        {/* Calendário / Disponibilidade */}
+        <View style={styles.section}>
+          <ThemedText style={styles.sectionTitle}>Disponibilidade</ThemedText>
+
+          <View style={styles.calendarContainer}>
+            <Calendar
+              markedDates={markedDates}
+              onDayPress={(day: DateData) => {
+                setSelectedDate(day.dateString);
+                setSelectedTime(null);
+              }}
+              theme={{
+                backgroundColor: "#FFFFFF",
+                calendarBackground: "#FFFFFF",
+                textSectionTitleColor: "#666666",
+                selectedDayBackgroundColor: "#111111",
+                selectedDayTextColor: "#FFFFFF",
+                todayTextColor: "#111111",
+                dayTextColor: "#111111",
+                textDisabledColor: "#CCCCCC",
+                dotColor: "#111111",
+                selectedDotColor: "#FFFFFF",
+                arrowColor: "#111111",
+                monthTextColor: "#111111",
+              }}
+            />
+          </View>
+
+          <View style={styles.horariosHeader}>
+            <ThemedText style={styles.horariosTitle}>Horários</ThemedText>
+            <ThemedText style={styles.horariosSubtitle}>
+              {selectedDate ? selectedDate : "Selecione uma data no calendário"}
+            </ThemedText>
+          </View>
+
+          {selectedDate && horariosDisponiveis.length === 0 && (
+            <ThemedText style={styles.horariosEmpty}>
+              Nenhum horário disponível para esta data
+            </ThemedText>
+          )}
+
+          <View style={styles.horariosGrid}>
+            {horariosDisponiveis.map((hora) => {
+              const active = selectedTime === hora;
+              return (
+                <TouchableOpacity
+                  key={hora}
+                  style={[
+                    styles.horarioPill,
+                    active && styles.horarioPillActive,
+                  ]}
+                  onPress={() => setSelectedTime(hora)}
+                >
+                  <ThemedText
+                    style={[
+                      styles.horarioText,
+                      active && styles.horarioTextActive,
+                    ]}
+                  >
+                    {hora}
+                  </ThemedText>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
         {/* Botões de ação */}
@@ -455,6 +559,59 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F5F5",
     borderWidth: 1,
     borderColor: "#E0E0E0",
+  },
+  calendarContainer: {
+    marginTop: 8,
+    borderRadius: 16,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  horariosHeader: {
+    marginTop: 16,
+    gap: 4,
+  },
+  horariosTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  horariosSubtitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#666666",
+  },
+  horariosEmpty: {
+    marginTop: 12,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#999999",
+  },
+  horariosGrid: {
+    marginTop: 12,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  horarioPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  horarioPillActive: {
+    backgroundColor: "#111111",
+    borderColor: "#111111",
+  },
+  horarioText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  horarioTextActive: {
+    color: "#FFFFFF",
   },
   actionsSection: {
     paddingHorizontal: 16,
