@@ -130,65 +130,6 @@ const instrutoresMockados: Instrutor[] = [
   },
 ];
 
-// Componente Slider customizado com PanResponder
-const CustomSlider = ({
-  value,
-  onValueChange,
-  minimumValue,
-  maximumValue,
-  style,
-}: {
-  value: number;
-  onValueChange: (value: number) => void;
-  minimumValue: number;
-  maximumValue: number;
-  style?: any;
-}) => {
-  const [sliderWidth, setSliderWidth] = useState(0);
-  const percentage =
-    ((value - minimumValue) / (maximumValue - minimumValue)) * 100;
-
-  const handleLayout = (event: any) => {
-    setSliderWidth(event.nativeEvent.layout.width);
-  };
-
-  const updateValue = (x: number) => {
-    if (sliderWidth === 0) return;
-    const newValue =
-      minimumValue + (x / sliderWidth) * (maximumValue - minimumValue);
-    const clampedValue = Math.max(
-      minimumValue,
-      Math.min(maximumValue, newValue)
-    );
-    onValueChange(Math.round(clampedValue));
-  };
-
-  const panResponder = PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: (evt) => {
-      updateValue(evt.nativeEvent.locationX);
-    },
-    onPanResponderMove: (evt) => {
-      updateValue(evt.nativeEvent.locationX);
-    },
-  });
-
-  return (
-    <View style={[styles.sliderContainer, style]} onLayout={handleLayout}>
-      <View style={styles.sliderTrack} {...panResponder.panHandlers}>
-        <View style={[styles.sliderFill, { width: `${percentage}%` }]} />
-        <View
-          style={[
-            styles.sliderThumb,
-            { left: `${percentage}%`, marginLeft: -10 },
-          ]}
-        />
-      </View>
-    </View>
-  );
-};
-
 // Componente Range Slider (min e max)
 const RangeSlider = ({
   minValue,
@@ -337,6 +278,25 @@ export default function InstrutoresScreen() {
   const [filtroPrecoMin, setFiltroPrecoMin] = useState<number>(50);
   const [filtroPrecoMax, setFiltroPrecoMax] = useState<number>(120);
 
+  const filtrosAtivosCount = (() => {
+    let count = 0;
+    if (filtroDistanciaAtivo) count += 1;
+    if (filtroReview !== null) count += 1;
+    // considera preço ativo quando não está no default
+    if (filtroPrecoMin !== 50 || filtroPrecoMax !== 120) count += 1;
+    return count;
+  })();
+
+  const clearAllFilters = () => {
+    setFiltroDistanciaMin(1);
+    setFiltroDistanciaMax(50);
+    setFiltroDistanciaAtivo(false);
+    setFiltroReview(null);
+    setFiltroPrecoMin(50);
+    setFiltroPrecoMax(120);
+    setMostrarFiltros(false);
+  };
+
   const filtrarInstrutores = () => {
     return instrutoresMockados.filter((instrutor) => {
       // Filtro por distância (range)
@@ -463,13 +423,26 @@ export default function InstrutoresScreen() {
             >
               {/* Header do Modal */}
               <View style={styles.modalHeader}>
-                <ThemedText style={styles.modalTitle}>Filtrar busca</ThemedText>
-                <TouchableOpacity
-                  onPress={() => setMostrarFiltros(false)}
-                  style={styles.closeButton}
-                >
-                  <Ionicons name="close" size={24} color="#000000" />
-                </TouchableOpacity>
+                <ThemedText style={styles.modalTitle}>Filtros</ThemedText>
+                <View style={styles.modalHeaderActions}>
+                  <TouchableOpacity
+                    onPress={clearAllFilters}
+                    style={styles.clearButton}
+                    accessibilityRole="button"
+                  >
+                    <ThemedText style={styles.clearButtonText}>
+                      Limpar
+                    </ThemedText>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setMostrarFiltros(false)}
+                    style={styles.closeButton}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="close" size={24} color="#000000" />
+                  </TouchableOpacity>
+                </View>
               </View>
 
               <View style={styles.filtrosContainer}>
@@ -583,18 +556,23 @@ export default function InstrutoresScreen() {
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <TouchableOpacity
-        style={styles.toggleFiltrosButton}
-        onPress={() => setMostrarFiltros(true)}
-      >
-        <Ionicons name="filter-outline" size={20} color="#000000" />
-        <ThemedText style={styles.toggleFiltrosText}>Filtrar</ThemedText>
-      </TouchableOpacity>
+      <View style={styles.headerRow}>
+        <ThemedText style={styles.sectionTitle}>
+          Instrutores Disponíveis ({instrutoresFiltrados.length})
+        </ThemedText>
+
+        <TouchableOpacity
+          style={styles.toggleFiltrosButton}
+          onPress={() => setMostrarFiltros(true)}
+        >
+          <Ionicons name="filter" size={16} color="#111111" />
+          <ThemedText style={styles.toggleFiltrosText}>
+            Filtros ({filtrosAtivosCount})
+          </ThemedText>
+        </TouchableOpacity>
+      </View>
 
       {renderFiltros()}
-      <ThemedText style={styles.sectionTitle}>
-        Instrutores Disponíveis ({instrutoresFiltrados.length})
-      </ThemedText>
     </View>
   );
 
@@ -628,10 +606,17 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   header: {
-    alignItems: "center",
+    alignItems: "stretch",
     marginBottom: 24,
     gap: 12,
     width: "100%",
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    gap: 12,
   },
   title: {
     fontSize: 28,
@@ -649,11 +634,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: "#000000",
     fontWeight: "700",
-    marginTop: 16,
-    marginBottom: 16,
-    paddingHorizontal: 4,
-    alignSelf: "flex-start",
-    width: "100%",
+    marginTop: 8,
+    marginBottom: 8,
+    flex: 1,
   },
   card: {
     width: "100%",
@@ -771,19 +754,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    marginTop: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 8,
     marginBottom: 8,
-    backgroundColor: "#FFC300",
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: "#000000",
+    backgroundColor: "#F2F2F2",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    alignSelf: "flex-start",
   },
   toggleFiltrosText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "700",
-    color: "#000000",
+    color: "#111111",
   },
   modalOverlay: {
     flex: 1,
@@ -807,8 +791,26 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#E0E0E0",
   },
+  modalHeaderActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   modalTitle: {
     fontSize: 20,
+    fontWeight: "700",
+    color: "#000000",
+  },
+  clearButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  clearButtonText: {
+    fontSize: 14,
     fontWeight: "700",
     color: "#000000",
   },
