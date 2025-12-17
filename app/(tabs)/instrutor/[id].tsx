@@ -2,7 +2,7 @@ import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Image,
   Linking,
@@ -24,16 +24,32 @@ interface Instrutor {
   tipo_carteira: string[];
   distancia: number;
   possui_veiculo: boolean;
+  disponibilidade: Record<string, string[]>;
   telefone?: string;
 }
 
-// Mock de disponibilidade (datas -> horários)
-// Nota: datas em formato YYYY-MM-DD (ISO) para o Calendar
-const DISPONIBILIDADE_MOCK: Record<string, string[]> = {
-  "2025-12-18": ["08:00", "10:00", "14:00", "16:00"],
-  "2025-12-19": ["09:00", "11:00", "15:00"],
-  "2025-12-21": ["08:00", "13:00", "17:00"],
-  "2025-12-23": ["10:00", "12:00", "18:00"],
+// Gera um mock novo por instrutor (não compartilhado entre instâncias)
+const makeDisponibilidadeMock = (seed: string): Record<string, string[]> => {
+  const hash = Math.abs(
+    seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  );
+  const pick = <T,>(arr: T[]): T => arr[hash % arr.length];
+
+  // pequenas variações por instrutor
+  const baseDates = ["2025-12-18", "2025-12-19", "2025-12-21", "2025-12-23"];
+  const timesA = ["08:00", "10:00", "14:00", "16:00"];
+  const timesB = ["09:00", "11:00", "15:00", "18:00"];
+  const timesC = ["07:30", "12:00", "13:30", "17:00"];
+
+  const t1 = pick([timesA, timesB, timesC]);
+  const t2 = pick([timesB, timesC, timesA]);
+
+  return {
+    [baseDates[0]]: [...t1],
+    [baseDates[1]]: [...t2].slice(0, 3),
+    [baseDates[2]]: [...t1].slice(0, 2).concat(["17:30"]),
+    [baseDates[3]]: ["10:00", "12:00", pick(["16:00", "18:00"])],
+  };
 };
 
 // Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
@@ -68,6 +84,7 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["B", "C"],
     distancia: 2.5,
     possui_veiculo: true,
+    disponibilidade: makeDisponibilidadeMock("João Silva"),
     telefone: "5511999999999",
   },
   {
@@ -85,6 +102,7 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["A", "B", "ACC"],
     distancia: 5.2,
     possui_veiculo: true,
+    disponibilidade: makeDisponibilidadeMock("Maria Santos"),
     telefone: "5511888888888",
   },
   {
@@ -102,6 +120,7 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["B", "D", "E"],
     distancia: 1.8,
     possui_veiculo: false,
+    disponibilidade: makeDisponibilidadeMock("Carlos Oliveira"),
     telefone: "5511777777777",
   },
   {
@@ -118,6 +137,7 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["A", "B"],
     distancia: 3.7,
     possui_veiculo: true,
+    disponibilidade: makeDisponibilidadeMock("Ana Costa"),
     telefone: "5511666666666",
   },
   {
@@ -135,6 +155,7 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["B", "C", "D"],
     distancia: 8.1,
     possui_veiculo: false,
+    disponibilidade: makeDisponibilidadeMock("Pedro Alves"),
     telefone: "5511555555555",
   },
 ];
@@ -144,10 +165,18 @@ export default function InstrutorDetalhesScreen() {
   const instrutor = instrutoresMockados.find((i) => i.id === id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+
+  // Ao trocar de instrutor, resetar seleção e garantir que o calendário volte ao mês atual
+  useEffect(() => {
+    setSelectedDate(null);
+    setSelectedTime(null);
+  }, [id]);
 
   const markedDates = useMemo(() => {
+    const disponibilidade = instrutor?.disponibilidade || {};
     const marks: Record<string, any> = {};
-    Object.keys(DISPONIBILIDADE_MOCK).forEach((date) => {
+    Object.keys(disponibilidade).forEach((date) => {
       marks[date] = {
         marked: true,
         dotColor: "#111111",
@@ -163,10 +192,10 @@ export default function InstrutorDetalhesScreen() {
     }
 
     return marks;
-  }, [selectedDate]);
+  }, [instrutor?.disponibilidade, selectedDate]);
 
   const horariosDisponiveis = selectedDate
-    ? DISPONIBILIDADE_MOCK[selectedDate] || []
+    ? instrutor?.disponibilidade?.[selectedDate] || []
     : [];
 
   if (!instrutor) {
@@ -313,6 +342,8 @@ export default function InstrutorDetalhesScreen() {
 
           <View style={styles.calendarContainer}>
             <Calendar
+              key={instrutor.id} // força reset de estado interno ao mudar de instrutor
+              current={today}
               markedDates={markedDates}
               onDayPress={(day: DateData) => {
                 setSelectedDate(day.dateString);
