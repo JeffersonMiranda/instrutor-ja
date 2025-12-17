@@ -1,5 +1,6 @@
 import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
+import { formatBRL, formatDatePtBR } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -328,7 +329,7 @@ export default function InstrutorDetalhesScreen() {
                 </View>
                 <View style={styles.precoPill}>
                   <ThemedText style={styles.preco}>
-                    R$ {preco.toFixed(2)}/hora
+                    {formatBRL(preco)}/hora
                   </ThemedText>
                 </View>
               </View>
@@ -369,7 +370,9 @@ export default function InstrutorDetalhesScreen() {
           <View style={styles.horariosHeader}>
             <ThemedText style={styles.horariosTitle}>Horários</ThemedText>
             <ThemedText style={styles.horariosSubtitle}>
-              {selectedDate ? selectedDate : "Selecione uma data no calendário"}
+              {selectedDate
+                ? formatDatePtBR(selectedDate)
+                : "Selecione uma data no calendário"}
             </ThemedText>
           </View>
 

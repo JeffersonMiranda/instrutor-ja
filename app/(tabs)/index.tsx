@@ -1,5 +1,6 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
+import { formatBRL } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -416,7 +417,7 @@ export default function InstrutoresScreen() {
 
             <View style={styles.precoPill}>
               <ThemedText style={styles.preco}>
-                R$ {item.preco_hora.toFixed(2)}/hora
+                {formatBRL(item.preco_hora)}/hora
               </ThemedText>
             </View>
           </View>
@@ -537,7 +538,7 @@ export default function InstrutoresScreen() {
                   </ThemedText>
                   <View style={styles.precoRangeContainer}>
                     <ThemedText style={styles.precoRangeText}>
-                      R$ {filtroPrecoMin.toFixed(0)}
+                      {formatBRL(filtroPrecoMin)}
                     </ThemedText>
                     <View style={styles.sliderWrapper}>
                       <RangeSlider
@@ -551,7 +552,7 @@ export default function InstrutoresScreen() {
                       />
                     </View>
                     <ThemedText style={styles.precoRangeText}>
-                      R$ {filtroPrecoMax.toFixed(0)}
+                      {formatBRL(filtroPrecoMax)}
                     </ThemedText>
                   </View>
                 </View>
