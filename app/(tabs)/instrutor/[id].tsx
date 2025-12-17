@@ -21,6 +21,7 @@ interface Instrutor {
   imagem: string;
   tipo_carteira: string[];
   distancia: number;
+  possui_veiculo: boolean;
   telefone?: string;
 }
 
@@ -55,6 +56,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("João Silva"),
     tipo_carteira: ["B", "C"],
     distancia: 2.5,
+    possui_veiculo: true,
     telefone: "5511999999999",
   },
   {
@@ -71,6 +73,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Maria Santos", "female"),
     tipo_carteira: ["A", "B", "ACC"],
     distancia: 5.2,
+    possui_veiculo: true,
     telefone: "5511888888888",
   },
   {
@@ -87,6 +90,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Carlos Oliveira"),
     tipo_carteira: ["B", "D", "E"],
     distancia: 1.8,
+    possui_veiculo: false,
     telefone: "5511777777777",
   },
   {
@@ -102,6 +106,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Ana Costa", "female"),
     tipo_carteira: ["A", "B"],
     distancia: 3.7,
+    possui_veiculo: true,
     telefone: "5511666666666",
   },
   {
@@ -118,6 +123,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Pedro Alves"),
     tipo_carteira: ["B", "C", "D"],
     distancia: 8.1,
+    possui_veiculo: false,
     telefone: "5511555555555",
   },
 ];
@@ -141,14 +147,14 @@ export default function InstrutorDetalhesScreen() {
 
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
-        stars.push(<Ionicons key={i} name="star" size={20} color="#FFC300" />);
+        stars.push(<Ionicons key={i} name="star" size={20} color="#333333" />);
       } else if (i === fullStars && hasHalfStar) {
         stars.push(
-          <Ionicons key={i} name="star-half" size={20} color="#FFC300" />
+          <Ionicons key={i} name="star-half" size={20} color="#333333" />
         );
       } else {
         stars.push(
-          <Ionicons key={i} name="star-outline" size={20} color="#FFC300" />
+          <Ionicons key={i} name="star-outline" size={20} color="#333333" />
         );
       }
     }
@@ -218,6 +224,13 @@ export default function InstrutorDetalhesScreen() {
               {instrutor.distancia.toFixed(1)} km de distância
             </ThemedText>
           </View>
+
+          {instrutor.possui_veiculo && (
+            <View style={styles.veiculoBadge}>
+              <Ionicons name="car" size={18} color="#111111" />
+              <ThemedText style={styles.veiculoText}>Possui veículo</ThemedText>
+            </View>
+          )}
         </View>
 
         {/* Carteiras */}
@@ -247,9 +260,11 @@ export default function InstrutorDetalhesScreen() {
                     {categoria}
                   </ThemedText>
                 </View>
-                <ThemedText style={styles.preco}>
-                  R$ {preco.toFixed(2)}/hora
-                </ThemedText>
+                <View style={styles.precoPill}>
+                  <ThemedText style={styles.preco}>
+                    R$ {preco.toFixed(2)}/hora
+                  </ThemedText>
+                </View>
               </View>
             )
           )}
@@ -303,9 +318,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   image: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
     backgroundColor: "#F5F5F5",
   },
   verifiedBadge: {
@@ -357,6 +372,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "500",
     color: "#666666",
+  },
+  veiculoBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 12,
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  veiculoText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111111",
   },
   section: {
     paddingHorizontal: 16,
@@ -410,9 +443,18 @@ const styles = StyleSheet.create({
     color: "#666666",
   },
   preco: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "700",
-    color: "#FFC300",
+    color: "#333333",
+  },
+  precoPill: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
   },
   actionsSection: {
     paddingHorizontal: 16,

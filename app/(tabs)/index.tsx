@@ -24,6 +24,7 @@ interface Instrutor {
   imagem: string;
   tipo_carteira: string[];
   distancia: number; // em km
+  possui_veiculo: boolean;
   telefone?: string; // telefone para WhatsApp
 }
 
@@ -63,6 +64,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("João Silva"),
     tipo_carteira: ["B", "C"],
     distancia: 2.5,
+    possui_veiculo: true,
     telefone: "5511999999999",
   },
   {
@@ -79,6 +81,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Maria Santos", "female"),
     tipo_carteira: ["A", "B", "ACC"],
     distancia: 5.2,
+    possui_veiculo: true,
     telefone: "5511888888888",
   },
   {
@@ -95,6 +98,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Carlos Oliveira"),
     tipo_carteira: ["B", "D", "E"],
     distancia: 1.8,
+    possui_veiculo: false,
     telefone: "5511777777777",
   },
   {
@@ -110,6 +114,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Ana Costa", "female"),
     tipo_carteira: ["A", "B"],
     distancia: 3.7,
+    possui_veiculo: true,
     telefone: "5511666666666",
   },
   {
@@ -126,6 +131,7 @@ const instrutoresMockados: Instrutor[] = [
     imagem: getAdultImageUrl("Pedro Alves"),
     tipo_carteira: ["B", "C", "D"],
     distancia: 8.1,
+    possui_veiculo: false,
     telefone: "5511555555555",
   },
 ];
@@ -379,11 +385,22 @@ export default function InstrutoresScreen() {
               <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
             </View>
 
-            <View style={styles.distanciaRow}>
-              <Ionicons name="location" size={16} color="#000000" />
-              <ThemedText style={styles.distancia}>
-                {item.distancia.toFixed(1)} km
-              </ThemedText>
+            <View style={styles.distanciaLinha}>
+              <View style={styles.distanciaLeft}>
+                <Ionicons name="location" size={16} color="#000000" />
+                <ThemedText style={styles.distancia}>
+                  {item.distancia.toFixed(1)} km
+                </ThemedText>
+              </View>
+
+              {item.possui_veiculo && (
+                <View style={styles.veiculoBadgeInline}>
+                  <Ionicons name="car" size={16} color="#111111" />
+                  <ThemedText style={styles.veiculoText}>
+                    Possui veículo
+                  </ThemedText>
+                </View>
+              )}
             </View>
 
             <View style={styles.carteiraRow}>
@@ -397,9 +414,11 @@ export default function InstrutoresScreen() {
               </View>
             </View>
 
-            <ThemedText style={styles.preco}>
-              R$ {item.preco_hora.toFixed(2)}/hora
-            </ThemedText>
+            <View style={styles.precoPill}>
+              <ThemedText style={styles.preco}>
+                R$ {item.preco_hora.toFixed(2)}/hora
+              </ThemedText>
+            </View>
           </View>
         </View>
       </TouchableOpacity>
@@ -706,10 +725,54 @@ const styles = StyleSheet.create({
     gap: 6,
     marginBottom: 8,
   },
+  distanciaLinha: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 8,
+  },
+  distanciaLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flexShrink: 1,
+  },
   distancia: {
     fontSize: 14,
     fontWeight: "500",
     color: "#666666",
+  },
+  veiculoBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  veiculoText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  veiculoBadgeInline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 0,
+    flexShrink: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
   },
   carteiraRow: {
     flexDirection: "row",
@@ -744,7 +807,17 @@ const styles = StyleSheet.create({
   preco: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#FFC300",
+    color: "#333333",
+  },
+  precoPill: {
+    alignSelf: "flex-start",
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
   },
   separator: {
     height: 16,
@@ -863,8 +936,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   filtroOptionButtonActive: {
-    backgroundColor: "#FFC300",
-    borderColor: "#FFC300",
+    backgroundColor: "#111111",
+    borderColor: "#111111",
   },
   filtroOptionText: {
     fontSize: 14,
@@ -904,7 +977,7 @@ const styles = StyleSheet.create({
   },
   sliderFill: {
     height: "100%",
-    backgroundColor: "#FFC300",
+    backgroundColor: "#111111",
     borderRadius: 2,
     position: "absolute",
     left: 0,
@@ -913,9 +986,9 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#FFC300",
+    backgroundColor: "#111111",
     borderWidth: 2,
-    borderColor: "#000000",
+    borderColor: "#111111",
     position: "absolute",
     top: -8,
     marginLeft: -10,
@@ -940,7 +1013,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   toggleSwitchActive: {
-    backgroundColor: "#FFC300",
+    backgroundColor: "#111111",
   },
   toggleCircle: {
     width: 24,
@@ -973,8 +1046,8 @@ const styles = StyleSheet.create({
     borderColor: "#E0E0E0",
   },
   filtroButtonActive: {
-    backgroundColor: "#FFC300",
-    borderColor: "#FFC300",
+    backgroundColor: "#111111",
+    borderColor: "#111111",
   },
   filtroButtonText: {
     fontSize: 14,
@@ -986,7 +1059,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   applyButton: {
-    backgroundColor: "#FFC300",
+    backgroundColor: "#111111",
     paddingVertical: 16,
     marginHorizontal: 16,
     marginTop: 24,
