@@ -1,81 +1,96 @@
+import { ReservaCartProvider } from "@/components/reserva-cart-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
 export default function TabLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: "#FFC300",
-        tabBarInactiveTintColor: "#666666",
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: "#FFFFFF",
-          borderTopWidth: 1,
-          borderTopColor: "#E0E0E0",
-          elevation: 4,
-          shadowColor: "#000",
-          shadowOffset: {
-            width: 0,
-            height: -1,
+    <ReservaCartProvider>
+      <Tabs
+        screenOptions={{
+          tabBarActiveTintColor: "#FFC300",
+          tabBarInactiveTintColor: "#666666",
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: "#FFFFFF",
+            borderTopWidth: 1,
+            borderTopColor: "#E0E0E0",
+            elevation: 4,
+            shadowColor: "#000",
+            shadowOffset: {
+              width: 0,
+              height: -1,
+            },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            minHeight: 85,
+            paddingBottom: 20,
+            paddingTop: 8,
+            paddingHorizontal: 4,
           },
-          shadowOpacity: 0.05,
-          shadowRadius: 8,
-          minHeight: 85,
-          paddingBottom: 20,
-          paddingTop: 8,
-          paddingHorizontal: 4,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: "600",
-          marginTop: 0,
-          marginBottom: 0,
-          paddingBottom: 0,
-          lineHeight: 14,
-        },
-        tabBarItemStyle: {
-          paddingVertical: 4,
-          justifyContent: "center",
-          alignItems: "center",
-        },
-        tabBarIconStyle: {
-          marginBottom: 2,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Instrutores",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people" size={size} color={color} />
-          ),
+          tabBarLabelStyle: {
+            fontSize: 11,
+            fontWeight: "600",
+            marginTop: 0,
+            marginBottom: 0,
+            paddingBottom: 0,
+            lineHeight: 14,
+          },
+          tabBarItemStyle: {
+            paddingVertical: 4,
+            justifyContent: "center",
+            alignItems: "center",
+          },
+          tabBarIconStyle: {
+            marginBottom: 2,
+          },
         }}
-      />
-      <Tabs.Screen
-        name="aulas"
-        options={{
-          title: "Minhas Aulas",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="book" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="perfil"
-        options={{
-          title: "Perfil",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="instrutor/[id]"
-        options={{
-          href: null, // Oculta do menu inferior
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: "Instrutores",
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="people" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="aulas"
+          options={{
+            title: "Minhas Aulas",
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="book" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="perfil"
+          options={{
+            title: "Perfil",
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="person" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="instrutor/[id]"
+          options={{
+            href: null, // Oculta do menu inferior
+          }}
+        />
+        <Tabs.Screen
+          name="reserva/confirmacao"
+          options={{
+            href: null, // Oculta do menu inferior
+          }}
+        />
+        <Tabs.Screen
+          name="reserva/sucesso"
+          options={{
+            href: null, // Oculta do menu inferior
+          }}
+        />
+      </Tabs>
+    </ReservaCartProvider>
   );
 }

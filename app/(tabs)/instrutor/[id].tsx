@@ -1,3 +1,4 @@
+import { useReservaCart } from "@/components/reserva-cart-context";
 import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
 import { formatBRL, formatDatePtBR } from "@/utils/format";
@@ -6,7 +7,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   Image,
-  Linking,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -209,13 +209,14 @@ export default function InstrutorDetalhesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const instrutor = instrutoresMockados.find((i) => i.id === id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const cart = useReservaCart();
 
   // Ao trocar de instrutor, resetar seleção e garantir que o calendário volte ao mês atual
   useEffect(() => {
     setSelectedDate(null);
-    setSelectedTime(null);
+    setSelectedTimes([]);
   }, [id]);
 
   const markedDates = useMemo(() => {
@@ -270,24 +271,6 @@ export default function InstrutorDetalhesScreen() {
       }
     }
     return stars;
-  };
-
-  const handleWhatsApp = () => {
-    if (instrutor.telefone) {
-      const message = `Olá ${instrutor.nome}, gostaria de saber mais sobre suas aulas!`;
-      const url = `https://wa.me/${
-        instrutor.telefone
-      }?text=${encodeURIComponent(message)}`;
-      Linking.openURL(url).catch((err) =>
-        console.error("Erro ao abrir WhatsApp:", err)
-      );
-    }
-  };
-
-  const handleChat = () => {
-    // Aqui você pode implementar a navegação para uma tela de chat
-    // Por enquanto, apenas um alerta
-    alert("Funcionalidade de chat em desenvolvimento");
   };
 
   return (
@@ -392,7 +375,7 @@ export default function InstrutorDetalhesScreen() {
               markedDates={markedDates}
               onDayPress={(day: DateData) => {
                 setSelectedDate(day.dateString);
-                setSelectedTime(null);
+                setSelectedTimes([]);
               }}
               theme={{
                 backgroundColor: "#FFFFFF",
@@ -428,20 +411,39 @@ export default function InstrutorDetalhesScreen() {
 
           <View style={styles.horariosGrid}>
             {horariosDisponiveis.map((hora) => {
-              const active = selectedTime === hora;
+              const selected = selectedTimes.includes(hora);
+              const inCart =
+                !!instrutor &&
+                !!selectedDate &&
+                cart.items.some(
+                  (x) =>
+                    x.instrutorId === instrutor.id &&
+                    x.dateISO === selectedDate &&
+                    x.time === hora
+                );
+              const disabled = selected || inCart;
               return (
                 <TouchableOpacity
                   key={hora}
                   style={[
                     styles.horarioPill,
-                    active && styles.horarioPillActive,
+                    selected && styles.horarioPillActive,
+                    inCart && styles.horarioPillInCart,
+                    disabled && styles.horarioPillDisabled,
                   ]}
-                  onPress={() => setSelectedTime(hora)}
+                  disabled={disabled}
+                  onPress={() => {
+                    // Se já estiver selecionado (ou já estiver no carrinho), não permite selecionar novamente
+                    if (disabled) return;
+                    setSelectedTimes((prev) => [...prev, hora]);
+                  }}
                 >
                   <ThemedText
                     style={[
                       styles.horarioText,
-                      active && styles.horarioTextActive,
+                      selected && styles.horarioTextActive,
+                      inCart && styles.horarioTextInCart,
+                      disabled && styles.horarioTextDisabled,
                     ]}
                   >
                     {hora}
@@ -450,27 +452,68 @@ export default function InstrutorDetalhesScreen() {
               );
             })}
           </View>
-        </View>
 
-        {/* Botões de ação */}
-        <View style={styles.actionsSection}>
-          <TouchableOpacity
-            style={[styles.actionButton, styles.chatButton]}
-            onPress={handleChat}
-          >
-            <Ionicons name="chatbubble-ellipses" size={24} color="#FFFFFF" />
-            <ThemedText style={styles.actionButtonText}>Chat</ThemedText>
-          </TouchableOpacity>
+          <View style={styles.cartActionsRow}>
+            <TouchableOpacity
+              style={[
+                styles.addToCartButton,
+                (!selectedDate || selectedTimes.length === 0) &&
+                  styles.addToCartButtonDisabled,
+              ]}
+              disabled={!selectedDate || selectedTimes.length === 0}
+              onPress={() => {
+                if (!instrutor || !selectedDate || selectedTimes.length === 0)
+                  return;
+                selectedTimes.forEach((time) => {
+                  cart.addItem({
+                    instrutorId: instrutor.id,
+                    instrutorNome: instrutor.nome,
+                    instrutorFoto: instrutor.imagem,
+                    dateISO: selectedDate,
+                    time,
+                    precoHora: instrutor.preco_hora,
+                  });
+                });
+                setSelectedTimes([]);
+              }}
+            >
+              <Ionicons name="add" size={18} color="#FFFFFF" />
+              <ThemedText style={styles.addToCartButtonText}>
+                Adicionar selecionados
+              </ThemedText>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.actionButton, styles.whatsappButton]}
-            onPress={handleWhatsApp}
-          >
-            <Ionicons name="logo-whatsapp" size={24} color="#FFFFFF" />
-            <ThemedText style={styles.actionButtonText}>WhatsApp</ThemedText>
-          </TouchableOpacity>
+            {selectedDate && selectedTimes.length > 0 && (
+              <TouchableOpacity
+                style={styles.removeFromCartButton}
+                onPress={() => {
+                  // Limpa somente a seleção atual (não remove do carrinho)
+                  setSelectedTimes([]);
+                }}
+              >
+                <Ionicons name="close" size={18} color="#111111" />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </ScrollView>
+
+      {cart.count > 0 && (
+        <View style={styles.cartBar}>
+          <View style={styles.cartBarLeft}>
+            <Ionicons name="cart" size={18} color="#111111" />
+            <ThemedText style={styles.cartBarText}>
+              {cart.count} {cart.count === 1 ? "aula" : "aulas"} no carrinho
+            </ThemedText>
+          </View>
+          <TouchableOpacity
+            style={styles.cartBarButton}
+            onPress={() => router.push("/(tabs)/reserva/confirmacao")}
+          >
+            <ThemedText style={styles.cartBarButtonText}>Reservar</ThemedText>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 }
@@ -691,29 +734,93 @@ const styles = StyleSheet.create({
   horarioTextActive: {
     color: "#FFFFFF",
   },
-  actionsSection: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    gap: 12,
+  horarioPillDisabled: {
+    opacity: 0.5,
   },
-  actionButton: {
+  horarioTextDisabled: {
+    opacity: 0.9,
+  },
+  horarioPillInCart: {
+    borderColor: "#111111",
+  },
+  horarioTextInCart: {
+    color: "#111111",
+  },
+  cartActionsRow: {
+    marginTop: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  addToCartButton: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 12,
     gap: 8,
+    backgroundColor: "#111111",
+    borderRadius: 14,
+    paddingVertical: 12,
   },
-  chatButton: {
-    backgroundColor: "#3498db",
+  addToCartButtonDisabled: {
+    opacity: 0.4,
   },
-  whatsappButton: {
-    backgroundColor: "#25D366",
-  },
-  actionButtonText: {
-    fontSize: 18,
-    fontWeight: "700",
+  addToCartButtonText: {
+    fontSize: 14,
+    fontWeight: "900",
     color: "#FFFFFF",
+  },
+  removeFromCartButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  cartBar: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    bottom: 14,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  cartBarLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flex: 1,
+    paddingRight: 10,
+  },
+  cartBarText: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#111111",
+  },
+  cartBarButton: {
+    backgroundColor: "#111111",
+    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  cartBarButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "900",
+    fontSize: 13,
   },
 });

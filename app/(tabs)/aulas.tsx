@@ -1,9 +1,60 @@
+import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
+import { formatDatePtBR } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function AulasScreen() {
+  const { reservas, removeItem, formatItemSubtitle } = useReservaCart();
+
+  const getStatusUI = (
+    status?: "PENDENTE_CONFIRMACAO" | "CONFIRMADA" | "CONCLUIDA" | "RECUSADA"
+  ) => {
+    switch (status) {
+      case "CONFIRMADA":
+        return {
+          label: "Confirmada",
+          bg: "#E8F5E9",
+          border: "#2E7D32",
+          text: "#2E7D32",
+        };
+      case "CONCLUIDA":
+        return {
+          label: "Concluída",
+          bg: "#E3F2FD",
+          border: "#1565C0",
+          text: "#1565C0",
+        };
+      case "RECUSADA":
+        return {
+          label: "Recusada",
+          bg: "#FFEBEE",
+          border: "#C62828",
+          text: "#C62828",
+        };
+      case "PENDENTE_CONFIRMACAO":
+      default:
+        return {
+          label: "Pendente",
+          bg: "#FFF8E1",
+          border: "#F9A825",
+          text: "#8D6E00",
+        };
+    }
+  };
+
+  const groupedByDay = reservas.reduce<Record<string, typeof reservas>>(
+    (acc, item) => {
+      if (!acc[item.dateISO]) acc[item.dateISO] = [];
+      acc[item.dateISO].push(item);
+      return acc;
+    },
+    {}
+  );
+
+  const sortedDays = Object.keys(groupedByDay).sort();
+
   return (
     <ScreenContainer>
       <View style={styles.header}>
@@ -15,9 +66,73 @@ export default function AulasScreen() {
       </View>
 
       <View style={styles.content}>
-        <ThemedText style={styles.sectionTitle}>
-          Você ainda não possui aulas agendadas
-        </ThemedText>
+        {reservas.length === 0 ? (
+          <ThemedText style={styles.sectionTitle}>
+            Você ainda não possui aulas agendadas
+          </ThemedText>
+        ) : (
+          <View style={styles.list}>
+            {sortedDays.map((day) => (
+              <View key={day} style={styles.dayGroup}>
+                <View style={styles.dayHeader}>
+                  <Ionicons name="calendar" size={16} color="#111111" />
+                  <ThemedText style={styles.dayTitle}>
+                    {formatDatePtBR(day)}
+                  </ThemedText>
+                </View>
+
+                <View style={styles.dayList}>
+                  {groupedByDay[day].map((item) =>
+                    (() => {
+                      const ui = getStatusUI(item.status);
+                      return (
+                        <View key={item.id} style={styles.card}>
+                          <Image
+                            source={{ uri: item.instrutorFoto }}
+                            style={styles.avatar}
+                          />
+                          <View style={styles.cardInfo}>
+                            <ThemedText style={styles.cardTitle}>
+                              {item.instrutorNome}
+                            </ThemedText>
+                            <ThemedText style={styles.cardSubtitle}>
+                              {formatItemSubtitle(item)}
+                            </ThemedText>
+                            <View
+                              style={[
+                                styles.statusPill,
+                                {
+                                  backgroundColor: ui.bg,
+                                  borderColor: ui.border,
+                                },
+                              ]}
+                            >
+                              <ThemedText
+                                style={[styles.statusText, { color: ui.text }]}
+                              >
+                                {ui.label}
+                              </ThemedText>
+                            </View>
+                          </View>
+                          <TouchableOpacity
+                            onPress={() => removeItem(item.id)}
+                            style={styles.removeButton}
+                          >
+                            <Ionicons
+                              name="trash-outline"
+                              size={18}
+                              color="#111111"
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      );
+                    })()
+                  )}
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     </ScreenContainer>
   );
@@ -50,5 +165,78 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     textAlign: "center",
     marginTop: 20,
+  },
+  list: {
+    gap: 16,
+  },
+  dayGroup: {
+    gap: 10,
+  },
+  dayHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 4,
+  },
+  dayTitle: {
+    fontSize: 14,
+    fontWeight: "900",
+    color: "#111111",
+  },
+  dayList: {
+    gap: 10,
+  },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    backgroundColor: "#FFFFFF",
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 12,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#F5F5F5",
+  },
+  cardInfo: {
+    flex: 1,
+  },
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: "900",
+    color: "#111111",
+  },
+  cardSubtitle: {
+    marginTop: 4,
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#666666",
+  },
+  statusPill: {
+    alignSelf: "flex-start",
+    marginTop: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: "900",
+  },
+  removeButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
   },
 });
