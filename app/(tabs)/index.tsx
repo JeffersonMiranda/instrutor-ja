@@ -284,6 +284,9 @@ export default function InstrutoresScreen() {
   const [filtroReview, setFiltroReview] = useState<number | null>(null);
   const [filtroPrecoMin, setFiltroPrecoMin] = useState<number>(50);
   const [filtroPrecoMax, setFiltroPrecoMax] = useState<number>(120);
+  const [filtroCategorias, setFiltroCategorias] = useState<string[]>([]);
+
+  const categoriasDisponiveis = ["A", "B", "C", "D", "E", "ACC"];
 
   const filtrosAtivosCount = (() => {
     let count = 0;
@@ -291,6 +294,7 @@ export default function InstrutoresScreen() {
     if (filtroReview !== null) count += 1;
     // considera preço ativo quando não está no default
     if (filtroPrecoMin !== 50 || filtroPrecoMax !== 120) count += 1;
+    if (filtroCategorias.length > 0) count += 1;
     return count;
   })();
 
@@ -301,7 +305,16 @@ export default function InstrutoresScreen() {
     setFiltroReview(null);
     setFiltroPrecoMin(50);
     setFiltroPrecoMax(120);
+    setFiltroCategorias([]);
     setMostrarFiltros(false);
+  };
+
+  const toggleCategoria = (categoria: string) => {
+    setFiltroCategorias((prev) =>
+      prev.includes(categoria)
+        ? prev.filter((c) => c !== categoria)
+        : [...prev, categoria]
+    );
   };
 
   const filtrarInstrutores = () => {
@@ -326,6 +339,16 @@ export default function InstrutoresScreen() {
         instrutor.preco_hora > filtroPrecoMax
       ) {
         return false;
+      }
+
+      // Filtro por categorias
+      if (filtroCategorias.length > 0) {
+        const temCategoriaSelecionada = filtroCategorias.some((cat) =>
+          instrutor.tipo_carteira.includes(cat)
+        );
+        if (!temCategoriaSelecionada) {
+          return false;
+        }
       }
 
       return true;
@@ -554,6 +577,36 @@ export default function InstrutoresScreen() {
                     <ThemedText style={styles.precoRangeText}>
                       {formatBRL(filtroPrecoMax)}
                     </ThemedText>
+                  </View>
+                </View>
+
+                {/* Filtro por Categorias */}
+                <View style={styles.filtroSection}>
+                  <ThemedText style={styles.filtroLabel}>
+                    Categorias de CNH
+                  </ThemedText>
+                  <View style={styles.filtroButtons}>
+                    {categoriasDisponiveis.map((categoria) => (
+                      <TouchableOpacity
+                        key={categoria}
+                        style={[
+                          styles.filtroButton,
+                          filtroCategorias.includes(categoria) &&
+                            styles.filtroButtonActive,
+                        ]}
+                        onPress={() => toggleCategoria(categoria)}
+                      >
+                        <ThemedText
+                          style={[
+                            styles.filtroButtonText,
+                            filtroCategorias.includes(categoria) &&
+                              styles.filtroButtonTextActive,
+                          ]}
+                        >
+                          {categoria}
+                        </ThemedText>
+                      </TouchableOpacity>
+                    ))}
                   </View>
                 </View>
               </View>
