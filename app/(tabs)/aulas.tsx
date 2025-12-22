@@ -1,12 +1,30 @@
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
-import { formatDatePtBR } from "@/utils/format";
+import { formatDateExtenso } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Alert, Image, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function AulasScreen() {
   const { reservas, removeItem, formatItemSubtitle } = useReservaCart();
+
+  const handleDelete = (itemId: string, instrutorNome: string) => {
+    Alert.alert(
+      "Cancelar aula",
+      `Tem certeza que deseja cancelar a aula com ${instrutorNome}?`,
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Confirmar",
+          style: "destructive",
+          onPress: () => removeItem(itemId),
+        },
+      ]
+    );
+  };
 
   const getStatusUI = (
     status?: "PENDENTE_CONFIRMACAO" | "CONFIRMADA" | "CONCLUIDA" | "RECUSADA"
@@ -81,7 +99,7 @@ export default function AulasScreen() {
                 <View style={styles.dayHeader}>
                   <Ionicons name="calendar" size={16} color="#111111" />
                   <ThemedText style={styles.dayTitle}>
-                    {formatDatePtBR(day)}
+                    {formatDateExtenso(day)}
                   </ThemedText>
                 </View>
 
@@ -113,7 +131,10 @@ export default function AulasScreen() {
                                 ]}
                               >
                                 <ThemedText
-                                  style={[styles.statusText, { color: ui.text }]}
+                                  style={[
+                                    styles.statusText,
+                                    { color: ui.text },
+                                  ]}
                                 >
                                   {ui.label}
                                 </ThemedText>
@@ -121,18 +142,34 @@ export default function AulasScreen() {
                               <ThemedText style={styles.statusDescription}>
                                 {ui.description}
                               </ThemedText>
+                              {item.detalhes && (
+                                <View style={styles.detalhesContainer}>
+                                  <Ionicons
+                                    name="information-circle"
+                                    size={14}
+                                    color="#666666"
+                                  />
+                                  <ThemedText style={styles.detalhesText}>
+                                    {item.detalhes}
+                                  </ThemedText>
+                                </View>
+                              )}
                             </View>
                           </View>
-                          <TouchableOpacity
-                            onPress={() => removeItem(item.id)}
-                            style={styles.removeButton}
-                          >
-                            <Ionicons
-                              name="trash-outline"
-                              size={18}
-                              color="#111111"
-                            />
-                          </TouchableOpacity>
+                          {item.status === "PENDENTE_CONFIRMACAO" && (
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleDelete(item.id, item.instrutorNome)
+                              }
+                              style={styles.removeButton}
+                            >
+                              <Ionicons
+                                name="trash-outline"
+                                size={18}
+                                color="#111111"
+                              />
+                            </TouchableOpacity>
+                          )}
                         </View>
                       );
                     })()
@@ -207,9 +244,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: "#F5F5F5",
   },
   cardInfo: {
@@ -245,6 +282,25 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "500",
     color: "#666666",
+  },
+  detalhesContainer: {
+    marginTop: 8,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  detalhesText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#666666",
+    lineHeight: 16,
   },
   removeButton: {
     width: 36,

@@ -1,4 +1,4 @@
-import { formatBRL, formatDatePtBR } from "@/utils/format";
+import { formatBRL } from "@/utils/format";
 import React, {
   createContext,
   useCallback,
@@ -16,6 +16,7 @@ export type ReservaSlot = {
   time: string; // HH:mm
   precoHora: number;
   status?: "PENDENTE_CONFIRMACAO" | "CONFIRMADA" | "CONCLUIDA" | "RECUSADA";
+  detalhes?: string; // Campo de detalhes (obrigatório para RECUSADA, opcional para outros)
 };
 
 type ReservaCartContextValue = {
@@ -32,13 +33,96 @@ type ReservaCartContextValue = {
 
 const ReservaCartContext = createContext<ReservaCartContextValue | null>(null);
 
+// Função helper para gerar URL de imagem de adulto baseado no nome
+const getAdultImageUrl = (
+  nome: string,
+  genero: "male" | "female" = "male"
+): string => {
+  const seed = nome.toLowerCase().replace(/\s+/g, "");
+  const hash = Math.abs(
+    seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  );
+  const id = (hash % 50) + 1;
+
+  if (genero === "female") {
+    return `https://randomuser.me/api/portraits/women/${id}.jpg`;
+  }
+  return `https://randomuser.me/api/portraits/men/${id}.jpg`;
+};
+
+// Mock de reservas com todos os status
+const mockReservas: ReservaSlot[] = [
+  {
+    id: "1|2025-12-15|08:00",
+    instrutorId: "1",
+    instrutorNome: "João Silva",
+    instrutorFoto: getAdultImageUrl("João Silva"),
+    dateISO: "2025-12-15",
+    time: "08:00",
+    precoHora: 80,
+    status: "PENDENTE_CONFIRMACAO",
+  },
+  {
+    id: "2|2025-12-16|10:00",
+    instrutorId: "2",
+    instrutorNome: "Maria Santos",
+    instrutorFoto: getAdultImageUrl("Maria Santos", "female"),
+    dateISO: "2025-12-16",
+    time: "10:00",
+    precoHora: 75,
+    status: "CONFIRMADA",
+  },
+  {
+    id: "3|2025-12-14|14:00",
+    instrutorId: "3",
+    instrutorNome: "Carlos Oliveira",
+    instrutorFoto: getAdultImageUrl("Carlos Oliveira"),
+    dateISO: "2025-12-14",
+    time: "14:00",
+    precoHora: 90,
+    status: "CONCLUIDA",
+  },
+  {
+    id: "4|2025-12-17|16:00",
+    instrutorId: "4",
+    instrutorNome: "Ana Costa",
+    instrutorFoto: getAdultImageUrl("Ana Costa", "female"),
+    dateISO: "2025-12-17",
+    time: "16:00",
+    precoHora: 85,
+    status: "RECUSADA",
+    detalhes:
+      "Instrutor não disponível neste horário. Por favor, escolha outro horário.",
+  },
+  {
+    id: "1|2025-12-18|09:00",
+    instrutorId: "1",
+    instrutorNome: "João Silva",
+    instrutorFoto: getAdultImageUrl("João Silva"),
+    dateISO: "2025-12-18",
+    time: "09:00",
+    precoHora: 80,
+    status: "CONFIRMADA",
+  },
+  {
+    id: "2|2025-12-19|11:00",
+    instrutorId: "2",
+    instrutorNome: "Maria Santos",
+    instrutorFoto: getAdultImageUrl("Maria Santos", "female"),
+    dateISO: "2025-12-19",
+    time: "11:00",
+    precoHora: 75,
+    status: "PENDENTE_CONFIRMACAO",
+  },
+];
+
 export function ReservaCartProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const [items, setItems] = useState<ReservaSlot[]>([]);
-  const [reservas, setReservas] = useState<ReservaSlot[]>([]);
+  const [reservas, setReservas] = useState<ReservaSlot[]>(mockReservas);
 
   const addItem: ReservaCartContextValue["addItem"] = (item) => {
     const id = `${item.instrutorId}|${item.dateISO}|${item.time}`;
@@ -89,9 +173,7 @@ export function ReservaCartProvider({
       total,
       count: items.length,
       formatItemSubtitle: (item) =>
-        `${formatDatePtBR(item.dateISO)} • ${item.time} • ${formatBRL(
-          item.precoHora
-        )}`,
+        `${item.time} • ${formatBRL(item.precoHora)}`,
     }),
     [items, reservas, total, confirmar]
   );
