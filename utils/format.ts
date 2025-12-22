@@ -46,7 +46,7 @@ export function formatDateExtenso(date: string | Date): string {
   const mes = meses[d.getMonth()];
   const ano = d.getFullYear();
 
-  return `${dia} de ${mes.charAt(0).toUpperCase() + mes.slice(1)} de ${ano}`;
+  return `${dia} de ${mes} de ${ano}`;
 }
 
 

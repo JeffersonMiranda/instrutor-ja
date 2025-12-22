@@ -1,12 +1,41 @@
+import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
-import { formatDateExtenso } from "@/utils/format";
+import { formatBRL, formatDateExtenso } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import { Alert, Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import {
+  Alert,
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
+
+// Função helper para gerar URL de imagem de adulto baseado no nome
+const getAdultImageUrl = (
+  nome: string,
+  genero: "male" | "female" = "male"
+): string => {
+  const seed = nome.toLowerCase().replace(/\s+/g, "");
+  const hash = Math.abs(
+    seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  );
+  const id = (hash % 50) + 1;
+
+  if (genero === "female") {
+    return `https://randomuser.me/api/portraits/women/${id}.jpg`;
+  }
+  return `https://randomuser.me/api/portraits/men/${id}.jpg`;
+};
 
 export default function AulasScreen() {
   const { reservas, removeItem, formatItemSubtitle } = useReservaCart();
+  const [selectedItem, setSelectedItem] = useState<ReservaSlot | null>(null);
 
   const handleDelete = (itemId: string, instrutorNome: string) => {
     Alert.alert(
@@ -108,9 +137,18 @@ export default function AulasScreen() {
                     (() => {
                       const ui = getStatusUI(item.status);
                       return (
-                        <View key={item.id} style={styles.card}>
+                        <TouchableOpacity
+                          key={item.id}
+                          style={styles.card}
+                          onPress={() => setSelectedItem(item)}
+                          activeOpacity={0.7}
+                        >
                           <Image
-                            source={{ uri: item.instrutorFoto }}
+                            source={{
+                              uri:
+                                item.instrutorFoto ||
+                                getAdultImageUrl(item.instrutorNome),
+                            }}
                             style={styles.avatar}
                           />
                           <View style={styles.cardInfo}>
@@ -158,9 +196,10 @@ export default function AulasScreen() {
                           </View>
                           {item.status === "PENDENTE_CONFIRMACAO" && (
                             <TouchableOpacity
-                              onPress={() =>
-                                handleDelete(item.id, item.instrutorNome)
-                              }
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                handleDelete(item.id, item.instrutorNome);
+                              }}
                               style={styles.removeButton}
                             >
                               <Ionicons
@@ -170,7 +209,7 @@ export default function AulasScreen() {
                               />
                             </TouchableOpacity>
                           )}
-                        </View>
+                        </TouchableOpacity>
                       );
                     })()
                   )}
@@ -180,6 +219,155 @@ export default function AulasScreen() {
           </View>
         )}
       </View>
+
+      <Modal
+        visible={selectedItem !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedItem(null)}
+      >
+        <TouchableWithoutFeedback onPress={() => setSelectedItem(null)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.modalContent}>
+                {selectedItem && (
+                  <>
+                    <View style={styles.modalHeader}>
+                      <ThemedText style={styles.modalTitle}>
+                        Detalhes da Aula
+                      </ThemedText>
+                      <TouchableOpacity
+                        onPress={() => setSelectedItem(null)}
+                        style={styles.modalCloseButton}
+                      >
+                        <Ionicons name="close" size={24} color="#111111" />
+                      </TouchableOpacity>
+                    </View>
+
+                    <ScrollView style={styles.modalBody}>
+                      <View style={styles.modalInstrutorSection}>
+                        <Image
+                          source={{ uri: selectedItem.instrutorFoto }}
+                          style={styles.modalAvatar}
+                        />
+                        <ThemedText style={styles.modalInstrutorName}>
+                          {selectedItem.instrutorNome}
+                        </ThemedText>
+                      </View>
+
+                      <View style={styles.modalInfoSection}>
+                        <View style={styles.modalInfoRow}>
+                          <Ionicons
+                            name="calendar-outline"
+                            size={20}
+                            color="#666666"
+                          />
+                          <View style={styles.modalInfoText}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              Data
+                            </ThemedText>
+                            <ThemedText style={styles.modalInfoValue}>
+                              {formatDateExtenso(selectedItem.dateISO)}
+                            </ThemedText>
+                          </View>
+                        </View>
+
+                        <View style={styles.modalInfoRow}>
+                          <Ionicons
+                            name="time-outline"
+                            size={20}
+                            color="#666666"
+                          />
+                          <View style={styles.modalInfoText}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              Horário
+                            </ThemedText>
+                            <ThemedText style={styles.modalInfoValue}>
+                              {selectedItem.time}
+                            </ThemedText>
+                          </View>
+                        </View>
+
+                        <View style={styles.modalInfoRow}>
+                          <Ionicons
+                            name="cash-outline"
+                            size={20}
+                            color="#666666"
+                          />
+                          <View style={styles.modalInfoText}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              Preço
+                            </ThemedText>
+                            <ThemedText style={styles.modalInfoValue}>
+                              {formatBRL(selectedItem.precoHora)}
+                            </ThemedText>
+                          </View>
+                        </View>
+
+                        <View style={styles.modalInfoRow}>
+                          <Ionicons
+                            name="information-circle-outline"
+                            size={20}
+                            color="#666666"
+                          />
+                          <View style={styles.modalInfoText}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              Status
+                            </ThemedText>
+                            <View style={styles.modalStatusContainer}>
+                              {(() => {
+                                const ui = getStatusUI(selectedItem.status);
+                                return (
+                                  <>
+                                    <View
+                                      style={[
+                                        styles.modalStatusPill,
+                                        {
+                                          backgroundColor: ui.bg,
+                                          borderColor: ui.border,
+                                        },
+                                      ]}
+                                    >
+                                      <ThemedText
+                                        style={[
+                                          styles.modalStatusText,
+                                          { color: ui.text },
+                                        ]}
+                                      >
+                                        {ui.label}
+                                      </ThemedText>
+                                    </View>
+                                    <ThemedText
+                                      style={styles.modalStatusDescription}
+                                    >
+                                      {ui.description}
+                                    </ThemedText>
+                                  </>
+                                );
+                              })()}
+                            </View>
+                          </View>
+                        </View>
+
+                        {selectedItem.detalhes && (
+                          <View style={styles.modalDetalhesSection}>
+                            <ThemedText style={styles.modalDetalhesTitle}>
+                              Detalhes
+                            </ThemedText>
+                            <ThemedText style={styles.modalDetalhesText}>
+                              {selectedItem.detalhes}
+                            </ThemedText>
+                          </View>
+                        )}
+                      </View>
+                    </ScrollView>
+                  </>
+                )}
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -311,5 +499,125 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F5F5",
     borderWidth: 1,
     borderColor: "#E0E0E0",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  modalContent: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    width: "100%",
+    maxWidth: 500,
+    maxHeight: "80%",
+    overflow: "hidden",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0E0E0",
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#111111",
+  },
+  modalCloseButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F5F5F5",
+  },
+  modalBody: {
+    padding: 20,
+  },
+  modalInstrutorSection: {
+    alignItems: "center",
+    marginBottom: 24,
+    paddingBottom: 24,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0E0E0",
+  },
+  modalAvatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: "#F5F5F5",
+    marginBottom: 12,
+  },
+  modalInstrutorName: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: "#111111",
+  },
+  modalInfoSection: {
+    gap: 20,
+  },
+  modalInfoRow: {
+    flexDirection: "row",
+    gap: 12,
+    alignItems: "flex-start",
+  },
+  modalInfoText: {
+    flex: 1,
+  },
+  modalInfoLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#666666",
+    marginBottom: 4,
+  },
+  modalInfoValue: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  modalStatusContainer: {
+    gap: 8,
+  },
+  modalStatusPill: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  modalStatusText: {
+    fontSize: 12,
+    fontWeight: "900",
+  },
+  modalStatusDescription: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#666666",
+    lineHeight: 18,
+  },
+  modalDetalhesSection: {
+    marginTop: 8,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  modalDetalhesTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111111",
+    marginBottom: 8,
+  },
+  modalDetalhesText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#666666",
+    lineHeight: 20,
   },
 });
