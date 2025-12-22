@@ -90,6 +90,12 @@ export default function TabLayout() {
             href: null, // Oculta do menu inferior
           }}
         />
+        <Tabs.Screen
+          name="carrinho"
+          options={{
+            href: null, // Oculta do menu inferior
+          }}
+        />
       </Tabs>
     </ReservaCartProvider>
   );

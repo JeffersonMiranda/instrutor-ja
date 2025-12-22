@@ -211,6 +211,7 @@ export default function InstrutorDetalhesScreen() {
   const instrutor = instrutoresMockados.find((i) => i.id === id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
+  const [showAlert, setShowAlert] = useState(false);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const cart = useReservaCart();
 
@@ -219,6 +220,16 @@ export default function InstrutorDetalhesScreen() {
     setSelectedDate(null);
     setSelectedTimes([]);
   }, [id]);
+
+  // Esconder alerta após 3 segundos
+  useEffect(() => {
+    if (showAlert) {
+      const timer = setTimeout(() => {
+        setShowAlert(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [showAlert]);
 
   const markedDates = useMemo(() => {
     const disponibilidade = instrutor?.disponibilidade || {};
@@ -542,6 +553,7 @@ export default function InstrutorDetalhesScreen() {
                   });
                 });
                 setSelectedTimes([]);
+                setShowAlert(true);
               }}
             >
               <Ionicons name="add" size={18} color="#FFFFFF" />
@@ -565,20 +577,14 @@ export default function InstrutorDetalhesScreen() {
         </View>
       </ScrollView>
 
-      {cart.count > 0 && (
-        <View style={styles.cartBar}>
-          <View style={styles.cartBarLeft}>
-            <Ionicons name="cart" size={18} color="#111111" />
-            <ThemedText style={styles.cartBarText}>
-              {cart.count} {cart.count === 1 ? "aula" : "aulas"} no carrinho
+      {showAlert && (
+        <View style={styles.alertContainer}>
+          <View style={styles.alert}>
+            <Ionicons name="checkmark-circle" size={20} color="#2E7D32" />
+            <ThemedText style={styles.alertText}>
+              Aula adicionada ao carrinho
             </ThemedText>
           </View>
-          <TouchableOpacity
-            style={styles.cartBarButton}
-            onPress={() => router.push("/(tabs)/reserva/confirmacao")}
-          >
-            <ThemedText style={styles.cartBarButtonText}>Reservar</ThemedText>
-          </TouchableOpacity>
         </View>
       )}
     </View>
@@ -885,47 +891,33 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E0E0E0",
   },
-  cartBar: {
+  alertContainer: {
     position: "absolute",
     left: 16,
     right: 16,
-    bottom: 14,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    flexDirection: "row",
+    top: 80,
     alignItems: "center",
-    justifyContent: "space-between",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+    zIndex: 1000,
   },
-  cartBarLeft: {
+  alert: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    flex: 1,
-    paddingRight: 10,
+    backgroundColor: "#E8F5E9",
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: "#2E7D32",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  cartBarText: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: "#111111",
-  },
-  cartBarButton: {
-    backgroundColor: "#111111",
-    borderRadius: 999,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  cartBarButtonText: {
-    color: "#FFFFFF",
-    fontWeight: "900",
-    fontSize: 13,
+  alertText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#2E7D32",
   },
 });
