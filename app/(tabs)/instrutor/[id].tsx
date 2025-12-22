@@ -1,7 +1,7 @@
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
-import { formatBRL, formatDatePtBR } from "@/utils/format";
+import { formatBRL, formatDatePtBR, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -575,7 +575,7 @@ export default function InstrutorDetalhesScreen() {
                       disabled && styles.horarioTextDisabled,
                     ]}
                   >
-                    {hora}
+                    {formatTimeRange(hora)}
                   </ThemedText>
                 </TouchableOpacity>
               );

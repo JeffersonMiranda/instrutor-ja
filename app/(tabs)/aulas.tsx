@@ -2,11 +2,10 @@ import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
-import { formatBRL, formatDateExtenso } from "@/utils/format";
+import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
-  Alert,
   Image,
   Modal,
   ScrollView,
@@ -34,25 +33,26 @@ const getAdultImageUrl = (
 };
 
 export default function AulasScreen() {
-  const { reservas, removeItem, formatItemSubtitle } = useReservaCart();
+  const { reservas, removeItem } = useReservaCart();
   const [selectedItem, setSelectedItem] = useState<ReservaSlot | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<{
+    id: string;
+    nome: string;
+  } | null>(null);
 
-  const handleDelete = (itemId: string, instrutorNome: string) => {
-    Alert.alert(
-      "Cancelar aula",
-      `Tem certeza que deseja cancelar a aula com ${instrutorNome}?`,
-      [
-        {
-          text: "Cancelar",
-          style: "cancel",
-        },
-        {
-          text: "Confirmar",
-          style: "destructive",
-          onPress: () => removeItem(itemId),
-        },
-      ]
-    );
+  const handleDeleteClick = (itemId: string, instrutorNome: string) => {
+    setItemToDelete({ id: itemId, nome: instrutorNome });
+  };
+
+  const confirmDelete = () => {
+    if (itemToDelete) {
+      removeItem(itemToDelete.id);
+      setItemToDelete(null);
+    }
+  };
+
+  const cancelDelete = () => {
+    setItemToDelete(null);
   };
 
   const getStatusUI = (
@@ -143,6 +143,21 @@ export default function AulasScreen() {
                           onPress={() => setSelectedItem(item)}
                           activeOpacity={0.7}
                         >
+                          {item.status === "PENDENTE_CONFIRMACAO" && (
+                            <TouchableOpacity
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                handleDeleteClick(item.id, item.instrutorNome);
+                              }}
+                              style={styles.removeButton}
+                            >
+                              <Ionicons
+                                name="trash-outline"
+                                size={18}
+                                color="#111111"
+                              />
+                            </TouchableOpacity>
+                          )}
                           <Image
                             source={{
                               uri:
@@ -155,60 +170,57 @@ export default function AulasScreen() {
                             <ThemedText style={styles.cardTitle}>
                               {item.instrutorNome}
                             </ThemedText>
-                            <ThemedText style={styles.cardSubtitle}>
-                              {formatItemSubtitle(item)}
-                            </ThemedText>
-                            <View style={styles.statusContainer}>
-                              <View
-                                style={[
-                                  styles.statusPill,
-                                  {
-                                    backgroundColor: ui.bg,
-                                    borderColor: ui.border,
-                                  },
-                                ]}
-                              >
-                                <ThemedText
-                                  style={[
-                                    styles.statusText,
-                                    { color: ui.text },
-                                  ]}
-                                >
-                                  {ui.label}
-                                </ThemedText>
-                              </View>
-                              <ThemedText style={styles.statusDescription}>
-                                {ui.description}
-                              </ThemedText>
-                              {item.detalhes && (
-                                <View style={styles.detalhesContainer}>
-                                  <Ionicons
-                                    name="information-circle"
-                                    size={14}
-                                    color="#666666"
-                                  />
-                                  <ThemedText style={styles.detalhesText}>
-                                    {item.detalhes}
-                                  </ThemedText>
-                                </View>
-                              )}
-                            </View>
-                          </View>
-                          {item.status === "PENDENTE_CONFIRMACAO" && (
-                            <TouchableOpacity
-                              onPress={(e) => {
-                                e.stopPropagation();
-                                handleDelete(item.id, item.instrutorNome);
-                              }}
-                              style={styles.removeButton}
-                            >
+                            <View style={styles.cardTimeContainer}>
                               <Ionicons
-                                name="trash-outline"
-                                size={18}
+                                name="time-outline"
+                                size={14}
                                 color="#111111"
                               />
-                            </TouchableOpacity>
-                          )}
+                              <ThemedText style={styles.cardTime}>
+                                {formatTimeRange(item.time)}
+                              </ThemedText>
+                            </View>
+                            <View style={styles.statusPriceRow}>
+                              <View style={styles.statusContainer}>
+                                <View
+                                  style={[
+                                    styles.statusPill,
+                                    {
+                                      backgroundColor: ui.bg,
+                                      borderColor: ui.border,
+                                    },
+                                  ]}
+                                >
+                                  <ThemedText
+                                    style={[
+                                      styles.statusText,
+                                      { color: ui.text },
+                                    ]}
+                                  >
+                                    {ui.label}
+                                  </ThemedText>
+                                </View>
+                                <ThemedText style={styles.statusDescription}>
+                                  {ui.description}
+                                </ThemedText>
+                                {item.detalhes && (
+                                  <View style={styles.detalhesContainer}>
+                                    <Ionicons
+                                      name="information-circle"
+                                      size={14}
+                                      color="#666666"
+                                    />
+                                    <ThemedText style={styles.detalhesText}>
+                                      {item.detalhes}
+                                    </ThemedText>
+                                  </View>
+                                )}
+                              </View>
+                              <ThemedText style={styles.cardPrice}>
+                                {formatBRL(item.precoHora)}
+                              </ThemedText>
+                            </View>
+                          </View>
                         </TouchableOpacity>
                       );
                     })()
@@ -283,7 +295,7 @@ export default function AulasScreen() {
                               Horário
                             </ThemedText>
                             <ThemedText style={styles.modalInfoValue}>
-                              {selectedItem.time}
+                              {formatTimeRange(selectedItem.time)}
                             </ThemedText>
                           </View>
                         </View>
@@ -368,6 +380,52 @@ export default function AulasScreen() {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+
+      {/* Modal de confirmação de exclusão */}
+      <Modal
+        visible={itemToDelete !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={cancelDelete}
+      >
+        <TouchableWithoutFeedback onPress={cancelDelete}>
+          <View style={styles.deleteModalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.deleteModalContent}>
+                <View style={styles.deleteModalHeader}>
+                  <Ionicons name="warning-outline" size={32} color="#C62828" />
+                  <ThemedText style={styles.deleteModalTitle}>
+                    Cancelar reserva
+                  </ThemedText>
+                </View>
+
+                <ThemedText style={styles.deleteModalMessage}>
+                  Deseja cancelar essa reserva?
+                </ThemedText>
+
+                <View style={styles.deleteModalActions}>
+                  <TouchableOpacity
+                    onPress={cancelDelete}
+                    style={styles.deleteModalCancelButton}
+                  >
+                    <ThemedText style={styles.deleteModalCancelText}>
+                      Cancelar
+                    </ThemedText>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={confirmDelete}
+                    style={styles.deleteModalConfirmButton}
+                  >
+                    <ThemedText style={styles.deleteModalConfirmText}>
+                      Confirmar
+                    </ThemedText>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -422,7 +480,7 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "#E0E0E0",
@@ -430,6 +488,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     gap: 12,
+    position: "relative",
   },
   avatar: {
     width: 60,
@@ -444,16 +503,37 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "900",
     color: "#111111",
+    marginBottom: 8,
   },
-  cardSubtitle: {
-    marginTop: 4,
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#666666",
+  cardTimeContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
+  },
+  cardTime: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#111111",
+    letterSpacing: 0.3,
+  },
+  statusPriceRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
   },
   statusContainer: {
-    marginTop: 8,
+    flex: 1,
     gap: 4,
+  },
+  cardPrice: {
+    fontSize: 14,
+    fontWeight: "900",
+    color: "#111111",
+    letterSpacing: 0.3,
+    alignSelf: "flex-start",
+    marginTop: 4,
   },
   statusPill: {
     alignSelf: "flex-start",
@@ -491,14 +571,23 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   removeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E0E0E0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
+    zIndex: 10,
   },
   modalOverlay: {
     flex: 1,
@@ -619,5 +708,71 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#666666",
     lineHeight: 20,
+  },
+  deleteModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  deleteModalContent: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    width: "100%",
+    maxWidth: 400,
+    padding: 24,
+    gap: 20,
+  },
+  deleteModalHeader: {
+    alignItems: "center",
+    gap: 12,
+  },
+  deleteModalTitle: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#111111",
+  },
+  deleteModalMessage: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#666666",
+    textAlign: "center",
+    lineHeight: 24,
+  },
+  deleteModalActions: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 8,
+  },
+  deleteModalCancelButton: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteModalCancelText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#666666",
+  },
+  deleteModalConfirmButton: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    backgroundColor: "#C62828",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteModalConfirmText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#FFFFFF",
   },
 });

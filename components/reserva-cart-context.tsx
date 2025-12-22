@@ -1,4 +1,4 @@
-import { formatBRL } from "@/utils/format";
+import { formatBRL, formatTimeRange } from "@/utils/format";
 import React, {
   createContext,
   useCallback,
@@ -173,7 +173,7 @@ export function ReservaCartProvider({
       total,
       count: items.length,
       formatItemSubtitle: (item) =>
-        `${item.time} • ${formatBRL(item.precoHora)}`,
+        `${formatTimeRange(item.time)} • ${formatBRL(item.precoHora)}`,
     }),
     [items, reservas, total, confirmar]
   );
