@@ -96,6 +96,12 @@ export default function TabLayout() {
             href: null, // Oculta do menu inferior
           }}
         />
+        <Tabs.Screen
+          name="filtros"
+          options={{
+            href: null, // Oculta do menu inferior
+          }}
+        />
       </Tabs>
     </ReservaCartProvider>
   );

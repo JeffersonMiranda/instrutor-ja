@@ -2,16 +2,14 @@ import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   FlatList,
   Image,
-  Modal,
   PanResponder,
   StyleSheet,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from "react-native";
 
@@ -277,7 +275,16 @@ const RangeSlider = ({
 };
 
 export default function InstrutoresScreen() {
-  const [mostrarFiltros, setMostrarFiltros] = useState(false);
+  const params = useLocalSearchParams<{
+    distanciaMin?: string;
+    distanciaMax?: string;
+    distanciaAtivo?: string;
+    review?: string;
+    precoMin?: string;
+    precoMax?: string;
+    categorias?: string;
+  }>();
+
   const [filtroDistanciaMin, setFiltroDistanciaMin] = useState<number>(1);
   const [filtroDistanciaMax, setFiltroDistanciaMax] = useState<number>(50);
   const [filtroDistanciaAtivo, setFiltroDistanciaAtivo] = useState(false);
@@ -298,23 +305,56 @@ export default function InstrutoresScreen() {
     return count;
   })();
 
-  const clearAllFilters = () => {
-    setFiltroDistanciaMin(1);
-    setFiltroDistanciaMax(50);
-    setFiltroDistanciaAtivo(false);
-    setFiltroReview(null);
-    setFiltroPrecoMin(50);
-    setFiltroPrecoMax(120);
-    setFiltroCategorias([]);
-    setMostrarFiltros(false);
-  };
+  // Atualiza filtros quando volta da tela de filtros
+  useFocusEffect(
+    useCallback(() => {
+      if (params.distanciaMin) {
+        setFiltroDistanciaMin(parseInt(params.distanciaMin));
+      }
+      if (params.distanciaMax) {
+        setFiltroDistanciaMax(parseInt(params.distanciaMax));
+      }
+      if (params.distanciaAtivo !== undefined) {
+        setFiltroDistanciaAtivo(params.distanciaAtivo === "true");
+      }
+      if (params.review !== undefined) {
+        setFiltroReview(params.review ? parseFloat(params.review) : null);
+      }
+      if (params.precoMin) {
+        setFiltroPrecoMin(parseInt(params.precoMin));
+      }
+      if (params.precoMax) {
+        setFiltroPrecoMax(parseInt(params.precoMax));
+      }
+      if (params.categorias !== undefined) {
+        setFiltroCategorias(
+          params.categorias ? params.categorias.split(",") : []
+        );
+      }
+    }, [
+      params.distanciaMin,
+      params.distanciaMax,
+      params.distanciaAtivo,
+      params.review,
+      params.precoMin,
+      params.precoMax,
+      params.categorias,
+    ])
+  );
 
-  const toggleCategoria = (categoria: string) => {
-    setFiltroCategorias((prev) =>
-      prev.includes(categoria)
-        ? prev.filter((c) => c !== categoria)
-        : [...prev, categoria]
-    );
+  const navigateToFiltros = () => {
+    router.push({
+      pathname: "/(tabs)/filtros",
+      params: {
+        distanciaMin: filtroDistanciaMin.toString(),
+        distanciaMax: filtroDistanciaMax.toString(),
+        distanciaAtivo: filtroDistanciaAtivo.toString(),
+        review: filtroReview?.toString() || "",
+        precoMin: filtroPrecoMin.toString(),
+        precoMax: filtroPrecoMax.toString(),
+        categorias: filtroCategorias.join(","),
+      },
+    });
   };
 
   const filtrarInstrutores = () => {
@@ -449,184 +489,6 @@ export default function InstrutoresScreen() {
     );
   };
 
-  const renderFiltros = () => {
-    return (
-      <Modal
-        visible={mostrarFiltros}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setMostrarFiltros(false)}
-      >
-        <TouchableWithoutFeedback onPress={() => setMostrarFiltros(false)}>
-          <View style={styles.modalOverlay}>
-            <View
-              style={styles.modalContent}
-              onStartShouldSetResponder={() => true}
-              onResponderTerminationRequest={() => false}
-            >
-              {/* Header do Modal */}
-              <View style={styles.modalHeader}>
-                <ThemedText style={styles.modalTitle}>Filtros</ThemedText>
-                <View style={styles.modalHeaderActions}>
-                  <TouchableOpacity
-                    onPress={clearAllFilters}
-                    style={styles.clearButton}
-                    accessibilityRole="button"
-                  >
-                    <ThemedText style={styles.clearButtonText}>
-                      Limpar
-                    </ThemedText>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => setMostrarFiltros(false)}
-                    style={styles.closeButton}
-                    accessibilityRole="button"
-                  >
-                    <Ionicons name="close" size={24} color="#000000" />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              <View style={styles.filtrosContainer}>
-                {/* Filtro por Distância */}
-                <View style={styles.filtroSection}>
-                  <ThemedText style={styles.filtroLabel}>Distância</ThemedText>
-                  <View style={styles.distanciaContainer}>
-                    <ThemedText style={styles.distanciaText}>
-                      {filtroDistanciaMin}km
-                    </ThemedText>
-                    <View style={styles.sliderWrapper}>
-                      <RangeSlider
-                        minValue={filtroDistanciaMin}
-                        maxValue={filtroDistanciaMax}
-                        onMinChange={(value) => {
-                          setFiltroDistanciaMin(value);
-                          setFiltroDistanciaAtivo(true);
-                        }}
-                        onMaxChange={(value) => {
-                          setFiltroDistanciaMax(value);
-                          setFiltroDistanciaAtivo(true);
-                        }}
-                        minimumValue={1}
-                        maximumValue={50}
-                        style={styles.slider}
-                      />
-                    </View>
-                    <ThemedText style={styles.distanciaText}>
-                      {filtroDistanciaMax}km
-                    </ThemedText>
-                  </View>
-                </View>
-
-                {/* Filtro por Review */}
-                <View style={styles.filtroSection}>
-                  <ThemedText style={styles.filtroLabel}>
-                    Avaliação Mínima
-                  </ThemedText>
-                  <View style={styles.filtroButtons}>
-                    {[
-                      { label: "Todos", value: null },
-                      { label: "4.5+", value: 4.5 },
-                      { label: "4.0+", value: 4.0 },
-                      { label: "3.5+", value: 3.5 },
-                    ].map((opcao) => (
-                      <TouchableOpacity
-                        key={opcao.label}
-                        style={[
-                          styles.filtroButton,
-                          filtroReview === opcao.value &&
-                            styles.filtroButtonActive,
-                        ]}
-                        onPress={() => setFiltroReview(opcao.value)}
-                      >
-                        <ThemedText
-                          style={[
-                            styles.filtroButtonText,
-                            filtroReview === opcao.value &&
-                              styles.filtroButtonTextActive,
-                          ]}
-                        >
-                          {opcao.label}
-                        </ThemedText>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
-
-                {/* Filtro por Preço */}
-                <View style={styles.filtroSection}>
-                  <ThemedText style={styles.filtroLabel}>
-                    Faixa de Preço
-                  </ThemedText>
-                  <View style={styles.precoRangeContainer}>
-                    <ThemedText style={styles.precoRangeText}>
-                      {formatBRL(filtroPrecoMin)}
-                    </ThemedText>
-                    <View style={styles.sliderWrapper}>
-                      <RangeSlider
-                        minValue={filtroPrecoMin}
-                        maxValue={filtroPrecoMax}
-                        onMinChange={setFiltroPrecoMin}
-                        onMaxChange={setFiltroPrecoMax}
-                        minimumValue={50}
-                        maximumValue={120}
-                        style={styles.slider}
-                      />
-                    </View>
-                    <ThemedText style={styles.precoRangeText}>
-                      {formatBRL(filtroPrecoMax)}
-                    </ThemedText>
-                  </View>
-                </View>
-
-                {/* Filtro por Categorias */}
-                <View style={styles.filtroSection}>
-                  <ThemedText style={styles.filtroLabel}>
-                    Categorias de CNH
-                  </ThemedText>
-                  <View style={styles.filtroButtons}>
-                    {categoriasDisponiveis.map((categoria) => (
-                      <TouchableOpacity
-                        key={categoria}
-                        style={[
-                          styles.filtroButton,
-                          filtroCategorias.includes(categoria) &&
-                            styles.filtroButtonActive,
-                        ]}
-                        onPress={() => toggleCategoria(categoria)}
-                      >
-                        <ThemedText
-                          style={[
-                            styles.filtroButtonText,
-                            filtroCategorias.includes(categoria) &&
-                              styles.filtroButtonTextActive,
-                          ]}
-                        >
-                          {categoria}
-                        </ThemedText>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
-              </View>
-
-              {/* Botão Aplicar Filtros */}
-              <TouchableOpacity
-                style={styles.applyButton}
-                onPress={() => setMostrarFiltros(false)}
-              >
-                <ThemedText style={styles.applyButtonText}>
-                  Aplicar Filtros
-                </ThemedText>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
-    );
-  };
-
   const renderHeader = () => (
     <View style={styles.header}>
       <View style={styles.headerRow}>
@@ -636,7 +498,7 @@ export default function InstrutoresScreen() {
 
         <TouchableOpacity
           style={styles.toggleFiltrosButton}
-          onPress={() => setMostrarFiltros(true)}
+          onPress={navigateToFiltros}
         >
           <Ionicons name="filter" size={16} color="#111111" />
           <ThemedText style={styles.toggleFiltrosText}>
@@ -644,8 +506,6 @@ export default function InstrutoresScreen() {
           </ThemedText>
         </TouchableOpacity>
       </View>
-
-      {renderFiltros()}
     </View>
   );
 
