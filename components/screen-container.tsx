@@ -1,18 +1,19 @@
 import { UserHeader } from "@/components/user-header";
+import type { Ionicons } from "@expo/vector-icons";
 import { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 interface ScreenContainerProps {
   children: ReactNode;
-  nome?: string;
-  foto?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
+  title?: string;
   scrollable?: boolean;
 }
 
 export function ScreenContainer({
   children,
-  nome = "Usuário",
-  foto,
+  icon = "home-outline",
+  title = "Instrutores",
   scrollable = true,
 }: ScreenContainerProps) {
   const content = <View style={styles.content}>{children}</View>;
@@ -20,7 +21,7 @@ export function ScreenContainer({
   if (scrollable) {
     return (
       <View style={styles.container}>
-        <UserHeader nome={nome} foto={foto} />
+        <UserHeader icon={icon} title={title} />
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -33,7 +34,7 @@ export function ScreenContainer({
 
   return (
     <View style={styles.container}>
-      <UserHeader nome={nome} foto={foto} />
+      <UserHeader icon={icon} title={title} />
       {content}
     </View>
   );

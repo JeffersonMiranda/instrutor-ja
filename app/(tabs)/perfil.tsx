@@ -20,7 +20,7 @@ export default function PerfilScreen() {
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer icon="person-outline" title="Perfil">
       <View style={styles.header}>
         <ThemedText style={styles.title}>Perfil</ThemedText>
         <ThemedText style={styles.subtitle}>

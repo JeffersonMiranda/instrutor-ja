@@ -510,7 +510,11 @@ export default function InstrutoresScreen() {
   );
 
   return (
-    <ScreenContainer scrollable={false}>
+    <ScreenContainer
+      icon="people-outline"
+      title="Instrutores"
+      scrollable={false}
+    >
       <FlatList
         data={instrutoresFiltrados}
         renderItem={renderInstrutorCard}

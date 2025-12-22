@@ -371,7 +371,7 @@ export default function InstrutorDetalhesScreen() {
 
   return (
     <View style={styles.container}>
-      <UserHeader nome="Usuário" />
+      <UserHeader icon="person-outline" title="Detalhes do Instrutor" />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header com botão voltar */}
         <View style={styles.header}>

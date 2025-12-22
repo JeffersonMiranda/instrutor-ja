@@ -2,46 +2,20 @@ import { useReservaCart } from "@/components/reserva-cart-context";
 import { ThemedText } from "@/components/themed-text";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 interface UserHeaderProps {
-  nome: string;
-  foto?: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
 }
 
-// Função helper para gerar URL de imagem de adulto baseado no nome
-const getAdultImageUrl = (nome: string): string => {
-  const seed = nome.toLowerCase().replace(/\s+/g, "");
-  const hash = Math.abs(
-    seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
-  );
-  const id = (hash % 50) + 1;
-  return `https://randomuser.me/api/portraits/women/${id}.jpg`;
-};
-
-// Função para obter saudação baseada no horário
-const getSaudacao = (): string => {
-  const hora = new Date().getHours();
-  if (hora >= 5 && hora < 12) {
-    return "Bom dia";
-  } else if (hora >= 12 && hora < 18) {
-    return "Boa tarde";
-  } else {
-    return "Boa noite";
-  }
-};
-
-export function UserHeader({ nome, foto }: UserHeaderProps) {
-  const fotoUrl = foto || getAdultImageUrl(nome);
-  const saudacao = getSaudacao();
+export function UserHeader({ icon, title }: UserHeaderProps) {
   const { count } = useReservaCart();
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: fotoUrl }} style={styles.avatar} />
-      <ThemedText style={styles.greeting}>
-        {saudacao}, {nome}
-      </ThemedText>
+      <Ionicons name={icon} size={20} color="#000000" />
+      <ThemedText style={styles.title}>{title}</ThemedText>
       <View style={styles.spacer} />
       <TouchableOpacity
         style={styles.cartButton}
@@ -68,21 +42,15 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 12,
     backgroundColor: "#FFFFFF",
-    gap: 12,
+    gap: 8,
     alignSelf: "flex-start",
     width: "100%",
   },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#F5F5F5",
-  },
-  greeting: {
-    fontSize: 20,
-    fontWeight: "600",
+  title: {
+    fontSize: 18,
+    fontWeight: "700",
     color: "#000000",
-    flex: 1,
+    letterSpacing: 0.3,
   },
   spacer: {
     flex: 1,

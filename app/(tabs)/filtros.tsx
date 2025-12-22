@@ -224,7 +224,7 @@ export default function FiltrosScreen() {
   };
 
   return (
-    <ScreenContainer scrollable={false}>
+    <ScreenContainer icon="filter-outline" title="Filtros" scrollable={false}>
       <View style={styles.headerRow}>
         <TouchableOpacity style={styles.backButton} onPress={handleVoltar}>
           <Ionicons name="arrow-back" size={22} color="#111111" />

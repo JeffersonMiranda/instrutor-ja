@@ -6,7 +6,11 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function ReservaSucessoScreen() {
   return (
-    <ScreenContainer scrollable={false}>
+    <ScreenContainer
+      icon="checkmark-circle"
+      title="Reserva Confirmada"
+      scrollable={false}
+    >
       <View style={styles.container}>
         <View style={styles.iconCircle}>
           <Ionicons name="checkmark" size={44} color="#FFFFFF" />

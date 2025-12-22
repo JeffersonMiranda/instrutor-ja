@@ -107,15 +107,7 @@ export default function AulasScreen() {
   const sortedDays = Object.keys(groupedByDay).sort();
 
   return (
-    <ScreenContainer>
-      <View style={styles.header}>
-        <Ionicons name="book" size={64} color="#000000" />
-        <ThemedText style={styles.title}>Minhas Aulas</ThemedText>
-        <ThemedText style={styles.subtitle}>
-          Gerencie suas aulas e agendamentos
-        </ThemedText>
-      </View>
-
+    <ScreenContainer icon="book" title="Minhas Aulas">
       <View style={styles.content}>
         {reservas.length === 0 ? (
           <ThemedText style={styles.sectionTitle}>
@@ -431,23 +423,6 @@ export default function AulasScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: "center",
-    marginBottom: 32,
-    gap: 12,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#000000",
-    letterSpacing: 0.5,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: "#333333",
-    fontWeight: "400",
-    textAlign: "center",
-  },
   content: {
     flex: 1,
   },
