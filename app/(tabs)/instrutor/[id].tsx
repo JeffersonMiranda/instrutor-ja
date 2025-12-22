@@ -69,7 +69,8 @@ interface Instrutor {
   imagem: string;
   tipo_carteira: string[];
   distancia: number;
-  possui_veiculo: boolean;
+  possui_veiculo: boolean; // mantido para compatibilidade
+  veiculo_por_categoria: Record<string, boolean>; // disponibilidade de veículo por categoria
   disponibilidade: Record<string, string[]>;
   telefone?: string;
 }
@@ -130,6 +131,10 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["B", "C"],
     distancia: 2.5,
     possui_veiculo: true,
+    veiculo_por_categoria: {
+      B: true,
+      C: true,
+    },
     disponibilidade: makeDisponibilidadeMock("João Silva"),
     telefone: "5511999999999",
   },
@@ -148,6 +153,11 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["A", "B", "ACC"],
     distancia: 5.2,
     possui_veiculo: true,
+    veiculo_por_categoria: {
+      A: true,
+      B: true,
+      ACC: false,
+    },
     disponibilidade: makeDisponibilidadeMock("Maria Santos"),
     telefone: "5511888888888",
   },
@@ -166,6 +176,11 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["B", "D", "E"],
     distancia: 1.8,
     possui_veiculo: false,
+    veiculo_por_categoria: {
+      B: false,
+      D: false,
+      E: false,
+    },
     disponibilidade: makeDisponibilidadeMock("Carlos Oliveira"),
     telefone: "5511777777777",
   },
@@ -183,6 +198,10 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["A", "B"],
     distancia: 3.7,
     possui_veiculo: true,
+    veiculo_por_categoria: {
+      A: false,
+      B: true,
+    },
     disponibilidade: makeDisponibilidadeMock("Ana Costa"),
     telefone: "5511666666666",
   },
@@ -201,6 +220,11 @@ const instrutoresMockados: Instrutor[] = [
     tipo_carteira: ["B", "C", "D"],
     distancia: 8.1,
     possui_veiculo: false,
+    veiculo_por_categoria: {
+      B: true,
+      C: false,
+      D: false,
+    },
     disponibilidade: makeDisponibilidadeMock("Pedro Alves"),
     telefone: "5511555555555",
   },
@@ -292,6 +316,16 @@ export default function InstrutorDetalhesScreen() {
     return stars;
   };
 
+  // Retorna o ícone do veículo baseado na categoria
+  const getVeiculoIcon = (categoria: string): "bicycle-outline" | "car" => {
+    // A e ACC são motos
+    if (categoria === "A" || categoria === "ACC") {
+      return "bicycle-outline";
+    }
+    // B, C, D, E são carros
+    return "car";
+  };
+
   // Componente customizado para renderizar dias do calendário
   const renderDay = (props: { date?: DateData }) => {
     const day = props.date;
@@ -380,13 +414,6 @@ export default function InstrutorDetalhesScreen() {
               {instrutor.distancia.toFixed(1)} km de distância
             </ThemedText>
           </View>
-
-          {instrutor.possui_veiculo && (
-            <View style={styles.veiculoBadge}>
-              <Ionicons name="car" size={18} color="#111111" />
-              <ThemedText style={styles.veiculoText}>Possui veículo</ThemedText>
-            </View>
-          )}
         </View>
 
         {/* Carteiras */}
@@ -409,20 +436,44 @@ export default function InstrutorDetalhesScreen() {
             Preços por Categoria
           </ThemedText>
           {Object.entries(instrutor.precos_categoria).map(
-            ([categoria, preco]) => (
-              <View key={categoria} style={styles.precoRow}>
-                <View style={styles.categoriaBadge}>
-                  <ThemedText style={styles.categoriaText}>
-                    {categoria}
-                  </ThemedText>
+            ([categoria, preco]) => {
+              const temVeiculo =
+                instrutor.veiculo_por_categoria?.[categoria] || false;
+              const veiculoIcon = getVeiculoIcon(categoria);
+              return (
+                <View key={categoria} style={styles.precoRow}>
+                  <View style={styles.precoRowLeft}>
+                    <View style={styles.categoriaBadge}>
+                      <ThemedText style={styles.categoriaText}>
+                        {categoria}
+                      </ThemedText>
+                    </View>
+                    {temVeiculo && (
+                      <View style={styles.veiculoBadgeInline}>
+                        <Ionicons
+                          name={veiculoIcon}
+                          size={14}
+                          color="#111111"
+                        />
+                        <ThemedText style={styles.veiculoTextInline}>
+                          Possui veículo
+                        </ThemedText>
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={14}
+                          color="#2E7D32"
+                        />
+                      </View>
+                    )}
+                  </View>
+                  <View style={styles.precoPill}>
+                    <ThemedText style={styles.preco}>
+                      {formatBRL(preco)}/hora
+                    </ThemedText>
+                  </View>
                 </View>
-                <View style={styles.precoPill}>
-                  <ThemedText style={styles.preco}>
-                    {formatBRL(preco)}/hora
-                  </ThemedText>
-                </View>
-              </View>
-            )
+              );
+            }
           )}
         </View>
 
@@ -727,6 +778,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F0F0F0",
   },
+  precoRowLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   categoriaBadge: {
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -734,6 +790,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#CCCCCC",
     backgroundColor: "transparent",
+  },
+  veiculoBadgeInline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  veiculoTextInline: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#111111",
   },
   categoriaText: {
     fontSize: 14,
