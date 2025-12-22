@@ -79,26 +79,75 @@ interface Instrutor {
 
 // Gera um mock novo por instrutor (não compartilhado entre instâncias)
 const makeDisponibilidadeMock = (seed: string): Record<string, string[]> => {
+  // Gera um hash mais robusto baseado no seed
   const hash = Math.abs(
-    seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+    seed
+      .split("")
+      .reduce((acc, char, idx) => acc + char.charCodeAt(0) * (idx + 1), 0)
   );
-  const pick = <T,>(arr: T[]): T => arr[hash % arr.length];
 
-  // pequenas variações por instrutor
-  const baseDates = ["2025-12-18", "2025-12-19", "2025-12-21", "2025-12-23"];
-  const timesA = ["08:00", "10:00", "14:00", "16:00"];
-  const timesB = ["09:00", "11:00", "15:00", "18:00"];
-  const timesC = ["07:30", "12:00", "13:30", "17:00"];
-
-  const t1 = pick([timesA, timesB, timesC]);
-  const t2 = pick([timesB, timesC, timesA]);
-
-  return {
-    [baseDates[0]]: [...t1],
-    [baseDates[1]]: [...t2].slice(0, 3),
-    [baseDates[2]]: [...t1].slice(0, 2).concat(["17:30"]),
-    [baseDates[3]]: ["10:00", "12:00", pick(["16:00", "18:00"])],
+  // Função para pegar múltiplos itens únicos
+  const pickMultiple = <T,>(
+    arr: T[],
+    count: number,
+    offset: number = 0
+  ): T[] => {
+    const result: T[] = [];
+    const used = new Set<number>();
+    for (let i = 0; i < count && result.length < arr.length; i++) {
+      const idx = (hash + offset + i * 7) % arr.length;
+      if (!used.has(idx)) {
+        result.push(arr[idx]);
+        used.add(idx);
+      }
+    }
+    return result;
   };
+
+  // Todas as datas possíveis
+  const allDates = [
+    "2025-12-18",
+    "2025-12-19",
+    "2025-12-20",
+    "2025-12-21",
+    "2025-12-22",
+    "2025-12-23",
+    "2025-12-24",
+    "2025-12-26",
+    "2025-12-27",
+    "2025-12-28",
+  ];
+
+  // Todos os horários possíveis
+  const allTimes = [
+    "07:00",
+    "08:00",
+    "09:00",
+    "10:00",
+    "11:00",
+    "12:00",
+    "13:00",
+    "14:00",
+    "15:00",
+    "16:00",
+    "17:00",
+    "18:00",
+  ];
+
+  // Seleciona 4-5 datas únicas para este instrutor
+  const selectedDates = pickMultiple(allDates, 4 + (hash % 2), 0);
+
+  // Gera disponibilidade para cada data selecionada
+  const disponibilidade: Record<string, string[]> = {};
+
+  selectedDates.forEach((date, dateIdx) => {
+    // Cada data tem um número diferente de horários (2-4 horários)
+    const numHorarios = 2 + ((hash + dateIdx * 3) % 3);
+    const horarios = pickMultiple(allTimes, numHorarios, dateIdx * 13);
+    disponibilidade[date] = horarios.sort();
+  });
+
+  return disponibilidade;
 };
 
 // Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
