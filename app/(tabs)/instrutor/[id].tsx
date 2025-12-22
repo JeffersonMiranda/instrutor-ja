@@ -1,16 +1,18 @@
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
-import { formatBRL, formatDatePtBR, formatTimeRange } from "@/utils/format";
+import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   Image,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import { Calendar, DateData, LocaleConfig } from "react-native-calendars";
@@ -234,15 +236,21 @@ export default function InstrutorDetalhesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const instrutor = instrutoresMockados.find((i) => i.id === id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
+  const [selectedTimes, setSelectedTimes] = useState<Record<string, string[]>>(
+    {}
+  );
   const [showAlert, setShowAlert] = useState(false);
+  const [itemToRemove, setItemToRemove] = useState<{
+    categoria: string;
+    time: string;
+  } | null>(null);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const cart = useReservaCart();
 
   // Ao trocar de instrutor, resetar seleção e garantir que o calendário volte ao mês atual
   useEffect(() => {
     setSelectedDate(null);
-    setSelectedTimes([]);
+    setSelectedTimes({});
   }, [id]);
 
   // Esconder alerta após 3 segundos
@@ -283,9 +291,27 @@ export default function InstrutorDetalhesScreen() {
     return marks;
   }, [instrutor?.disponibilidade, selectedDate]);
 
-  const horariosDisponiveis = selectedDate
-    ? instrutor?.disponibilidade?.[selectedDate] || []
-    : [];
+  // Agrupa horários por categoria
+  const horariosPorCategoria = useMemo(() => {
+    if (!selectedDate || !instrutor) return {};
+
+    const horarios = instrutor.disponibilidade?.[selectedDate] || [];
+    const agrupados: Record<string, string[]> = {};
+
+    // Para cada categoria disponível, mostra os mesmos horários
+    Object.keys(instrutor.precos_categoria).forEach((categoria) => {
+      agrupados[categoria] = horarios;
+    });
+
+    return agrupados;
+  }, [selectedDate, instrutor]);
+
+  const totalSelectedTimes = useMemo(() => {
+    return Object.values(selectedTimes).reduce(
+      (acc, times) => acc + times.length,
+      0
+    );
+  }, [selectedTimes]);
 
   if (!instrutor) {
     return (
@@ -350,7 +376,7 @@ export default function InstrutorDetalhesScreen() {
         onPress={() => {
           if (hasAvailability) {
             setSelectedDate(dateString);
-            setSelectedTimes([]);
+            setSelectedTimes({});
           }
         }}
       >
@@ -494,7 +520,7 @@ export default function InstrutorDetalhesScreen() {
                   instrutor.disponibilidade[day.dateString].length > 0;
                 if (hasAvailability) {
                   setSelectedDate(day.dateString);
-                  setSelectedTimes([]);
+                  setSelectedTimes({});
                 }
               }}
               disableAllTouchEventsForDisabledDays={true}
@@ -520,90 +546,148 @@ export default function InstrutorDetalhesScreen() {
             <ThemedText style={styles.horariosTitle}>Horários</ThemedText>
             <ThemedText style={styles.horariosSubtitle}>
               {selectedDate
-                ? formatDatePtBR(selectedDate)
+                ? formatDateExtenso(selectedDate)
                 : "Selecione uma data no calendário"}
             </ThemedText>
           </View>
 
-          {selectedDate && horariosDisponiveis.length === 0 && (
+          {selectedDate && Object.keys(horariosPorCategoria).length === 0 && (
             <ThemedText style={styles.horariosEmpty}>
               Nenhum horário disponível para esta data
             </ThemedText>
           )}
 
-          <View style={styles.horariosGrid}>
-            {horariosDisponiveis.map((hora) => {
-              const selected = selectedTimes.includes(hora);
-              const inCart =
-                !!instrutor &&
-                !!selectedDate &&
-                cart.items.some(
-                  (x) =>
-                    x.instrutorId === instrutor.id &&
-                    x.dateISO === selectedDate &&
-                    x.time === hora
+          {selectedDate &&
+            Object.entries(horariosPorCategoria).map(
+              ([categoria, horarios]) => {
+                const selectedTimesForCategory = selectedTimes[categoria] || [];
+                const preco = instrutor?.precos_categoria[categoria] || 0;
+                const temVeiculo =
+                  instrutor?.veiculo_por_categoria?.[categoria] || false;
+                const veiculoIcon = getVeiculoIcon(categoria);
+
+                return (
+                  <View key={categoria} style={styles.categoriaSection}>
+                    <View style={styles.categoriaHeader}>
+                      <View style={styles.categoriaHeaderLeft}>
+                        <View style={styles.categoriaBadge}>
+                          <ThemedText style={styles.categoriaText}>
+                            {categoria}
+                          </ThemedText>
+                        </View>
+                        <ThemedText style={styles.categoriaPrice}>
+                          {formatBRL(preco)}/hora
+                        </ThemedText>
+                        {temVeiculo && (
+                          <View style={styles.veiculoBadgeInline}>
+                            <Ionicons
+                              name={veiculoIcon}
+                              size={14}
+                              color="#111111"
+                            />
+                            <ThemedText style={styles.veiculoTextInline}>
+                              Possui veículo
+                            </ThemedText>
+                            <Ionicons
+                              name="checkmark-circle"
+                              size={14}
+                              color="#2E7D32"
+                            />
+                          </View>
+                        )}
+                      </View>
+                    </View>
+
+                    <View style={styles.horariosGrid}>
+                      {horarios.map((hora) => {
+                        const selected =
+                          selectedTimesForCategory.includes(hora);
+                        const inCart =
+                          !!instrutor &&
+                          !!selectedDate &&
+                          cart.items.some(
+                            (x) =>
+                              x.instrutorId === instrutor.id &&
+                              x.dateISO === selectedDate &&
+                              x.time === hora
+                          );
+                        return (
+                          <TouchableOpacity
+                            key={`${categoria}-${hora}`}
+                            style={[
+                              styles.horarioPill,
+                              selected && styles.horarioPillActive,
+                              inCart && styles.horarioPillInCart,
+                            ]}
+                            onPress={() => {
+                              if (inCart) {
+                                // Se está no carrinho, mostra modal de confirmação
+                                setItemToRemove({ categoria, time: hora });
+                                return;
+                              }
+                              // Se não está no carrinho, toggle seleção
+                              setSelectedTimes((prev) => {
+                                const current = prev[categoria] || [];
+                                if (selected) {
+                                  return {
+                                    ...prev,
+                                    [categoria]: current.filter(
+                                      (t) => t !== hora
+                                    ),
+                                  };
+                                } else {
+                                  return {
+                                    ...prev,
+                                    [categoria]: [...current, hora],
+                                  };
+                                }
+                              });
+                            }}
+                          >
+                            <ThemedText
+                              style={[
+                                styles.horarioText,
+                                selected && styles.horarioTextActive,
+                                inCart && styles.horarioTextInCart,
+                              ]}
+                            >
+                              {formatTimeRange(hora)}
+                            </ThemedText>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
                 );
-              const disabled = inCart; // Apenas desabilita se estiver no carrinho
-              return (
-                <TouchableOpacity
-                  key={hora}
-                  style={[
-                    styles.horarioPill,
-                    selected && styles.horarioPillActive,
-                    inCart && styles.horarioPillInCart,
-                    disabled && styles.horarioPillDisabled,
-                  ]}
-                  disabled={disabled}
-                  onPress={() => {
-                    // Se estiver no carrinho, não permite interagir
-                    if (inCart) return;
-                    // Toggle: se já está selecionado, remove; se não está, adiciona
-                    if (selected) {
-                      setSelectedTimes((prev) =>
-                        prev.filter((t) => t !== hora)
-                      );
-                    } else {
-                      setSelectedTimes((prev) => [...prev, hora]);
-                    }
-                  }}
-                >
-                  <ThemedText
-                    style={[
-                      styles.horarioText,
-                      selected && styles.horarioTextActive,
-                      inCart && styles.horarioTextInCart,
-                      disabled && styles.horarioTextDisabled,
-                    ]}
-                  >
-                    {formatTimeRange(hora)}
-                  </ThemedText>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+              }
+            )}
 
           <View style={styles.cartActionsRow}>
             <TouchableOpacity
               style={[
                 styles.addToCartButton,
-                (!selectedDate || selectedTimes.length === 0) &&
+                (!selectedDate || totalSelectedTimes === 0) &&
                   styles.addToCartButtonDisabled,
               ]}
-              disabled={!selectedDate || selectedTimes.length === 0}
+              disabled={!selectedDate || totalSelectedTimes === 0}
               onPress={() => {
-                if (!instrutor || !selectedDate || selectedTimes.length === 0)
+                if (!instrutor || !selectedDate || totalSelectedTimes === 0)
                   return;
-                selectedTimes.forEach((time) => {
-                  cart.addItem({
-                    instrutorId: instrutor.id,
-                    instrutorNome: instrutor.nome,
-                    instrutorFoto: instrutor.imagem,
-                    dateISO: selectedDate,
-                    time,
-                    precoHora: instrutor.preco_hora,
+
+                Object.entries(selectedTimes).forEach(([categoria, times]) => {
+                  const preco = instrutor.precos_categoria[categoria];
+                  times.forEach((time) => {
+                    cart.addItem({
+                      instrutorId: instrutor.id,
+                      instrutorNome: instrutor.nome,
+                      instrutorFoto: instrutor.imagem,
+                      dateISO: selectedDate,
+                      time,
+                      precoHora: preco,
+                    });
                   });
                 });
-                setSelectedTimes([]);
+                setSelectedTimes({});
                 setShowAlert(true);
               }}
             >
@@ -613,12 +697,12 @@ export default function InstrutorDetalhesScreen() {
               </ThemedText>
             </TouchableOpacity>
 
-            {selectedDate && selectedTimes.length > 0 && (
+            {selectedDate && totalSelectedTimes > 0 && (
               <TouchableOpacity
                 style={styles.removeFromCartButton}
                 onPress={() => {
                   // Limpa somente a seleção atual (não remove do carrinho)
-                  setSelectedTimes([]);
+                  setSelectedTimes({});
                 }}
               >
                 <Ionicons name="close" size={18} color="#111111" />
@@ -638,6 +722,83 @@ export default function InstrutorDetalhesScreen() {
           </View>
         </View>
       )}
+
+      {/* Modal de confirmação para remover do carrinho */}
+      <Modal
+        visible={itemToRemove !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setItemToRemove(null)}
+      >
+        <TouchableWithoutFeedback onPress={() => setItemToRemove(null)}>
+          <View style={styles.removeModalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.removeModalContent}>
+                <View style={styles.removeModalHeader}>
+                  <Ionicons name="warning-outline" size={32} color="#C62828" />
+                  <ThemedText style={styles.removeModalTitle}>
+                    Remover do carrinho
+                  </ThemedText>
+                </View>
+
+                <ThemedText style={styles.removeModalMessage}>
+                  Deseja remover este horário do carrinho?
+                </ThemedText>
+
+                {itemToRemove && instrutor && selectedDate && (
+                  <View style={styles.removeModalInfo}>
+                    <ThemedText style={styles.removeModalInfoText}>
+                      {formatDateExtenso(selectedDate)} •{" "}
+                      {formatTimeRange(itemToRemove.time)}
+                    </ThemedText>
+                    <ThemedText style={styles.removeModalInfoText}>
+                      Categoria {itemToRemove.categoria} •{" "}
+                      {formatBRL(
+                        instrutor.precos_categoria[itemToRemove.categoria]
+                      )}
+                    </ThemedText>
+                  </View>
+                )}
+
+                <View style={styles.removeModalActions}>
+                  <TouchableOpacity
+                    onPress={() => setItemToRemove(null)}
+                    style={styles.removeModalCancelButton}
+                  >
+                    <ThemedText style={styles.removeModalCancelText}>
+                      Cancelar
+                    </ThemedText>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!itemToRemove || !instrutor || !selectedDate) return;
+
+                      // Encontra o item no carrinho e remove
+                      const itemId = cart.items.find(
+                        (x) =>
+                          x.instrutorId === instrutor.id &&
+                          x.dateISO === selectedDate &&
+                          x.time === itemToRemove.time
+                      )?.id;
+
+                      if (itemId) {
+                        cart.removeItem(itemId);
+                      }
+
+                      setItemToRemove(null);
+                    }}
+                    style={styles.removeModalConfirmButton}
+                  >
+                    <ThemedText style={styles.removeModalConfirmText}>
+                      Remover
+                    </ThemedText>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 }
@@ -791,6 +952,11 @@ const styles = StyleSheet.create({
     borderColor: "#CCCCCC",
     backgroundColor: "transparent",
   },
+  categoriaText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#666666",
+  },
   veiculoBadgeInline: {
     flexDirection: "row",
     alignItems: "center",
@@ -807,10 +973,22 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#111111",
   },
-  categoriaText: {
+  categoriaSection: {
+    marginBottom: 28,
+  },
+  categoriaHeader: {
+    marginBottom: 12,
+  },
+  categoriaHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  categoriaPrice: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#666666",
+    fontWeight: "700",
+    color: "#111111",
   },
   preco: {
     fontSize: 16,
@@ -873,7 +1051,10 @@ const styles = StyleSheet.create({
   },
   horariosHeader: {
     marginTop: 16,
-    gap: 4,
+    marginBottom: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   horariosTitle: {
     fontSize: 16,
@@ -991,5 +1172,84 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     color: "#2E7D32",
+  },
+  removeModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  removeModalContent: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    width: "100%",
+    maxWidth: 400,
+    padding: 24,
+    gap: 20,
+  },
+  removeModalHeader: {
+    alignItems: "center",
+    gap: 12,
+  },
+  removeModalTitle: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#111111",
+  },
+  removeModalMessage: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#666666",
+    textAlign: "center",
+    lineHeight: 24,
+  },
+  removeModalInfo: {
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    gap: 8,
+  },
+  removeModalInfoText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#111111",
+  },
+  removeModalActions: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 8,
+  },
+  removeModalCancelButton: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removeModalCancelText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#666666",
+  },
+  removeModalConfirmButton: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    backgroundColor: "#C62828",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removeModalConfirmText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#FFFFFF",
   },
 });
