@@ -15,6 +15,7 @@ export default function AulasScreen() {
       case "CONFIRMADA":
         return {
           label: "Confirmada",
+          description: "Aula confirmada pelo instrutor",
           bg: "#E8F5E9",
           border: "#2E7D32",
           text: "#2E7D32",
@@ -22,6 +23,7 @@ export default function AulasScreen() {
       case "CONCLUIDA":
         return {
           label: "Concluída",
+          description: "Aula já foi realizada",
           bg: "#E3F2FD",
           border: "#1565C0",
           text: "#1565C0",
@@ -29,6 +31,7 @@ export default function AulasScreen() {
       case "RECUSADA":
         return {
           label: "Recusada",
+          description: "Aula foi recusada pelo instrutor",
           bg: "#FFEBEE",
           border: "#C62828",
           text: "#C62828",
@@ -37,6 +40,7 @@ export default function AulasScreen() {
       default:
         return {
           label: "Pendente",
+          description: "Aguardando confirmação do instrutor",
           bg: "#FFF8E1",
           border: "#F9A825",
           text: "#8D6E00",
@@ -98,19 +102,24 @@ export default function AulasScreen() {
                             <ThemedText style={styles.cardSubtitle}>
                               {formatItemSubtitle(item)}
                             </ThemedText>
-                            <View
-                              style={[
-                                styles.statusPill,
-                                {
-                                  backgroundColor: ui.bg,
-                                  borderColor: ui.border,
-                                },
-                              ]}
-                            >
-                              <ThemedText
-                                style={[styles.statusText, { color: ui.text }]}
+                            <View style={styles.statusContainer}>
+                              <View
+                                style={[
+                                  styles.statusPill,
+                                  {
+                                    backgroundColor: ui.bg,
+                                    borderColor: ui.border,
+                                  },
+                                ]}
                               >
-                                {ui.label}
+                                <ThemedText
+                                  style={[styles.statusText, { color: ui.text }]}
+                                >
+                                  {ui.label}
+                                </ThemedText>
+                              </View>
+                              <ThemedText style={styles.statusDescription}>
+                                {ui.description}
                               </ThemedText>
                             </View>
                           </View>
@@ -217,9 +226,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#666666",
   },
+  statusContainer: {
+    marginTop: 8,
+    gap: 4,
+  },
   statusPill: {
     alignSelf: "flex-start",
-    marginTop: 8,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
@@ -228,6 +240,11 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 12,
     fontWeight: "900",
+  },
+  statusDescription: {
+    fontSize: 11,
+    fontWeight: "500",
+    color: "#666666",
   },
   removeButton: {
     width: 36,
