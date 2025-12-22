@@ -21,13 +21,6 @@ export default function PerfilScreen() {
 
   return (
     <ScreenContainer icon="person-outline" title="Perfil">
-      <View style={styles.header}>
-        <ThemedText style={styles.title}>Perfil</ThemedText>
-        <ThemedText style={styles.subtitle}>
-          Gerencie suas informações pessoais
-        </ThemedText>
-      </View>
-
       <View style={styles.content}>
         <View style={styles.menuItem}>
           <Ionicons name="person-outline" size={24} color="#000000" />

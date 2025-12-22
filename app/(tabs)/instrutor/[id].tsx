@@ -451,7 +451,7 @@ export default function InstrutorDetalhesScreen() {
     <View style={styles.container}>
       <UserHeader icon="person-outline" title="Detalhes do Instrutor" />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header com botão voltar */}
+        {/* Header com botão voltar e conteúdo */}
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
@@ -465,11 +465,6 @@ export default function InstrutorDetalhesScreen() {
         <View style={styles.profileSection}>
           <View style={styles.imageContainer}>
             <Image source={{ uri: instrutor.imagem }} style={styles.image} />
-            {instrutor.verificado && (
-              <View style={styles.verifiedBadge}>
-                <Ionicons name="checkmark-circle" size={24} color="#3498db" />
-              </View>
-            )}
           </View>
 
           <View style={styles.nameRow}>
@@ -882,10 +877,10 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     paddingHorizontal: 16,
     paddingTop: 0,
-    paddingBottom: 16,
+    paddingBottom: 0,
   },
   backButton: {
     padding: 8,
@@ -893,7 +888,9 @@ const styles = StyleSheet.create({
   profileSection: {
     alignItems: "center",
     paddingHorizontal: 16,
+    paddingTop: 0,
     paddingBottom: 16,
+    marginTop: 0,
   },
   imageContainer: {
     position: "relative",
@@ -976,8 +973,6 @@ const styles = StyleSheet.create({
   section: {
     paddingHorizontal: 16,
     paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#E0E0E0",
   },
   sectionTitle: {
     fontSize: 20,
@@ -1008,8 +1003,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
   },
   precoRowLeft: {
     flexDirection: "row",
