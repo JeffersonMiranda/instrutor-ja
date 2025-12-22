@@ -493,7 +493,7 @@ export default function InstrutoresScreen() {
     <View style={styles.header}>
       <View style={styles.headerRow}>
         <ThemedText style={styles.sectionTitle}>
-          Instrutores Disponíveis ({instrutoresFiltrados.length})
+          Disponíveis ({instrutoresFiltrados.length})
         </ThemedText>
 
         <TouchableOpacity
