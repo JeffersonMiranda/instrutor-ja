@@ -636,9 +636,9 @@ const styles = StyleSheet.create({
     borderBottomColor: "#E0E0E0",
   },
   modalAvatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
     backgroundColor: "#F5F5F5",
     marginBottom: 12,
   },
