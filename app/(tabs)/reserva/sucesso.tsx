@@ -8,14 +8,14 @@ export default function ReservaSucessoScreen() {
   return (
     <ScreenContainer
       icon="checkmark-circle"
-      title="Reserva Confirmada"
+      title="Solicitação Enviada"
       scrollable={false}
     >
       <View style={styles.container}>
         <View style={styles.iconCircle}>
           <Ionicons name="checkmark" size={44} color="#FFFFFF" />
         </View>
-        <ThemedText style={styles.title}>Reserva confirmada</ThemedText>
+        <ThemedText style={styles.title}>Solicitação enviada</ThemedText>
         <ThemedText style={styles.subtitle}>
           Sua solicitação foi enviada. Você pode acompanhar em “Minhas Aulas”.
         </ThemedText>

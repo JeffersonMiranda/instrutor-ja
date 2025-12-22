@@ -16,7 +16,12 @@ export type ReservaSlot = {
   time: string; // HH:mm
   precoHora: number;
   categoria?: string; // CNH category (A, B, C, etc.)
-  status?: "PENDENTE_CONFIRMACAO" | "CONFIRMADA" | "CONCLUIDA" | "RECUSADA";
+  status?:
+    | "PENDENTE_CONFIRMACAO"
+    | "CONFIRMADA"
+    | "CONCLUIDA"
+    | "RECUSADA"
+    | "CANCELADA";
   detalhes?: string; // Campo de detalhes (obrigatório para RECUSADA, opcional para outros)
 };
 
@@ -114,6 +119,18 @@ const mockReservas: ReservaSlot[] = [
     time: "11:00",
     precoHora: 75,
     status: "PENDENTE_CONFIRMACAO",
+  },
+  {
+    id: "5|2025-12-20|14:00",
+    instrutorId: "5",
+    instrutorNome: "Pedro Alves",
+    instrutorFoto: getAdultImageUrl("Pedro Alves"),
+    dateISO: "2025-12-20",
+    time: "14:00",
+    precoHora: 70,
+    status: "CANCELADA",
+    detalhes:
+      "Aula cancelada devido a problemas técnicos com o veículo. O instrutor entrará em contato para reagendamento.",
   },
 ];
 

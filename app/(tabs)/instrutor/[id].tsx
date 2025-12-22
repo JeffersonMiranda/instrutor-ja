@@ -344,7 +344,7 @@ export default function InstrutorDetalhesScreen() {
       marks[selectedDate] = {
         ...(marks[selectedDate] || {}),
         selected: true,
-        selectedColor: "#111111",
+        selectedColor: "#FFD700",
       };
     }
 
@@ -381,14 +381,14 @@ export default function InstrutorDetalhesScreen() {
 
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
-        stars.push(<Ionicons key={i} name="star" size={20} color="#333333" />);
+        stars.push(<Ionicons key={i} name="star" size={20} color="#FFD700" />);
       } else if (i === fullStars && hasHalfStar) {
         stars.push(
-          <Ionicons key={i} name="star-half" size={20} color="#333333" />
+          <Ionicons key={i} name="star-half" size={20} color="#FFD700" />
         );
       } else {
         stars.push(
-          <Ionicons key={i} name="star-outline" size={20} color="#333333" />
+          <Ionicons key={i} name="star-outline" size={20} color="#FFD700" />
         );
       }
     }
@@ -561,13 +561,13 @@ export default function InstrutorDetalhesScreen() {
                 backgroundColor: "#FFFFFF",
                 calendarBackground: "#FFFFFF",
                 textSectionTitleColor: "#666666",
-                selectedDayBackgroundColor: "#111111",
-                selectedDayTextColor: "#FFFFFF",
+                selectedDayBackgroundColor: "#FFD700",
+                selectedDayTextColor: "#000000",
                 todayTextColor: "#111111",
                 dayTextColor: "#111111",
                 textDisabledColor: "#CCCCCC",
                 dotColor: "#111111",
-                selectedDotColor: "#FFFFFF",
+                selectedDotColor: "#000000",
                 arrowColor: "#111111",
                 monthTextColor: "#111111",
               }}
@@ -591,10 +591,10 @@ export default function InstrutorDetalhesScreen() {
 
           {selectedDate && Object.keys(horariosPorCategoria).length > 0 && (
             <>
-              {/* Label e Segment Control para selecionar categoria */}
               <ThemedText style={styles.categoryLabel}>
-                Escolha um categoria
+                Escolha uma categoria
               </ThemedText>
+
               <View style={styles.segmentContainer}>
                 {Object.keys(horariosPorCategoria).map((categoria) => {
                   const isSelected = selectedCategory === categoria;
@@ -754,7 +754,7 @@ export default function InstrutorDetalhesScreen() {
                                 }
                                 size={16}
                                 color={
-                                  inCartThisCategory ? "#C62828" : "#FFFFFF"
+                                  inCartThisCategory ? "#C62828" : "#000000"
                                 }
                               />
                               <ThemedText
@@ -1084,7 +1084,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   customDaySelected: {
-    backgroundColor: "#111111",
+    backgroundColor: "#FFD700",
   },
   customDayDisabled: {
     opacity: 0.6,
@@ -1095,7 +1095,7 @@ const styles = StyleSheet.create({
     color: "#111111",
   },
   customDayTextSelected: {
-    color: "#FFFFFF",
+    color: "#000000",
     fontWeight: "700",
   },
   customDayTextToday: {
@@ -1162,7 +1162,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   segmentButtonActive: {
-    backgroundColor: "#111111",
+    backgroundColor: "#FFD700",
   },
   segmentButtonFirst: {
     borderTopLeftRadius: 4,
@@ -1178,7 +1178,7 @@ const styles = StyleSheet.create({
     color: "#666666",
   },
   segmentButtonTextActive: {
-    color: "#FFFFFF",
+    color: "#000000",
   },
   horariosList: {
     marginTop: 12,
@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#111111",
+    backgroundColor: "#FFD700",
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 6,
@@ -1223,7 +1223,7 @@ const styles = StyleSheet.create({
   horarioActionButtonText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#FFFFFF",
+    color: "#000000",
   },
   horarioActionButtonTextRemove: {
     color: "#C62828",

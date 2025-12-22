@@ -56,7 +56,12 @@ export default function AulasScreen() {
   };
 
   const getStatusUI = (
-    status?: "PENDENTE_CONFIRMACAO" | "CONFIRMADA" | "CONCLUIDA" | "RECUSADA"
+    status?:
+      | "PENDENTE_CONFIRMACAO"
+      | "CONFIRMADA"
+      | "CONCLUIDA"
+      | "RECUSADA"
+      | "CANCELADA"
   ) => {
     switch (status) {
       case "CONFIRMADA":
@@ -74,6 +79,14 @@ export default function AulasScreen() {
           bg: "#E3F2FD",
           border: "#1565C0",
           text: "#1565C0",
+        };
+      case "CANCELADA":
+        return {
+          label: "Cancelada",
+          description: "Aula foi cancelada pelo instrutor",
+          bg: "#FFEBEE",
+          border: "#C62828",
+          text: "#C62828",
         };
       case "RECUSADA":
         return {
