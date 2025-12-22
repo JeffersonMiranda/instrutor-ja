@@ -9,6 +9,7 @@ import {
   Image,
   ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -222,11 +223,18 @@ export default function InstrutorDetalhesScreen() {
   const markedDates = useMemo(() => {
     const disponibilidade = instrutor?.disponibilidade || {};
     const marks: Record<string, any> = {};
+
+    // Marca os dias com disponibilidade
     Object.keys(disponibilidade).forEach((date) => {
-      marks[date] = {
-        marked: true,
-        dotColor: "#111111",
-      };
+      const horarios = disponibilidade[date];
+      // Apenas marca se tiver horários disponíveis
+      if (horarios && horarios.length > 0) {
+        marks[date] = {
+          marked: true,
+          dotColor: "#111111",
+          disabled: false,
+        };
+      }
     });
 
     if (selectedDate) {
@@ -271,6 +279,49 @@ export default function InstrutorDetalhesScreen() {
       }
     }
     return stars;
+  };
+
+  // Componente customizado para renderizar dias do calendário
+  const renderDay = (props: { date?: DateData }) => {
+    const day = props.date;
+    if (!day) return null;
+
+    const dateString = day.dateString;
+    const hasAvailability =
+      instrutor?.disponibilidade?.[dateString] &&
+      instrutor.disponibilidade[dateString].length > 0;
+    const isSelected = selectedDate === dateString;
+    const isToday = dateString === today;
+    const isDisabled = !hasAvailability;
+
+    return (
+      <TouchableOpacity
+        style={[
+          styles.customDayContainer,
+          isSelected && styles.customDaySelected,
+          isDisabled && styles.customDayDisabled,
+        ]}
+        disabled={isDisabled}
+        onPress={() => {
+          if (hasAvailability) {
+            setSelectedDate(dateString);
+            setSelectedTimes([]);
+          }
+        }}
+      >
+        <Text
+          style={[
+            styles.customDayText,
+            isSelected && styles.customDayTextSelected,
+            isToday && !isSelected && styles.customDayTextToday,
+            isDisabled && styles.customDayTextDisabled,
+          ]}
+        >
+          {day.day}
+        </Text>
+        {hasAvailability && <View style={styles.customDayDot} />}
+      </TouchableOpacity>
+    );
   };
 
   return (
@@ -373,10 +424,19 @@ export default function InstrutorDetalhesScreen() {
               key={instrutor.id} // força reset de estado interno ao mudar de instrutor
               current={today}
               markedDates={markedDates}
+              dayComponent={renderDay}
               onDayPress={(day: DateData) => {
-                setSelectedDate(day.dateString);
-                setSelectedTimes([]);
+                // Apenas permite selecionar dias que têm horários disponíveis
+                const hasAvailability =
+                  instrutor?.disponibilidade?.[day.dateString] &&
+                  instrutor.disponibilidade[day.dateString].length > 0;
+                if (hasAvailability) {
+                  setSelectedDate(day.dateString);
+                  setSelectedTimes([]);
+                }
               }}
+              disableAllTouchEventsForDisabledDays={true}
+              enableSwipeMonths={true}
               theme={{
                 backgroundColor: "#FFFFFF",
                 calendarBackground: "#FFFFFF",
@@ -421,7 +481,7 @@ export default function InstrutorDetalhesScreen() {
                     x.dateISO === selectedDate &&
                     x.time === hora
                 );
-              const disabled = selected || inCart;
+              const disabled = inCart; // Apenas desabilita se estiver no carrinho
               return (
                 <TouchableOpacity
                   key={hora}
@@ -433,9 +493,16 @@ export default function InstrutorDetalhesScreen() {
                   ]}
                   disabled={disabled}
                   onPress={() => {
-                    // Se já estiver selecionado (ou já estiver no carrinho), não permite selecionar novamente
-                    if (disabled) return;
-                    setSelectedTimes((prev) => [...prev, hora]);
+                    // Se estiver no carrinho, não permite interagir
+                    if (inCart) return;
+                    // Toggle: se já está selecionado, remove; se não está, adiciona
+                    if (selected) {
+                      setSelectedTimes((prev) =>
+                        prev.filter((t) => t !== hora)
+                      );
+                    } else {
+                      setSelectedTimes((prev) => [...prev, hora]);
+                    }
                   }}
                 >
                   <ThemedText
@@ -687,6 +754,44 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "#E0E0E0",
+  },
+  customDayContainer: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+  },
+  customDaySelected: {
+    backgroundColor: "#111111",
+  },
+  customDayDisabled: {
+    opacity: 0.6,
+  },
+  customDayText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#111111",
+  },
+  customDayTextSelected: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+  customDayTextToday: {
+    color: "#111111",
+    fontWeight: "700",
+  },
+  customDayTextDisabled: {
+    color: "#666666",
+    opacity: 0.9,
+  },
+  customDayDot: {
+    position: "absolute",
+    bottom: 2,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#111111",
   },
   horariosHeader: {
     marginTop: 16,
