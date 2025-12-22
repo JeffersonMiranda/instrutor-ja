@@ -494,20 +494,6 @@ export default function InstrutorDetalhesScreen() {
           </View>
         </View>
 
-        {/* Carteiras */}
-        <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>
-            Carteiras Disponíveis
-          </ThemedText>
-          <View style={styles.carteiraBadges}>
-            {instrutor.tipo_carteira.map((tipo) => (
-              <View key={tipo} style={styles.carteiraBadge}>
-                <ThemedText style={styles.carteiraText}>{tipo}</ThemedText>
-              </View>
-            ))}
-          </View>
-        </View>
-
         {/* Preços por categoria */}
         <View style={styles.section}>
           <ThemedText style={styles.sectionTitle}>
@@ -678,76 +664,115 @@ export default function InstrutorDetalhesScreen() {
 
                   <View style={styles.horariosList}>
                     {horariosPorCategoria[selectedCategory].map((hora) => {
-                      const inCart =
+                      // Verifica se o horário está no carrinho em qualquer categoria
+                      const cartItem =
                         !!instrutor &&
                         !!selectedDate &&
-                        cart.items.some(
+                        cart.items.find(
                           (x) =>
                             x.instrutorId === instrutor.id &&
                             x.dateISO === selectedDate &&
                             x.time === hora
                         );
+                      const inCart = !!cartItem;
+                      const inCartThisCategory =
+                        inCart && cartItem?.categoria === selectedCategory;
+                      const reservedInOtherCategory =
+                        inCart && cartItem?.categoria !== selectedCategory;
+
                       const preco =
                         instrutor?.precos_categoria[selectedCategory] || 0;
 
                       return (
                         <View
                           key={`${selectedCategory}-${hora}`}
-                          style={styles.horarioRow}
+                          style={[
+                            styles.horarioRow,
+                            reservedInOtherCategory &&
+                              styles.horarioRowDisabled,
+                          ]}
                         >
                           <View style={styles.horarioRowLeft}>
                             <Ionicons
                               name="time-outline"
-                              size={20}
-                              color="#111111"
-                            />
-                            <ThemedText style={styles.horarioRowText}>
-                              {formatTimeRange(hora)}
-                            </ThemedText>
-                          </View>
-                          <TouchableOpacity
-                            style={[
-                              styles.horarioActionButton,
-                              inCart && styles.horarioActionButtonRemove,
-                            ]}
-                            onPress={() => {
-                              if (inCart) {
-                                // Se está no carrinho, mostra modal de confirmação
-                                setItemToRemove({
-                                  categoria: selectedCategory,
-                                  time: hora,
-                                });
-                              } else {
-                                // Adiciona ao carrinho
-                                if (!instrutor || !selectedDate) return;
-                                cart.addItem({
-                                  instrutorId: instrutor.id,
-                                  instrutorNome: instrutor.nome,
-                                  instrutorFoto: instrutor.imagem,
-                                  dateISO: selectedDate,
-                                  time: hora,
-                                  precoHora: preco,
-                                });
-                                setShowAlert(true);
+                              size={16}
+                              color={
+                                reservedInOtherCategory ? "#999999" : "#111111"
                               }
-                            }}
-                          >
-                            <Ionicons
-                              name={
-                                inCart ? "trash-outline" : "add-circle-outline"
-                              }
-                              size={18}
-                              color={inCart ? "#C62828" : "#FFFFFF"}
                             />
                             <ThemedText
                               style={[
-                                styles.horarioActionButtonText,
-                                inCart && styles.horarioActionButtonTextRemove,
+                                styles.horarioRowText,
+                                reservedInOtherCategory &&
+                                  styles.horarioRowTextDisabled,
                               ]}
                             >
-                              {inCart ? "Remover" : "Adicionar"}
+                              {formatTimeRange(hora)}
                             </ThemedText>
-                          </TouchableOpacity>
+                          </View>
+                          {reservedInOtherCategory ? (
+                            <View style={styles.horarioReservedBadge}>
+                              <Ionicons
+                                name="lock-closed-outline"
+                                size={14}
+                                color="#666666"
+                              />
+                              <ThemedText style={styles.horarioReservedText}>
+                                Reservado para categoria {cartItem?.categoria}
+                              </ThemedText>
+                            </View>
+                          ) : (
+                            <TouchableOpacity
+                              style={[
+                                styles.horarioActionButton,
+                                inCartThisCategory &&
+                                  styles.horarioActionButtonRemove,
+                              ]}
+                              onPress={() => {
+                                if (inCartThisCategory) {
+                                  // Se está no carrinho nesta categoria, mostra modal de confirmação
+                                  setItemToRemove({
+                                    categoria: selectedCategory,
+                                    time: hora,
+                                  });
+                                } else {
+                                  // Adiciona ao carrinho
+                                  if (!instrutor || !selectedDate) return;
+                                  cart.addItem({
+                                    instrutorId: instrutor.id,
+                                    instrutorNome: instrutor.nome,
+                                    instrutorFoto: instrutor.imagem,
+                                    dateISO: selectedDate,
+                                    time: hora,
+                                    precoHora: preco,
+                                    categoria: selectedCategory,
+                                  });
+                                  setShowAlert(true);
+                                }
+                              }}
+                            >
+                              <Ionicons
+                                name={
+                                  inCartThisCategory
+                                    ? "trash-outline"
+                                    : "add-circle-outline"
+                                }
+                                size={16}
+                                color={
+                                  inCartThisCategory ? "#C62828" : "#FFFFFF"
+                                }
+                              />
+                              <ThemedText
+                                style={[
+                                  styles.horarioActionButtonText,
+                                  inCartThisCategory &&
+                                    styles.horarioActionButtonTextRemove,
+                                ]}
+                              >
+                                {inCartThisCategory ? "Remover" : "Adicionar"}
+                              </ThemedText>
+                            </TouchableOpacity>
+                          )}
                         </View>
                       );
                     })}
@@ -1131,15 +1156,15 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 20,
     backgroundColor: "#F5F5F5",
-    borderRadius: 8,
-    padding: 4,
-    gap: 4,
+    borderRadius: 6,
+    padding: 3,
+    gap: 3,
   },
   segmentButton: {
     flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 4,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1147,15 +1172,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#111111",
   },
   segmentButtonFirst: {
-    borderTopLeftRadius: 6,
-    borderBottomLeftRadius: 6,
+    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 4,
   },
   segmentButtonLast: {
-    borderTopRightRadius: 6,
-    borderBottomRightRadius: 6,
+    borderTopRightRadius: 4,
+    borderBottomRightRadius: 4,
   },
   segmentButtonText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "700",
     color: "#666666",
   },
@@ -1164,38 +1189,38 @@ const styles = StyleSheet.create({
   },
   horariosList: {
     marginTop: 12,
-    gap: 12,
+    gap: 8,
   },
   horarioRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     backgroundColor: "#F9F9F9",
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "#E0E0E0",
   },
   horarioRowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
     flex: 1,
   },
   horarioRowText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "700",
     color: "#111111",
   },
   horarioActionButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 4,
     backgroundColor: "#111111",
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
   },
   horarioActionButtonRemove: {
     backgroundColor: "#FFEBEE",
@@ -1203,12 +1228,34 @@ const styles = StyleSheet.create({
     borderColor: "#C62828",
   },
   horarioActionButtonText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "700",
     color: "#FFFFFF",
   },
   horarioActionButtonTextRemove: {
     color: "#C62828",
+  },
+  horarioRowDisabled: {
+    opacity: 0.6,
+  },
+  horarioRowTextDisabled: {
+    color: "#999999",
+  },
+  horarioReservedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    backgroundColor: "#F5F5F5",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  horarioReservedText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#666666",
   },
   alertContainer: {
     position: "absolute",

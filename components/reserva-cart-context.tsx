@@ -15,6 +15,7 @@ export type ReservaSlot = {
   dateISO: string; // YYYY-MM-DD
   time: string; // HH:mm
   precoHora: number;
+  categoria?: string; // CNH category (A, B, C, etc.)
   status?: "PENDENTE_CONFIRMACAO" | "CONFIRMADA" | "CONCLUIDA" | "RECUSADA";
   detalhes?: string; // Campo de detalhes (obrigatório para RECUSADA, opcional para outros)
 };
@@ -125,7 +126,9 @@ export function ReservaCartProvider({
   const [reservas, setReservas] = useState<ReservaSlot[]>(mockReservas);
 
   const addItem: ReservaCartContextValue["addItem"] = (item) => {
-    const id = `${item.instrutorId}|${item.dateISO}|${item.time}`;
+    const id = `${item.instrutorId}|${item.dateISO}|${item.time}|${
+      item.categoria || ""
+    }`;
     setItems((prev) => {
       if (prev.some((x) => x.id === id)) return prev;
       return [...prev, { ...item, id }];
