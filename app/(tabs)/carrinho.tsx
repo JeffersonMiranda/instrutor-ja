@@ -30,17 +30,6 @@ export default function CarrinhoScreen() {
 
   return (
     <ScreenContainer icon="cart-outline" title="Carrinho" scrollable={true}>
-      <View style={styles.headerRow}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={22} color="#111111" />
-        </TouchableOpacity>
-        <ThemedText style={styles.title}>Carrinho</ThemedText>
-        <View style={{ width: 40 }} />
-      </View>
-
       {count === 0 ? (
         <View style={styles.empty}>
           <Ionicons name="cart-outline" size={64} color="#CCCCCC" />
