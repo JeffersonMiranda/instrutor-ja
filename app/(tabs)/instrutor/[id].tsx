@@ -288,6 +288,7 @@ export default function InstrutorDetalhesScreen() {
   const [selectedTimes, setSelectedTimes] = useState<Record<string, string[]>>(
     {}
   );
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [showAlert, setShowAlert] = useState(false);
   const [itemToRemove, setItemToRemove] = useState<{
     categoria: string;
@@ -300,7 +301,21 @@ export default function InstrutorDetalhesScreen() {
   useEffect(() => {
     setSelectedDate(null);
     setSelectedTimes({});
+    setSelectedCategory(null);
   }, [id]);
+
+  // Quando uma data é selecionada, seleciona automaticamente a primeira categoria disponível
+  useEffect(() => {
+    if (selectedDate && instrutor) {
+      const categorias = Object.keys(instrutor.precos_categoria);
+      if (categorias.length > 0) {
+        // Sempre seleciona a primeira categoria quando uma nova data é escolhida
+        setSelectedCategory(categorias[0]);
+      }
+    } else {
+      setSelectedCategory(null);
+    }
+  }, [selectedDate, instrutor]);
 
   // Esconder alerta após 3 segundos
   useEffect(() => {
@@ -606,110 +621,141 @@ export default function InstrutorDetalhesScreen() {
             </ThemedText>
           )}
 
-          {selectedDate &&
-            Object.entries(horariosPorCategoria).map(
-              ([categoria, horarios]) => {
-                const selectedTimesForCategory = selectedTimes[categoria] || [];
-                const preco = instrutor?.precos_categoria[categoria] || 0;
-                const temVeiculo =
-                  instrutor?.veiculo_por_categoria?.[categoria] || false;
-                const veiculoIcon = getVeiculoIcon(categoria);
+          {selectedDate && Object.keys(horariosPorCategoria).length > 0 && (
+            <>
+              {/* Label e Segment Control para selecionar categoria */}
+              <ThemedText style={styles.categoryLabel}>
+                Escolha um categoria
+              </ThemedText>
+              <View style={styles.segmentContainer}>
+                {Object.keys(horariosPorCategoria).map((categoria) => {
+                  const isSelected = selectedCategory === categoria;
+                  return (
+                    <TouchableOpacity
+                      key={categoria}
+                      style={[
+                        styles.segmentButton,
+                        isSelected && styles.segmentButtonActive,
+                        categoria === Object.keys(horariosPorCategoria)[0] &&
+                          styles.segmentButtonFirst,
+                        categoria ===
+                          Object.keys(horariosPorCategoria)[
+                            Object.keys(horariosPorCategoria).length - 1
+                          ] && styles.segmentButtonLast,
+                      ]}
+                      onPress={() => setSelectedCategory(categoria)}
+                    >
+                      <ThemedText
+                        style={[
+                          styles.segmentButtonText,
+                          isSelected && styles.segmentButtonTextActive,
+                        ]}
+                      >
+                        {categoria}
+                      </ThemedText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
 
-                return (
-                  <View key={categoria} style={styles.categoriaSection}>
-                    <View style={styles.categoriaHeader}>
-                      <View style={styles.categoriaHeaderLeft}>
-                        <View style={styles.categoriaBadge}>
-                          <ThemedText style={styles.categoriaText}>
-                            {categoria}
-                          </ThemedText>
-                        </View>
-                        <ThemedText style={styles.categoriaPrice}>
-                          {formatBRL(preco)}/hora
-                        </ThemedText>
-                        {temVeiculo && (
-                          <View style={styles.veiculoBadgeInline}>
-                            <Ionicons
-                              name={veiculoIcon}
-                              size={14}
-                              color="#111111"
-                            />
-                            <ThemedText style={styles.veiculoTextInline}>
-                              Possui veículo
-                            </ThemedText>
-                            <Ionicons
-                              name="checkmark-circle"
-                              size={14}
-                              color="#2E7D32"
-                            />
-                          </View>
+              {/* Mostra apenas os horários da categoria selecionada */}
+              {selectedCategory && horariosPorCategoria[selectedCategory] && (
+                <View style={styles.categoriaSection}>
+                  <View style={styles.categoriaHeader}>
+                    <View style={styles.categoriaHeaderLeft}>
+                      <ThemedText style={styles.categoriaPrice}>
+                        {formatBRL(
+                          instrutor?.precos_categoria[selectedCategory] || 0
                         )}
-                      </View>
-                    </View>
-
-                    <View style={styles.horariosGrid}>
-                      {horarios.map((hora) => {
-                        const selected =
-                          selectedTimesForCategory.includes(hora);
-                        const inCart =
-                          !!instrutor &&
-                          !!selectedDate &&
-                          cart.items.some(
-                            (x) =>
-                              x.instrutorId === instrutor.id &&
-                              x.dateISO === selectedDate &&
-                              x.time === hora
-                          );
-                        return (
-                          <TouchableOpacity
-                            key={`${categoria}-${hora}`}
-                            style={[
-                              styles.horarioPill,
-                              selected && styles.horarioPillActive,
-                              inCart && styles.horarioPillInCart,
-                            ]}
-                            onPress={() => {
-                              if (inCart) {
-                                // Se está no carrinho, mostra modal de confirmação
-                                setItemToRemove({ categoria, time: hora });
-                                return;
-                              }
-                              // Se não está no carrinho, toggle seleção
-                              setSelectedTimes((prev) => {
-                                const current = prev[categoria] || [];
-                                if (selected) {
-                                  return {
-                                    ...prev,
-                                    [categoria]: current.filter(
-                                      (t) => t !== hora
-                                    ),
-                                  };
-                                } else {
-                                  return {
-                                    ...prev,
-                                    [categoria]: [...current, hora],
-                                  };
-                                }
-                              });
-                            }}
-                          >
-                            <ThemedText
-                              style={[
-                                styles.horarioText,
-                                selected && styles.horarioTextActive,
-                                inCart && styles.horarioTextInCart,
-                              ]}
-                            >
-                              {formatTimeRange(hora)}
-                            </ThemedText>
-                          </TouchableOpacity>
-                        );
-                      })}
+                        /hora
+                      </ThemedText>
+                      {instrutor?.veiculo_por_categoria?.[selectedCategory] && (
+                        <View style={styles.veiculoBadgeInline}>
+                          <Ionicons
+                            name={getVeiculoIcon(selectedCategory)}
+                            size={14}
+                            color="#111111"
+                          />
+                          <ThemedText style={styles.veiculoTextInline}>
+                            Possui veículo
+                          </ThemedText>
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={14}
+                            color="#2E7D32"
+                          />
+                        </View>
+                      )}
                     </View>
                   </View>
-                );
-              }
-            )}
+
+                  <View style={styles.horariosGrid}>
+                    {horariosPorCategoria[selectedCategory].map((hora) => {
+                      const selectedTimesForCategory =
+                        selectedTimes[selectedCategory] || [];
+                      const selected = selectedTimesForCategory.includes(hora);
+                      const inCart =
+                        !!instrutor &&
+                        !!selectedDate &&
+                        cart.items.some(
+                          (x) =>
+                            x.instrutorId === instrutor.id &&
+                            x.dateISO === selectedDate &&
+                            x.time === hora
+                        );
+                      return (
+                        <TouchableOpacity
+                          key={`${selectedCategory}-${hora}`}
+                          style={[
+                            styles.horarioPill,
+                            selected && styles.horarioPillActive,
+                            inCart && styles.horarioPillInCart,
+                          ]}
+                          onPress={() => {
+                            if (inCart) {
+                              // Se está no carrinho, mostra modal de confirmação
+                              setItemToRemove({
+                                categoria: selectedCategory,
+                                time: hora,
+                              });
+                              return;
+                            }
+                            // Se não está no carrinho, toggle seleção
+                            setSelectedTimes((prev) => {
+                              const current = prev[selectedCategory] || [];
+                              if (selected) {
+                                return {
+                                  ...prev,
+                                  [selectedCategory]: current.filter(
+                                    (t) => t !== hora
+                                  ),
+                                };
+                              } else {
+                                return {
+                                  ...prev,
+                                  [selectedCategory]: [...current, hora],
+                                };
+                              }
+                            });
+                          }}
+                        >
+                          <ThemedText
+                            style={[
+                              styles.horarioText,
+                              selected && styles.horarioTextActive,
+                              inCart && styles.horarioTextInCart,
+                            ]}
+                          >
+                            {formatTimeRange(hora)}
+                          </ThemedText>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+            </>
+          )}
 
           <View style={styles.cartActionsRow}>
             <TouchableOpacity
@@ -1099,7 +1145,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#111111",
   },
   horariosHeader: {
-    marginTop: 16,
+    marginTop: 24,
     marginBottom: 20,
     flexDirection: "row",
     alignItems: "center",
@@ -1120,6 +1166,49 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: "#999999",
+  },
+  categoryLabel: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111111",
+    marginTop: 16,
+    marginBottom: 12,
+  },
+  segmentContainer: {
+    flexDirection: "row",
+    marginTop: 16,
+    marginBottom: 20,
+    backgroundColor: "#F5F5F5",
+    borderRadius: 8,
+    padding: 4,
+    gap: 4,
+  },
+  segmentButton: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  segmentButtonActive: {
+    backgroundColor: "#111111",
+  },
+  segmentButtonFirst: {
+    borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6,
+  },
+  segmentButtonLast: {
+    borderTopRightRadius: 6,
+    borderBottomRightRadius: 6,
+  },
+  segmentButtonText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#666666",
+  },
+  segmentButtonTextActive: {
+    color: "#FFFFFF",
   },
   horariosGrid: {
     marginTop: 12,
