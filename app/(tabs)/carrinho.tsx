@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     color: "#111111",
   },
   confirmButton: {
-    backgroundColor: "#111111",
+    backgroundColor: "#FFD700",
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: "center",
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     fontSize: 15,
     fontWeight: "900",
-    color: "#FFFFFF",
+    color: "#000000",
   },
   empty: {
     marginTop: 48,
