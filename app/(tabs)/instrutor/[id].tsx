@@ -477,11 +477,13 @@ export default function InstrutorDetalhesScreen() {
               style={styles.favoriteButton}
               onPress={() => setIsFavorited(!isFavorited)}
             >
-              <Ionicons
-                name={isFavorited ? "heart" : "heart-outline"}
-                size={24}
-                color={isFavorited ? "#FFD700" : "#666666"}
-              />
+              <View style={styles.favoriteIconWrapper}>
+                <Ionicons
+                  name={isFavorited ? "heart" : "heart-outline"}
+                  size={24}
+                  color={isFavorited ? "#FFD700" : "#666666"}
+                />
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -916,6 +918,15 @@ const styles = StyleSheet.create({
   favoriteButton: {
     padding: 8,
     marginLeft: "auto",
+  },
+  favoriteIconWrapper: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: "#333333",
+    justifyContent: "center",
+    alignItems: "center",
   },
   verifiedBadge: {
     position: "absolute",
