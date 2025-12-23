@@ -229,7 +229,7 @@ export default function FiltrosScreen() {
         <TouchableOpacity style={styles.backButton} onPress={handleVoltar}>
           <Ionicons name="arrow-back" size={22} color="#111111" />
         </TouchableOpacity>
-        <ThemedText style={styles.title}>Filtros</ThemedText>
+
         <TouchableOpacity onPress={clearAllFilters} style={styles.clearButton}>
           <ThemedText style={styles.clearButtonText}>Limpar</ThemedText>
         </TouchableOpacity>
@@ -381,8 +381,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
   },
   backButton: {
     width: 40,
@@ -529,8 +527,6 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 16,
     paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#E0E0E0",
     backgroundColor: "#FFFFFF",
   },
   applyButton: {
