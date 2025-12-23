@@ -4,7 +4,7 @@ import { UserHeader } from "@/components/user-header";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   Modal,
@@ -339,13 +339,18 @@ export default function InstrutorDetalhesScreen() {
     time: string;
   } | null>(null);
   const [isFavorited, setIsFavorited] = useState(false);
+  const [showFloatingButton, setShowFloatingButton] = useState(true);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const cart = useReservaCart();
+  const scrollViewRef = useRef<ScrollView>(null);
+  const disponibilidadeSectionRef = useRef<View>(null);
+  const scrollViewContentRef = useRef<View>(null);
 
   // Ao trocar de instrutor, resetar seleção e garantir que o calendário volte ao mês atual
   useEffect(() => {
     setSelectedDate(null);
     setSelectedCategory(null);
+    setShowFloatingButton(true); // Mostra o botão novamente quando a tela é aberta
   }, [id]);
 
   // Quando uma data é selecionada, seleciona automaticamente a primeira categoria disponível
@@ -370,6 +375,25 @@ export default function InstrutorDetalhesScreen() {
       return () => clearTimeout(timer);
     }
   }, [showAlert]);
+
+  // Função para fazer scroll até o calendário
+  const scrollToDisponibilidade = () => {
+    setShowFloatingButton(false); // Esconde o botão imediatamente ao clicar
+    if (disponibilidadeSectionRef.current && scrollViewContentRef.current) {
+      disponibilidadeSectionRef.current.measureLayout(
+        scrollViewContentRef.current,
+        (x, y, width, height) => {
+          scrollViewRef.current?.scrollTo({
+            y: Math.max(0, y - 20),
+            animated: true,
+          });
+        },
+        () => {
+          // Fallback: usa scrollToEnd se measureLayout falhar
+        }
+      );
+    }
+  };
 
   const markedDates = useMemo(() => {
     const disponibilidade = instrutor?.disponibilidade || {};
@@ -498,247 +522,129 @@ export default function InstrutorDetalhesScreen() {
   return (
     <View style={styles.container}>
       <UserHeader icon="person-outline" title="Detalhes do Instrutor" />
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header com botão voltar e conteúdo */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.replace("/(tabs)/instrutores")}
-          >
-            <Ionicons name="arrow-back" size={24} color="#000000" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Foto e informações principais */}
-        <View style={styles.profileSection}>
-          <View style={styles.imageContainer}>
-            <Image source={{ uri: instrutor.imagem }} style={styles.image} />
-          </View>
-
-          <View style={styles.nameRow}>
-            <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
-            {instrutor.verificado && (
-              <Ionicons name="shield-checkmark" size={20} color="#3498db" />
-            )}
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScrollBeginDrag={() => setShowFloatingButton(false)}
+        onScroll={() => setShowFloatingButton(false)}
+        scrollEventThrottle={16}
+      >
+        <View ref={scrollViewContentRef}>
+          {/* Header com botão voltar e conteúdo */}
+          <View style={styles.header}>
             <TouchableOpacity
-              style={styles.favoriteButton}
-              onPress={() => setIsFavorited(!isFavorited)}
+              style={styles.backButton}
+              onPress={() => router.replace("/(tabs)/instrutores")}
             >
-              <Ionicons
-                name={isFavorited ? "heart" : "heart-outline"}
-                size={28}
-                color={isFavorited ? "#FFD700" : "#666666"}
-              />
+              <Ionicons name="arrow-back" size={24} color="#000000" />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.ratingRow}>
-            <View style={styles.starsContainer}>
-              {renderStars(instrutor.nota_media)}
+          {/* Foto e informações principais */}
+          <View style={styles.profileSection}>
+            <View style={styles.imageContainer}>
+              <Image source={{ uri: instrutor.imagem }} style={styles.image} />
             </View>
-            <ThemedText style={styles.nota}>{instrutor.nota_media}</ThemedText>
-          </View>
 
-          {/* Badge de experiência */}
-          <View style={styles.experienceBadge}>
-            <Ionicons name="ribbon-outline" size={18} color="#FFD700" />
-            <ThemedText style={styles.experienceText}>
-              Instrutor Credenciado desde{" "}
-              {new Date(instrutor.cadastradoDesde).getFullYear()}
-            </ThemedText>
-          </View>
-
-          {/* Informações adicionais */}
-          <View style={styles.infoSection}>
-            <View style={styles.infoRow}>
-              <Ionicons name="location-outline" size={18} color="#666666" />
-              <ThemedText style={styles.infoText}>
-                {instrutor.cidade}
-              </ThemedText>
+            <View style={styles.nameRow}>
+              <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
+              {instrutor.verificado && (
+                <Ionicons name="shield-checkmark" size={20} color="#3498db" />
+              )}
+              <TouchableOpacity
+                style={styles.favoriteButton}
+                onPress={() => setIsFavorited(!isFavorited)}
+              >
+                <Ionicons
+                  name={isFavorited ? "heart" : "heart-outline"}
+                  size={28}
+                  color={isFavorited ? "#FFD700" : "#666666"}
+                />
+              </TouchableOpacity>
             </View>
-            <View style={styles.infoRow}>
-              <Ionicons name="people-outline" size={18} color="#666666" />
-              <ThemedText style={styles.infoText}>
-                {instrutor.numeroAlunos}{" "}
-                {instrutor.numeroAlunos === 1 ? "aluno" : "alunos"}
-              </ThemedText>
-            </View>
-            <View style={styles.infoRow}>
-              <Ionicons name="book-outline" size={18} color="#666666" />
-              <ThemedText style={styles.infoText}>
-                {instrutor.numeroAulas}{" "}
-                {instrutor.numeroAulas === 1 ? "aula" : "aulas"}
-              </ThemedText>
-            </View>
-            <View style={styles.infoRow}>
-              <Ionicons name="card-outline" size={18} color="#666666" />
-              <ThemedText style={styles.infoText}>
-                RENACH: {instrutor.renach}
-              </ThemedText>
-            </View>
-          </View>
-        </View>
 
-        {/* Descrição pessoal */}
-        <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Sobre o Instrutor</ThemedText>
-          <ThemedText style={styles.descricaoText}>
-            {instrutor.descricao}
-          </ThemedText>
-        </View>
-
-        {/* Preços por categoria */}
-        <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>
-            Preços por Categoria
-          </ThemedText>
-          {Object.entries(instrutor.precos_categoria).map(
-            ([categoria, preco]) => {
-              const temVeiculo =
-                instrutor.veiculo_por_categoria?.[categoria] || false;
-              const veiculoIcon = getVeiculoIcon(categoria);
-              return (
-                <View key={categoria} style={styles.precoRow}>
-                  <View style={styles.precoRowLeft}>
-                    <View style={styles.categoriaBadge}>
-                      <ThemedText style={styles.categoriaText}>
-                        {categoria}
-                      </ThemedText>
-                    </View>
-                    {temVeiculo && (
-                      <View style={styles.veiculoBadgeInline}>
-                        <Ionicons
-                          name={veiculoIcon}
-                          size={14}
-                          color="#111111"
-                        />
-                        <ThemedText style={styles.veiculoTextInline}>
-                          Possui veículo
-                        </ThemedText>
-                        <Ionicons
-                          name="checkmark-circle"
-                          size={14}
-                          color="#2E7D32"
-                        />
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.precoPill}>
-                    <ThemedText style={styles.preco}>
-                      {formatBRL(preco)}/hora
-                    </ThemedText>
-                  </View>
-                </View>
-              );
-            }
-          )}
-        </View>
-
-        {/* Calendário / Disponibilidade */}
-        <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Disponibilidade</ThemedText>
-
-          <View style={styles.calendarContainer}>
-            <Calendar
-              key={instrutor.id} // força reset de estado interno ao mudar de instrutor
-              current={today}
-              markedDates={markedDates}
-              dayComponent={renderDay}
-              onDayPress={(day: DateData) => {
-                // Apenas permite selecionar dias que têm horários disponíveis
-                const hasAvailability =
-                  instrutor?.disponibilidade?.[day.dateString] &&
-                  instrutor.disponibilidade[day.dateString].length > 0;
-                if (hasAvailability) {
-                  setSelectedDate(day.dateString);
-                }
-              }}
-              disableAllTouchEventsForDisabledDays={true}
-              enableSwipeMonths={true}
-              theme={{
-                backgroundColor: "#FFFFFF",
-                calendarBackground: "#FFFFFF",
-                textSectionTitleColor: "#666666",
-                selectedDayBackgroundColor: "#FFD700",
-                selectedDayTextColor: "#000000",
-                todayTextColor: "#111111",
-                dayTextColor: "#111111",
-                textDisabledColor: "#CCCCCC",
-                dotColor: "#111111",
-                selectedDotColor: "#000000",
-                arrowColor: "#111111",
-                monthTextColor: "#111111",
-              }}
-            />
-          </View>
-
-          <View style={styles.horariosHeader}>
-            <ThemedText style={styles.horariosTitle}>Horários</ThemedText>
-            <ThemedText style={styles.horariosSubtitle}>
-              {selectedDate
-                ? formatDateExtenso(selectedDate)
-                : "Selecione uma data no calendário"}
-            </ThemedText>
-          </View>
-
-          {selectedDate && Object.keys(horariosPorCategoria).length === 0 && (
-            <ThemedText style={styles.horariosEmpty}>
-              Nenhum horário disponível para esta data
-            </ThemedText>
-          )}
-
-          {selectedDate && Object.keys(horariosPorCategoria).length > 0 && (
-            <>
-              <ThemedText style={styles.categoryLabel}>
-                Escolha uma categoria
-              </ThemedText>
-
-              <View style={styles.segmentContainer}>
-                {Object.keys(horariosPorCategoria).map((categoria) => {
-                  const isSelected = selectedCategory === categoria;
-                  return (
-                    <TouchableOpacity
-                      key={categoria}
-                      style={[
-                        styles.segmentButton,
-                        isSelected && styles.segmentButtonActive,
-                        categoria === Object.keys(horariosPorCategoria)[0] &&
-                          styles.segmentButtonFirst,
-                        categoria ===
-                          Object.keys(horariosPorCategoria)[
-                            Object.keys(horariosPorCategoria).length - 1
-                          ] && styles.segmentButtonLast,
-                      ]}
-                      onPress={() => setSelectedCategory(categoria)}
-                    >
-                      <ThemedText
-                        style={[
-                          styles.segmentButtonText,
-                          isSelected && styles.segmentButtonTextActive,
-                        ]}
-                      >
-                        {categoria}
-                      </ThemedText>
-                    </TouchableOpacity>
-                  );
-                })}
+            <View style={styles.ratingRow}>
+              <View style={styles.starsContainer}>
+                {renderStars(instrutor.nota_media)}
               </View>
+              <ThemedText style={styles.nota}>
+                {instrutor.nota_media}
+              </ThemedText>
+            </View>
 
-              {/* Mostra apenas os horários da categoria selecionada */}
-              {selectedCategory && horariosPorCategoria[selectedCategory] && (
-                <View style={styles.categoriaSection}>
-                  <View style={styles.categoriaHeader}>
-                    <View style={styles.categoriaHeaderLeft}>
-                      <ThemedText style={styles.categoriaPrice}>
-                        {formatBRL(
-                          instrutor?.precos_categoria[selectedCategory] || 0
-                        )}
-                        /hora
-                      </ThemedText>
-                      {instrutor?.veiculo_por_categoria?.[selectedCategory] && (
+            {/* Badge de experiência */}
+            <View style={styles.experienceBadge}>
+              <Ionicons name="ribbon-outline" size={18} color="#FFD700" />
+              <ThemedText style={styles.experienceText}>
+                Instrutor Credenciado desde{" "}
+                {new Date(instrutor.cadastradoDesde).getFullYear()}
+              </ThemedText>
+            </View>
+
+            {/* Informações adicionais */}
+            <View style={styles.infoSection}>
+              <View style={styles.infoRow}>
+                <Ionicons name="location-outline" size={18} color="#666666" />
+                <ThemedText style={styles.infoText}>
+                  {instrutor.cidade}
+                </ThemedText>
+              </View>
+              <View style={styles.infoRow}>
+                <Ionicons name="people-outline" size={18} color="#666666" />
+                <ThemedText style={styles.infoText}>
+                  {instrutor.numeroAlunos}{" "}
+                  {instrutor.numeroAlunos === 1 ? "aluno" : "alunos"}
+                </ThemedText>
+              </View>
+              <View style={styles.infoRow}>
+                <Ionicons name="book-outline" size={18} color="#666666" />
+                <ThemedText style={styles.infoText}>
+                  {instrutor.numeroAulas}{" "}
+                  {instrutor.numeroAulas === 1 ? "aula" : "aulas"}
+                </ThemedText>
+              </View>
+              <View style={styles.infoRow}>
+                <Ionicons name="card-outline" size={18} color="#666666" />
+                <ThemedText style={styles.infoText}>
+                  RENACH: {instrutor.renach}
+                </ThemedText>
+              </View>
+            </View>
+          </View>
+
+          {/* Descrição pessoal */}
+          <View style={styles.section}>
+            <ThemedText style={styles.sectionTitle}>
+              Sobre o Instrutor
+            </ThemedText>
+            <ThemedText style={styles.descricaoText}>
+              {instrutor.descricao}
+            </ThemedText>
+          </View>
+
+          {/* Preços por categoria */}
+          <View style={styles.section}>
+            <ThemedText style={styles.sectionTitle}>
+              Preços por Categoria
+            </ThemedText>
+            {Object.entries(instrutor.precos_categoria).map(
+              ([categoria, preco]) => {
+                const temVeiculo =
+                  instrutor.veiculo_por_categoria?.[categoria] || false;
+                const veiculoIcon = getVeiculoIcon(categoria);
+                return (
+                  <View key={categoria} style={styles.precoRow}>
+                    <View style={styles.precoRowLeft}>
+                      <View style={styles.categoriaBadge}>
+                        <ThemedText style={styles.categoriaText}>
+                          {categoria}
+                        </ThemedText>
+                      </View>
+                      {temVeiculo && (
                         <View style={styles.veiculoBadgeInline}>
                           <Ionicons
-                            name={getVeiculoIcon(selectedCategory)}
+                            name={veiculoIcon}
                             size={14}
                             color="#111111"
                           />
@@ -753,127 +659,262 @@ export default function InstrutorDetalhesScreen() {
                         </View>
                       )}
                     </View>
+                    <View style={styles.precoPill}>
+                      <ThemedText style={styles.preco}>
+                        {formatBRL(preco)}/hora
+                      </ThemedText>
+                    </View>
                   </View>
+                );
+              }
+            )}
+          </View>
 
-                  <View style={styles.horariosList}>
-                    {horariosPorCategoria[selectedCategory].map((hora) => {
-                      // Verifica se o horário está no carrinho em qualquer categoria
-                      const cartItem =
-                        !!instrutor &&
-                        !!selectedDate &&
-                        cart.items.find(
-                          (x) =>
-                            x.instrutorId === instrutor.id &&
-                            x.dateISO === selectedDate &&
-                            x.time === hora
-                        );
-                      const inCart = !!cartItem;
-                      const inCartThisCategory =
-                        inCart && cartItem?.categoria === selectedCategory;
-                      const reservedInOtherCategory =
-                        inCart && cartItem?.categoria !== selectedCategory;
+          {/* Calendário / Disponibilidade */}
+          <View ref={disponibilidadeSectionRef} style={styles.section}>
+            <ThemedText style={styles.sectionTitle}>Disponibilidade</ThemedText>
 
-                      const preco =
-                        instrutor?.precos_categoria[selectedCategory] || 0;
+            <View style={styles.calendarContainer}>
+              <Calendar
+                key={instrutor.id} // força reset de estado interno ao mudar de instrutor
+                current={today}
+                markedDates={markedDates}
+                dayComponent={renderDay}
+                onDayPress={(day: DateData) => {
+                  // Apenas permite selecionar dias que têm horários disponíveis
+                  const hasAvailability =
+                    instrutor?.disponibilidade?.[day.dateString] &&
+                    instrutor.disponibilidade[day.dateString].length > 0;
+                  if (hasAvailability) {
+                    setSelectedDate(day.dateString);
+                  }
+                }}
+                disableAllTouchEventsForDisabledDays={true}
+                enableSwipeMonths={true}
+                theme={{
+                  backgroundColor: "#FFFFFF",
+                  calendarBackground: "#FFFFFF",
+                  textSectionTitleColor: "#666666",
+                  selectedDayBackgroundColor: "#FFD700",
+                  selectedDayTextColor: "#000000",
+                  todayTextColor: "#111111",
+                  dayTextColor: "#111111",
+                  textDisabledColor: "#CCCCCC",
+                  dotColor: "#111111",
+                  selectedDotColor: "#000000",
+                  arrowColor: "#111111",
+                  monthTextColor: "#111111",
+                }}
+              />
+            </View>
 
-                      return (
-                        <View
-                          key={`${selectedCategory}-${hora}`}
+            <View style={styles.horariosHeader}>
+              <ThemedText style={styles.horariosTitle}>Horários</ThemedText>
+              <ThemedText style={styles.horariosSubtitle}>
+                {selectedDate
+                  ? formatDateExtenso(selectedDate)
+                  : "Selecione uma data no calendário"}
+              </ThemedText>
+            </View>
+
+            {selectedDate && Object.keys(horariosPorCategoria).length === 0 && (
+              <ThemedText style={styles.horariosEmpty}>
+                Nenhum horário disponível para esta data
+              </ThemedText>
+            )}
+
+            {selectedDate && Object.keys(horariosPorCategoria).length > 0 && (
+              <>
+                <ThemedText style={styles.categoryLabel}>
+                  Escolha uma categoria
+                </ThemedText>
+
+                <View style={styles.segmentContainer}>
+                  {Object.keys(horariosPorCategoria).map((categoria) => {
+                    const isSelected = selectedCategory === categoria;
+                    return (
+                      <TouchableOpacity
+                        key={categoria}
+                        style={[
+                          styles.segmentButton,
+                          isSelected && styles.segmentButtonActive,
+                          categoria === Object.keys(horariosPorCategoria)[0] &&
+                            styles.segmentButtonFirst,
+                          categoria ===
+                            Object.keys(horariosPorCategoria)[
+                              Object.keys(horariosPorCategoria).length - 1
+                            ] && styles.segmentButtonLast,
+                        ]}
+                        onPress={() => setSelectedCategory(categoria)}
+                      >
+                        <ThemedText
                           style={[
-                            styles.horarioRow,
-                            reservedInOtherCategory &&
-                              styles.horarioRowDisabled,
+                            styles.segmentButtonText,
+                            isSelected && styles.segmentButtonTextActive,
                           ]}
                         >
-                          <View style={styles.horarioRowLeft}>
+                          {categoria}
+                        </ThemedText>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Mostra apenas os horários da categoria selecionada */}
+                {selectedCategory && horariosPorCategoria[selectedCategory] && (
+                  <View style={styles.categoriaSection}>
+                    <View style={styles.categoriaHeader}>
+                      <View style={styles.categoriaHeaderLeft}>
+                        <ThemedText style={styles.categoriaPrice}>
+                          {formatBRL(
+                            instrutor?.precos_categoria[selectedCategory] || 0
+                          )}
+                          /hora
+                        </ThemedText>
+                        {instrutor?.veiculo_por_categoria?.[
+                          selectedCategory
+                        ] && (
+                          <View style={styles.veiculoBadgeInline}>
                             <Ionicons
-                              name="time-outline"
-                              size={16}
-                              color={
-                                reservedInOtherCategory ? "#999999" : "#111111"
-                              }
+                              name={getVeiculoIcon(selectedCategory)}
+                              size={14}
+                              color="#111111"
                             />
-                            <ThemedText
-                              style={[
-                                styles.horarioRowText,
-                                reservedInOtherCategory &&
-                                  styles.horarioRowTextDisabled,
-                              ]}
-                            >
-                              {formatTimeRange(hora)}
+                            <ThemedText style={styles.veiculoTextInline}>
+                              Possui veículo
                             </ThemedText>
+                            <Ionicons
+                              name="checkmark-circle"
+                              size={14}
+                              color="#2E7D32"
+                            />
                           </View>
-                          {reservedInOtherCategory ? (
-                            <View style={styles.horarioReservedBadge}>
+                        )}
+                      </View>
+                    </View>
+
+                    <View style={styles.horariosList}>
+                      {horariosPorCategoria[selectedCategory].map((hora) => {
+                        // Verifica se o horário está no carrinho em qualquer categoria
+                        const cartItem =
+                          !!instrutor &&
+                          !!selectedDate &&
+                          cart.items.find(
+                            (x) =>
+                              x.instrutorId === instrutor.id &&
+                              x.dateISO === selectedDate &&
+                              x.time === hora
+                          );
+                        const inCart = !!cartItem;
+                        const inCartThisCategory =
+                          inCart && cartItem?.categoria === selectedCategory;
+                        const reservedInOtherCategory =
+                          inCart && cartItem?.categoria !== selectedCategory;
+
+                        const preco =
+                          instrutor?.precos_categoria[selectedCategory] || 0;
+
+                        return (
+                          <View
+                            key={`${selectedCategory}-${hora}`}
+                            style={[
+                              styles.horarioRow,
+                              reservedInOtherCategory &&
+                                styles.horarioRowDisabled,
+                            ]}
+                          >
+                            <View style={styles.horarioRowLeft}>
                               <Ionicons
-                                name="lock-closed-outline"
-                                size={14}
-                                color="#666666"
-                              />
-                              <ThemedText style={styles.horarioReservedText}>
-                                Reservado para categoria {cartItem?.categoria}
-                              </ThemedText>
-                            </View>
-                          ) : (
-                            <TouchableOpacity
-                              style={[
-                                styles.horarioActionButton,
-                                inCartThisCategory &&
-                                  styles.horarioActionButtonRemove,
-                              ]}
-                              onPress={() => {
-                                if (inCartThisCategory) {
-                                  // Se está no carrinho nesta categoria, mostra modal de confirmação
-                                  setItemToRemove({
-                                    categoria: selectedCategory,
-                                    time: hora,
-                                  });
-                                } else {
-                                  // Adiciona ao carrinho
-                                  if (!instrutor || !selectedDate) return;
-                                  cart.addItem({
-                                    instrutorId: instrutor.id,
-                                    instrutorNome: instrutor.nome,
-                                    instrutorFoto: instrutor.imagem,
-                                    dateISO: selectedDate,
-                                    time: hora,
-                                    precoHora: preco,
-                                    categoria: selectedCategory,
-                                  });
-                                  setShowAlert(true);
-                                }
-                              }}
-                            >
-                              <Ionicons
-                                name={
-                                  inCartThisCategory
-                                    ? "trash-outline"
-                                    : "add-circle-outline"
-                                }
+                                name="time-outline"
                                 size={16}
                                 color={
-                                  inCartThisCategory ? "#C62828" : "#000000"
+                                  reservedInOtherCategory
+                                    ? "#999999"
+                                    : "#111111"
                                 }
                               />
                               <ThemedText
                                 style={[
-                                  styles.horarioActionButtonText,
-                                  inCartThisCategory &&
-                                    styles.horarioActionButtonTextRemove,
+                                  styles.horarioRowText,
+                                  reservedInOtherCategory &&
+                                    styles.horarioRowTextDisabled,
                                 ]}
                               >
-                                {inCartThisCategory ? "Remover" : "Adicionar"}
+                                {formatTimeRange(hora)}
                               </ThemedText>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      );
-                    })}
+                            </View>
+                            {reservedInOtherCategory ? (
+                              <View style={styles.horarioReservedBadge}>
+                                <Ionicons
+                                  name="lock-closed-outline"
+                                  size={14}
+                                  color="#666666"
+                                />
+                                <ThemedText style={styles.horarioReservedText}>
+                                  Reservado para categoria {cartItem?.categoria}
+                                </ThemedText>
+                              </View>
+                            ) : (
+                              <TouchableOpacity
+                                style={[
+                                  styles.horarioActionButton,
+                                  inCartThisCategory &&
+                                    styles.horarioActionButtonRemove,
+                                ]}
+                                onPress={() => {
+                                  if (inCartThisCategory) {
+                                    // Se está no carrinho nesta categoria, mostra modal de confirmação
+                                    setItemToRemove({
+                                      categoria: selectedCategory,
+                                      time: hora,
+                                    });
+                                  } else {
+                                    // Adiciona ao carrinho
+                                    if (!instrutor || !selectedDate) return;
+                                    cart.addItem({
+                                      instrutorId: instrutor.id,
+                                      instrutorNome: instrutor.nome,
+                                      instrutorFoto: instrutor.imagem,
+                                      dateISO: selectedDate,
+                                      time: hora,
+                                      precoHora: preco,
+                                      categoria: selectedCategory,
+                                    });
+                                    setShowAlert(true);
+                                  }
+                                }}
+                              >
+                                <Ionicons
+                                  name={
+                                    inCartThisCategory
+                                      ? "trash-outline"
+                                      : "add-circle-outline"
+                                  }
+                                  size={16}
+                                  color={
+                                    inCartThisCategory ? "#C62828" : "#000000"
+                                  }
+                                />
+                                <ThemedText
+                                  style={[
+                                    styles.horarioActionButtonText,
+                                    inCartThisCategory &&
+                                      styles.horarioActionButtonTextRemove,
+                                  ]}
+                                >
+                                  {inCartThisCategory ? "Remover" : "Adicionar"}
+                                </ThemedText>
+                              </TouchableOpacity>
+                            )}
+                          </View>
+                        );
+                      })}
+                    </View>
                   </View>
-                </View>
-              )}
-            </>
-          )}
+                )}
+              </>
+            )}
+          </View>
         </View>
       </ScrollView>
 
@@ -964,6 +1005,20 @@ export default function InstrutorDetalhesScreen() {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+
+      {/* Botão flutuante para verificar disponibilidade */}
+      {showFloatingButton && (
+        <TouchableOpacity
+          style={styles.floatingButton}
+          onPress={scrollToDisponibilidade}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="calendar-outline" size={20} color="#000000" />
+          <ThemedText style={styles.floatingButtonText}>
+            Verificar disponibilidade
+          </ThemedText>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -972,6 +1027,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFFFFF",
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   header: {
     flexDirection: "row",
@@ -1501,5 +1559,29 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
     color: "#FFFFFF",
+  },
+  floatingButton: {
+    position: "absolute",
+    bottom: 20,
+    left: 16,
+    right: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#FFD700",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  floatingButtonText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#000000",
   },
 });
