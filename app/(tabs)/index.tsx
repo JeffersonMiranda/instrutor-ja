@@ -27,6 +27,7 @@ interface Instrutor {
   telefone?: string; // telefone para WhatsApp
   cidade: string;
   estado: string;
+  bairro: string;
 }
 
 // Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
@@ -69,6 +70,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511999999999",
     cidade: "São Paulo",
     estado: "SP",
+    bairro: "Vila Madalena",
   },
   {
     id: "2",
@@ -88,6 +90,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511888888888",
     cidade: "Rio de Janeiro",
     estado: "RJ",
+    bairro: "Copacabana",
   },
   {
     id: "3",
@@ -107,6 +110,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511777777777",
     cidade: "Belo Horizonte",
     estado: "MG",
+    bairro: "Savassi",
   },
   {
     id: "4",
@@ -125,6 +129,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511666666666",
     cidade: "Curitiba",
     estado: "PR",
+    bairro: "Batel",
   },
   {
     id: "5",
@@ -144,6 +149,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511555555555",
     cidade: "Porto Alegre",
     estado: "RS",
+    bairro: "Moinhos de Vento",
   },
 ];
 
@@ -410,7 +416,22 @@ export default function InstrutoresScreen() {
   const instrutoresFiltrados = filtrarInstrutores();
 
   const renderStars = (nota: number) => {
-    return <Ionicons name="star" size={14} color="#FFD700" />;
+    return (
+      <View style={styles.starContainer}>
+        <Ionicons
+          name="star"
+          size={18}
+          color="#333333"
+          style={styles.starBorder}
+        />
+        <Ionicons
+          name="star"
+          size={16}
+          color="#FFD700"
+          style={styles.starFill}
+        />
+      </View>
+    );
   };
 
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
@@ -427,7 +448,7 @@ export default function InstrutoresScreen() {
             <Image source={{ uri: item.imagem }} style={styles.image} />
             {item.verificado && (
               <View style={styles.verifiedBadge}>
-                <Ionicons name="shield-checkmark" size={12} color="#3498db" />
+                <Ionicons name="shield-checkmark" size={18} color="#3498db" />
               </View>
             )}
           </View>
@@ -437,16 +458,21 @@ export default function InstrutoresScreen() {
               <ThemedText style={styles.nome} numberOfLines={1}>
                 {primeiroNome}
               </ThemedText>
-              <View style={styles.starsContainer}>
+              <View style={styles.ratingContainer}>
                 {renderStars(item.nota_media)}
+                <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
               </View>
-              <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
             </View>
 
-            <View style={styles.locationRow}>
-              <Ionicons name="location-outline" size={12} color="#666666" />
-              <ThemedText style={styles.locationText}>
-                {item.cidade}, {item.estado} • {item.distancia.toFixed(1)} km
+            <View style={styles.locationContainer}>
+              <View style={styles.locationRow}>
+                <Ionicons name="location-outline" size={12} color="#666666" />
+                <ThemedText style={styles.locationText}>
+                  {item.bairro}, {item.cidade}, {item.estado}
+                </ThemedText>
+              </View>
+              <ThemedText style={styles.distanceText}>
+                {item.distancia.toFixed(1)} km
               </ThemedText>
             </View>
 
@@ -578,22 +604,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 4,
     right: 4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
   },
   onlineIndicator: {
     position: "absolute",
@@ -614,23 +626,39 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    justifyContent: "space-between",
   },
   nome: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "700",
     color: "#000000",
+    flex: 1,
   },
-  starsContainer: {
+  ratingContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginLeft: 4,
+    gap: 4,
+  },
+  starContainer: {
+    position: "relative",
+    width: 18,
+    height: 18,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  starBorder: {
+    position: "absolute",
+  },
+  starFill: {
+    position: "absolute",
   },
   nota: {
     fontSize: 13,
     fontWeight: "600",
     color: "#000000",
-    marginLeft: 2,
+  },
+  locationContainer: {
+    gap: 2,
   },
   locationRow: {
     flexDirection: "row",
@@ -641,6 +669,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "500",
     color: "#666666",
+  },
+  distanceText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#666666",
+    marginLeft: 16,
   },
   veiculoBadge: {
     flexDirection: "row",
