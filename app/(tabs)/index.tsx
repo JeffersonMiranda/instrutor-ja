@@ -474,7 +474,7 @@ export default function InstrutoresScreen() {
                 />
                 <View style={styles.locationTextContainer}>
                   <ThemedText style={styles.locationText}>
-                    {item.bairro}, {item.cidade}, {item.estado}
+                    {item.bairro}, {item.cidade}
                   </ThemedText>
                   <ThemedText style={styles.distanceText}>
                     {item.distancia.toFixed(1)} km
