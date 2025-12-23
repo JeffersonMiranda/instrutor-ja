@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
   profileSection: {
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingTop: 0,
+    paddingTop: 16,
     paddingBottom: 16,
     marginTop: 0,
   },
@@ -1051,7 +1051,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   image: {
-    width: "95%",
+    width: "100%",
     aspectRatio: 1,
     borderRadius: 12,
     backgroundColor: "#F5F5F5",
