@@ -465,12 +465,7 @@ export default function InstrutoresScreen() {
             </View>
 
             <View style={styles.locationRow}>
-              <Ionicons
-                name="location-outline"
-                size={12}
-                color="#666666"
-                style={styles.locationIcon}
-              />
+              <Ionicons name="location-outline" size={12} color="#666666" />
               <ThemedText style={styles.locationText}>
                 {item.bairro}, {item.cidade}
               </ThemedText>
@@ -657,28 +652,13 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#000000",
   },
-  locationContainer: {
-    gap: 2,
-  },
   locationRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 4,
-  },
-  locationIcon: {
-    marginTop: 2,
-  },
-  locationTextContainer: {
-    flex: 1,
-    gap: 2,
   },
   locationText: {
     fontSize: 13,
-    fontWeight: "500",
-    color: "#666666",
-  },
-  distanceText: {
-    fontSize: 12,
     fontWeight: "500",
     color: "#666666",
   },
