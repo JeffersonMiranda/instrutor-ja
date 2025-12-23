@@ -132,6 +132,18 @@ const mockReservas: ReservaSlot[] = [
     detalhes:
       "Aula cancelada devido a problemas técnicos com o veículo. O instrutor entrará em contato para reagendamento.",
   },
+  {
+    id: "3|2025-12-21|15:00",
+    instrutorId: "3",
+    instrutorNome: "Carlos Oliveira",
+    instrutorFoto: getAdultImageUrl("Carlos Oliveira"),
+    dateISO: "2025-12-21",
+    time: "15:00",
+    precoHora: 90,
+    status: "CANCELADA",
+    detalhes:
+      "Aula cancelada por motivo de força maior. O instrutor não poderá comparecer. Entre em contato para reagendar.",
+  },
 ];
 
 export function ReservaCartProvider({
