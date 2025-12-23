@@ -3,7 +3,7 @@ import { ThemedText } from "@/components/themed-text";
 import { formatBRL } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
   Image,
@@ -52,7 +52,8 @@ const getAdultImageUrl = (
   return `https://randomuser.me/api/portraits/men/${id}.jpg`;
 };
 
-const instrutoresMockados: Instrutor[] = [
+// Mock completo de instrutores (simula um banco de dados maior)
+const todosInstrutoresMockados: Instrutor[] = [
   {
     id: "1",
     nome: "João Silva",
@@ -150,6 +151,202 @@ const instrutoresMockados: Instrutor[] = [
     cidade: "Porto Alegre",
     estado: "RS",
     bairro: "Moinhos de Vento",
+  },
+  {
+    id: "6",
+    nome: "Fernanda Lima",
+    preco_hora: 88,
+    precos_categoria: {
+      A: 85,
+      B: 88,
+      ACC: 80,
+    },
+    nota_media: 4.9,
+    verificado: true,
+    imagem: getAdultImageUrl("Fernanda Lima", "female"),
+    tipo_carteira: ["A", "B", "ACC"],
+    distancia: 4.3,
+    possui_veiculo: true,
+    telefone: "5511444444444",
+    cidade: "São Paulo",
+    estado: "SP",
+    bairro: "Pinheiros",
+  },
+  {
+    id: "7",
+    nome: "Roberto Souza",
+    preco_hora: 95,
+    precos_categoria: {
+      B: 95,
+      C: 100,
+      D: 105,
+    },
+    nota_media: 4.8,
+    verificado: true,
+    imagem: getAdultImageUrl("Roberto Souza"),
+    tipo_carteira: ["B", "C", "D"],
+    distancia: 2.1,
+    possui_veiculo: true,
+    telefone: "5511333333333",
+    cidade: "Rio de Janeiro",
+    estado: "RJ",
+    bairro: "Ipanema",
+  },
+  {
+    id: "8",
+    nome: "Juliana Martins",
+    preco_hora: 82,
+    precos_categoria: {
+      A: 78,
+      B: 82,
+    },
+    nota_media: 4.7,
+    verificado: true,
+    imagem: getAdultImageUrl("Juliana Martins", "female"),
+    tipo_carteira: ["A", "B"],
+    distancia: 6.5,
+    possui_veiculo: false,
+    telefone: "5511222222222",
+    cidade: "Belo Horizonte",
+    estado: "MG",
+    bairro: "Lourdes",
+  },
+  {
+    id: "9",
+    nome: "Marcos Ferreira",
+    preco_hora: 72,
+    precos_categoria: {
+      B: 72,
+      C: 78,
+    },
+    nota_media: 4.6,
+    verificado: true,
+    imagem: getAdultImageUrl("Marcos Ferreira"),
+    tipo_carteira: ["B", "C"],
+    distancia: 3.2,
+    possui_veiculo: true,
+    telefone: "5511111111111",
+    cidade: "Curitiba",
+    estado: "PR",
+    bairro: "Centro",
+  },
+  {
+    id: "10",
+    nome: "Patricia Almeida",
+    preco_hora: 79,
+    precos_categoria: {
+      A: 75,
+      B: 79,
+      ACC: 70,
+    },
+    nota_media: 4.8,
+    verificado: true,
+    imagem: getAdultImageUrl("Patricia Almeida", "female"),
+    tipo_carteira: ["A", "B", "ACC"],
+    distancia: 5.8,
+    possui_veiculo: true,
+    telefone: "5511000000000",
+    cidade: "Porto Alegre",
+    estado: "RS",
+    bairro: "Centro Histórico",
+  },
+  {
+    id: "11",
+    nome: "Ricardo Barbosa",
+    preco_hora: 92,
+    precos_categoria: {
+      B: 92,
+      D: 98,
+      E: 105,
+    },
+    nota_media: 4.7,
+    verificado: true,
+    imagem: getAdultImageUrl("Ricardo Barbosa"),
+    tipo_carteira: ["B", "D", "E"],
+    distancia: 1.5,
+    possui_veiculo: true,
+    telefone: "5511999888777",
+    cidade: "São Paulo",
+    estado: "SP",
+    bairro: "Jardins",
+  },
+  {
+    id: "12",
+    nome: "Camila Rodrigues",
+    preco_hora: 76,
+    precos_categoria: {
+      A: 72,
+      B: 76,
+    },
+    nota_media: 4.5,
+    verificado: true,
+    imagem: getAdultImageUrl("Camila Rodrigues", "female"),
+    tipo_carteira: ["A", "B"],
+    distancia: 7.2,
+    possui_veiculo: false,
+    telefone: "5511888777666",
+    cidade: "Rio de Janeiro",
+    estado: "RJ",
+    bairro: "Barra da Tijuca",
+  },
+  {
+    id: "13",
+    nome: "Lucas Mendes",
+    preco_hora: 84,
+    precos_categoria: {
+      B: 84,
+      C: 89,
+      D: 94,
+    },
+    nota_media: 4.9,
+    verificado: true,
+    imagem: getAdultImageUrl("Lucas Mendes"),
+    tipo_carteira: ["B", "C", "D"],
+    distancia: 2.9,
+    possui_veiculo: true,
+    telefone: "5511777666555",
+    cidade: "Belo Horizonte",
+    estado: "MG",
+    bairro: "Funcionários",
+  },
+  {
+    id: "14",
+    nome: "Amanda Silva",
+    preco_hora: 81,
+    precos_categoria: {
+      A: 77,
+      B: 81,
+      ACC: 73,
+    },
+    nota_media: 4.6,
+    verificado: true,
+    imagem: getAdultImageUrl("Amanda Silva", "female"),
+    tipo_carteira: ["A", "B", "ACC"],
+    distancia: 4.7,
+    possui_veiculo: true,
+    telefone: "5511666555444",
+    cidade: "Curitiba",
+    estado: "PR",
+    bairro: "Água Verde",
+  },
+  {
+    id: "15",
+    nome: "Thiago Costa",
+    preco_hora: 73,
+    precos_categoria: {
+      B: 73,
+      C: 79,
+    },
+    nota_media: 4.4,
+    verificado: true,
+    imagem: getAdultImageUrl("Thiago Costa"),
+    tipo_carteira: ["B", "C"],
+    distancia: 9.3,
+    possui_veiculo: false,
+    telefone: "5511555444333",
+    cidade: "Porto Alegre",
+    estado: "RS",
+    bairro: "Boa Vista",
   },
 ];
 
@@ -310,6 +507,11 @@ export default function InstrutoresScreen() {
   const [filtroPrecoMin, setFiltroPrecoMin] = useState<number>(50);
   const [filtroPrecoMax, setFiltroPrecoMax] = useState<number>(120);
   const [filtroCategorias, setFiltroCategorias] = useState<string[]>([]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+
+  const ITEMS_PER_PAGE = 5;
 
   const categoriasDisponiveis = ["A", "B", "C", "D", "E", "ACC"];
 
@@ -376,7 +578,7 @@ export default function InstrutoresScreen() {
   };
 
   const filtrarInstrutores = () => {
-    return instrutoresMockados.filter((instrutor) => {
+    return todosInstrutoresMockados.filter((instrutor) => {
       // Filtro por distância (range)
       if (
         filtroDistanciaAtivo &&
@@ -413,7 +615,51 @@ export default function InstrutoresScreen() {
     });
   };
 
-  const instrutoresFiltrados = filtrarInstrutores();
+  const todosInstrutoresFiltrados = filtrarInstrutores();
+  const instrutoresFiltrados = todosInstrutoresFiltrados.slice(
+    0,
+    page * ITEMS_PER_PAGE
+  );
+
+  const loadMoreInstrutores = async () => {
+    if (loading || !hasMore) return;
+
+    const totalFiltrados = todosInstrutoresFiltrados.length;
+    const currentLoaded = instrutoresFiltrados.length;
+
+    if (currentLoaded >= totalFiltrados) {
+      setHasMore(false);
+      return;
+    }
+
+    setLoading(true);
+
+    // Simula delay de carregamento
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    setPage((prev) => prev + 1);
+    setLoading(false);
+
+    // Verifica se ainda há mais itens para carregar
+    const nextLoaded = (page + 1) * ITEMS_PER_PAGE;
+    if (nextLoaded >= totalFiltrados) {
+      setHasMore(false);
+    }
+  };
+
+  // Reset paginação quando filtros mudam
+  useEffect(() => {
+    setPage(1);
+    setHasMore(true);
+  }, [
+    filtroDistanciaMin,
+    filtroDistanciaMax,
+    filtroDistanciaAtivo,
+    filtroReview,
+    filtroPrecoMin,
+    filtroPrecoMax,
+    filtroCategorias,
+  ]);
 
   const renderStars = (nota: number) => {
     return (
@@ -493,7 +739,7 @@ export default function InstrutoresScreen() {
     <View style={styles.header}>
       <View style={styles.headerRow}>
         <ThemedText style={styles.sectionTitle}>
-          Disponíveis ({instrutoresFiltrados.length})
+          Disponíveis ({todosInstrutoresFiltrados.length})
         </ThemedText>
 
         <TouchableOpacity
@@ -509,6 +755,17 @@ export default function InstrutoresScreen() {
     </View>
   );
 
+  const renderFooter = () => {
+    if (!loading) return null;
+
+    return (
+      <View style={styles.loadingFooter}>
+        <Ionicons name="hourglass-outline" size={24} color="#666666" />
+        <ThemedText style={styles.loadingText}>Carregando mais...</ThemedText>
+      </View>
+    );
+  };
+
   return (
     <ScreenContainer
       icon="people-outline"
@@ -520,9 +777,12 @@ export default function InstrutoresScreen() {
         renderItem={renderInstrutorCard}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={renderHeader}
+        ListFooterComponent={renderFooter}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        onEndReached={loadMoreInstrutores}
+        onEndReachedThreshold={0.5}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Ionicons name="search-outline" size={48} color="#CCCCCC" />
@@ -987,5 +1247,16 @@ const styles = StyleSheet.create({
     color: "#999999",
     textAlign: "center",
     marginTop: 16,
+  },
+  loadingFooter: {
+    paddingVertical: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  loadingText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#666666",
   },
 });
