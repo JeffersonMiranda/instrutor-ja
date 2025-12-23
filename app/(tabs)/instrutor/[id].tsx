@@ -81,6 +81,7 @@ interface Instrutor {
   numeroAlunos: number;
   numeroAulas: number;
   renach: string; // RENACH - as duas primeiras letras são do estado
+  descricao: string; // descrição pessoal do instrutor
 }
 
 // Gera um mock novo por instrutor (não compartilhado entre instâncias)
@@ -222,6 +223,8 @@ const instrutoresMockados: Instrutor[] = [
     numeroAlunos: 127,
     numeroAulas: 342,
     renach: "SP123456789",
+    descricao:
+      "Instrutor experiente com mais de 10 anos de experiência. Apaixonado por automobilismo e futebol. Gosto de tornar as aulas dinâmicas e descontraídas, sempre com paciência e dedicação para ajudar meus alunos a conquistarem sua CNH com segurança e confiança.",
   },
   {
     id: "2",
@@ -251,6 +254,8 @@ const instrutoresMockados: Instrutor[] = [
     numeroAlunos: 203,
     numeroAulas: 521,
     renach: "RJ987654321",
+    descricao:
+      "Instrutora dedicada e paciente, especializada em motocicletas. Nas horas livres, adoro praticar ciclismo e ler. Acredito que cada aluno tem seu ritmo de aprendizado e trabalho para criar um ambiente acolhedor e seguro durante as aulas.",
   },
   {
     id: "3",
@@ -280,6 +285,8 @@ const instrutoresMockados: Instrutor[] = [
     numeroAlunos: 89,
     numeroAulas: 198,
     renach: "MG456789123",
+    descricao:
+      "Instrutor técnico e detalhista, com formação em engenharia. Gosto de explicar não apenas como dirigir, mas também o funcionamento do veículo. Nas horas vagas, pratico esportes e assisto documentários sobre tecnologia automotiva.",
   },
   {
     id: "4",
@@ -307,6 +314,8 @@ const instrutoresMockados: Instrutor[] = [
     numeroAlunos: 156,
     numeroAulas: 287,
     renach: "PR789123456",
+    descricao:
+      "Instrutora comunicativa e empática, com experiência em diferentes perfis de alunos. Adoro música, especialmente rock nacional, e sempre trago uma playlist para tornar as aulas mais agradáveis. Meu objetivo é fazer você se sentir confiante ao volante.",
   },
   {
     id: "5",
@@ -336,6 +345,8 @@ const instrutoresMockados: Instrutor[] = [
     numeroAlunos: 74,
     numeroAulas: 145,
     renach: "RS321654987",
+    descricao:
+      "Instrutor jovem e dinâmico, sempre atualizado com as melhores técnicas de ensino. Sou fã de esportes radicais e adoro viajar nas férias. Minha abordagem é prática e direta, focando na segurança e na confiança do aluno ao volante.",
   },
 ];
 
@@ -535,13 +546,11 @@ export default function InstrutorDetalhesScreen() {
               style={styles.favoriteButton}
               onPress={() => setIsFavorited(!isFavorited)}
             >
-              <View style={styles.favoriteIconWrapper}>
-                <Ionicons
-                  name={isFavorited ? "heart" : "heart-outline"}
-                  size={24}
-                  color={isFavorited ? "#FFD700" : "#666666"}
-                />
-              </View>
+              <Ionicons
+                name={isFavorited ? "heart" : "heart-outline"}
+                size={28}
+                color={isFavorited ? "#FFD700" : "#666666"}
+              />
             </TouchableOpacity>
           </View>
 
@@ -588,6 +597,14 @@ export default function InstrutorDetalhesScreen() {
               </ThemedText>
             </View>
           </View>
+        </View>
+
+        {/* Descrição pessoal */}
+        <View style={styles.section}>
+          <ThemedText style={styles.sectionTitle}>Sobre o Instrutor</ThemedText>
+          <ThemedText style={styles.descricaoText}>
+            {instrutor.descricao}
+          </ThemedText>
         </View>
 
         {/* Preços por categoria */}
@@ -1007,15 +1024,6 @@ const styles = StyleSheet.create({
     padding: 8,
     marginLeft: "auto",
   },
-  favoriteIconWrapper: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#333333",
-    justifyContent: "center",
-    alignItems: "center",
-  },
   verifiedBadge: {
     position: "absolute",
     bottom: 0,
@@ -1081,6 +1089,13 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#666666",
     flex: 1,
+  },
+  descricaoText: {
+    fontSize: 15,
+    fontWeight: "400",
+    color: "#333333",
+    lineHeight: 24,
+    textAlign: "left",
   },
   veiculoBadge: {
     flexDirection: "row",
