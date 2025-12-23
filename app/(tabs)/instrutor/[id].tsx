@@ -291,6 +291,7 @@ export default function InstrutorDetalhesScreen() {
     categoria: string;
     time: string;
   } | null>(null);
+  const [isFavorited, setIsFavorited] = useState(false);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const cart = useReservaCart();
 
@@ -472,6 +473,16 @@ export default function InstrutorDetalhesScreen() {
             {instrutor.verificado && (
               <Ionicons name="shield-checkmark" size={20} color="#3498db" />
             )}
+            <TouchableOpacity
+              style={styles.favoriteButton}
+              onPress={() => setIsFavorited(!isFavorited)}
+            >
+              <Ionicons
+                name={isFavorited ? "heart" : "heart-outline"}
+                size={24}
+                color={isFavorited ? "#FFD700" : "#666666"}
+              />
+            </TouchableOpacity>
           </View>
 
           <View style={styles.ratingRow}>
@@ -901,6 +912,10 @@ const styles = StyleSheet.create({
     height: 160,
     borderRadius: 80,
     backgroundColor: "#F5F5F5",
+  },
+  favoriteButton: {
+    padding: 8,
+    marginLeft: "auto",
   },
   verifiedBadge: {
     position: "absolute",
