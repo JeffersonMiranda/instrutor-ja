@@ -664,26 +664,12 @@ export default function InstrutoresScreen() {
   const renderStars = (nota: number) => {
     return (
       <View style={styles.starContainer}>
-        <Ionicons
-          name="star"
-          size={18}
-          color="#333333"
-          style={styles.starBorder}
-        />
-        <Ionicons
-          name="star"
-          size={16}
-          color="#FFD700"
-          style={styles.starFill}
-        />
+        <Ionicons name="star" size={16} color="#FFD700" />
       </View>
     );
   };
 
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
-    // Pegar apenas o primeiro nome
-    const primeiroNome = item.nome.split(" ")[0];
-
     return (
       <TouchableOpacity
         style={styles.card}
@@ -702,7 +688,7 @@ export default function InstrutoresScreen() {
           <View style={styles.cardInfo}>
             <View style={styles.nameRow}>
               <ThemedText style={styles.nome} numberOfLines={1}>
-                {primeiroNome}
+                {item.nome}
               </ThemedText>
               <View style={styles.ratingContainer}>
                 {renderStars(item.nota_media)}
@@ -899,17 +885,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   starContainer: {
-    position: "relative",
     width: 18,
     height: 18,
     justifyContent: "center",
     alignItems: "center",
-  },
-  starBorder: {
-    position: "absolute",
-  },
-  starFill: {
-    position: "absolute",
   },
   nota: {
     fontSize: 13,
