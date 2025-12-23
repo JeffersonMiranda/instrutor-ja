@@ -25,6 +25,8 @@ interface Instrutor {
   distancia: number; // em km
   possui_veiculo: boolean;
   telefone?: string; // telefone para WhatsApp
+  cidade: string;
+  estado: string;
 }
 
 // Função helper para gerar URL de imagem de adulto (25-50 anos) baseado no nome
@@ -65,6 +67,8 @@ const instrutoresMockados: Instrutor[] = [
     distancia: 2.5,
     possui_veiculo: true,
     telefone: "5511999999999",
+    cidade: "São Paulo",
+    estado: "SP",
   },
   {
     id: "2",
@@ -82,6 +86,8 @@ const instrutoresMockados: Instrutor[] = [
     distancia: 5.2,
     possui_veiculo: true,
     telefone: "5511888888888",
+    cidade: "Rio de Janeiro",
+    estado: "RJ",
   },
   {
     id: "3",
@@ -99,6 +105,8 @@ const instrutoresMockados: Instrutor[] = [
     distancia: 1.8,
     possui_veiculo: false,
     telefone: "5511777777777",
+    cidade: "Belo Horizonte",
+    estado: "MG",
   },
   {
     id: "4",
@@ -115,6 +123,8 @@ const instrutoresMockados: Instrutor[] = [
     distancia: 3.7,
     possui_veiculo: true,
     telefone: "5511666666666",
+    cidade: "Curitiba",
+    estado: "PR",
   },
   {
     id: "5",
@@ -132,6 +142,8 @@ const instrutoresMockados: Instrutor[] = [
     distancia: 8.1,
     possui_veiculo: false,
     telefone: "5511555555555",
+    cidade: "Porto Alegre",
+    estado: "RS",
   },
 ];
 
@@ -398,30 +410,13 @@ export default function InstrutoresScreen() {
   const instrutoresFiltrados = filtrarInstrutores();
 
   const renderStars = (nota: number) => {
-    const stars = [];
-    const fullStars = Math.floor(nota);
-    const hasHalfStar = nota % 1 >= 0.5;
-
-    for (let i = 0; i < 5; i++) {
-      if (i < fullStars) {
-        // Estrela cheia
-        stars.push(<Ionicons key={i} name="star" size={16} color="#FFC300" />);
-      } else if (i === fullStars && hasHalfStar) {
-        // Meia estrela
-        stars.push(
-          <Ionicons key={i} name="star-half" size={16} color="#FFC300" />
-        );
-      } else {
-        // Estrela vazia
-        stars.push(
-          <Ionicons key={i} name="star-outline" size={16} color="#FFC300" />
-        );
-      }
-    }
-    return stars;
+    return <Ionicons name="star" size={14} color="#FFD700" />;
   };
 
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
+    // Pegar apenas o primeiro nome
+    const primeiroNome = item.nome.split(" ")[0];
+
     return (
       <TouchableOpacity
         style={styles.card}
@@ -430,55 +425,39 @@ export default function InstrutoresScreen() {
         <View style={styles.cardContent}>
           <View style={styles.imageContainer}>
             <Image source={{ uri: item.imagem }} style={styles.image} />
+            {item.verificado && (
+              <View style={styles.verifiedBadge}>
+                <Ionicons name="shield-checkmark" size={12} color="#3498db" />
+              </View>
+            )}
           </View>
 
           <View style={styles.cardInfo}>
             <View style={styles.nameRow}>
               <ThemedText style={styles.nome} numberOfLines={1}>
-                {item.nome}
+                {primeiroNome}
               </ThemedText>
-              {item.verificado && (
-                <Ionicons name="shield-checkmark" size={16} color="#3498db" />
-              )}
-            </View>
-
-            <View style={styles.ratingRow}>
               <View style={styles.starsContainer}>
                 {renderStars(item.nota_media)}
               </View>
               <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
             </View>
 
-            <View style={styles.distanciaLinha}>
-              <View style={styles.distanciaLeft}>
-                <Ionicons name="location" size={16} color="#000000" />
-                <ThemedText style={styles.distancia}>
-                  {item.distancia.toFixed(1)} km
-                </ThemedText>
-              </View>
-
-              {item.possui_veiculo && (
-                <View style={styles.veiculoBadgeInline}>
-                  <Ionicons name="car" size={16} color="#111111" />
-                  <ThemedText style={styles.veiculoText}>
-                    Possui veículo
-                  </ThemedText>
-                </View>
-              )}
+            <View style={styles.locationRow}>
+              <Ionicons name="location-outline" size={12} color="#666666" />
+              <ThemedText style={styles.locationText}>
+                {item.cidade}, {item.estado} • {item.distancia.toFixed(1)} km
+              </ThemedText>
             </View>
 
-            <View style={styles.carteiraRow}>
-              <ThemedText style={styles.carteiraLabel}>Carteiras: </ThemedText>
-              <View style={styles.carteiraBadges}>
+            <View style={styles.carteiraPriceRow}>
+              <View style={styles.carteiraRow}>
                 {item.tipo_carteira.map((tipo, index) => (
                   <View key={index} style={styles.carteiraBadge}>
                     <ThemedText style={styles.carteiraText}>{tipo}</ThemedText>
                   </View>
                 ))}
               </View>
-            </View>
-
-            <View style={styles.precoPill}>
               <ThemedText style={styles.preco}>
                 {formatBRL(item.preco_hora)}/hora
               </ThemedText>
@@ -579,85 +558,87 @@ const styles = StyleSheet.create({
     width: "100%",
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
+    paddingVertical: 12,
   },
   cardContent: {
     flexDirection: "row",
     gap: 16,
+    alignItems: "flex-start",
   },
   imageContainer: {
     position: "relative",
   },
   image: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 100,
+    height: 100,
+    borderRadius: 12,
     backgroundColor: "#F5F5F5",
+  },
+  verifiedBadge: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  onlineIndicator: {
+    position: "absolute",
+    top: 2,
+    right: 2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#4CAF50",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
   },
   cardInfo: {
     flex: 1,
-    justifyContent: "space-between",
-    paddingVertical: 4,
+    gap: 8,
+    justifyContent: "flex-start",
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 8,
   },
   nome: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "700",
     color: "#000000",
-    flex: 1,
-  },
-  ratingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginBottom: 8,
   },
   starsContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
+    marginLeft: 4,
   },
   nota: {
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: "600",
     color: "#000000",
+    marginLeft: 2,
   },
-  distanciaRow: {
+  locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginBottom: 8,
+    gap: 4,
   },
-  distanciaLinha: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    marginBottom: 8,
-  },
-  distanciaLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    flexShrink: 1,
-  },
-  distancia: {
-    fontSize: 14,
+  locationText: {
+    fontSize: 13,
     fontWeight: "500",
     color: "#666666",
   },
@@ -692,50 +673,35 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E0E0E0",
   },
+  carteiraPriceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   carteiraRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
     flexWrap: "wrap",
-    gap: 6,
-  },
-  carteiraLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#000000",
-  },
-  carteiraBadges: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
+    gap: 4,
+    flex: 1,
   },
   carteiraBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "#CCCCCC",
-    backgroundColor: "transparent",
+    borderRadius: 6,
+    backgroundColor: "#FFD700",
   },
   carteiraText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#666666",
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#000000",
   },
   preco: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#333333",
-  },
-  precoPill: {
-    alignSelf: "flex-start",
-    marginTop: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "#F5F5F5",
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#000000",
+    marginTop: 0,
   },
   separator: {
     height: 16,

@@ -75,6 +75,12 @@ interface Instrutor {
   veiculo_por_categoria: Record<string, boolean>; // disponibilidade de veículo por categoria
   disponibilidade: Record<string, string[]>;
   telefone?: string;
+  cidade: string;
+  estado: string;
+  cadastradoDesde: string; // formato: "YYYY-MM-DD"
+  numeroAlunos: number;
+  numeroAulas: number;
+  renach: string; // RENACH - as duas primeiras letras são do estado
 }
 
 // Gera um mock novo por instrutor (não compartilhado entre instâncias)
@@ -167,6 +173,28 @@ const getAdultImageUrl = (
   return `https://randomuser.me/api/portraits/men/${id}.jpg`;
 };
 
+// Função helper para formatar data de cadastro
+const formatCadastroDesde = (data: string): string => {
+  const date = new Date(data);
+  const meses = [
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+  ];
+  return `${date.getDate()} de ${
+    meses[date.getMonth()]
+  } de ${date.getFullYear()}`;
+};
+
 const instrutoresMockados: Instrutor[] = [
   {
     id: "1",
@@ -188,6 +216,12 @@ const instrutoresMockados: Instrutor[] = [
     },
     disponibilidade: makeDisponibilidadeMock("João Silva"),
     telefone: "5511999999999",
+    cidade: "São Paulo",
+    estado: "SP",
+    cadastradoDesde: "2020-03-15",
+    numeroAlunos: 127,
+    numeroAulas: 342,
+    renach: "SP123456789",
   },
   {
     id: "2",
@@ -211,6 +245,12 @@ const instrutoresMockados: Instrutor[] = [
     },
     disponibilidade: makeDisponibilidadeMock("Maria Santos"),
     telefone: "5511888888888",
+    cidade: "Rio de Janeiro",
+    estado: "RJ",
+    cadastradoDesde: "2019-08-22",
+    numeroAlunos: 203,
+    numeroAulas: 521,
+    renach: "RJ987654321",
   },
   {
     id: "3",
@@ -234,6 +274,12 @@ const instrutoresMockados: Instrutor[] = [
     },
     disponibilidade: makeDisponibilidadeMock("Carlos Oliveira"),
     telefone: "5511777777777",
+    cidade: "Belo Horizonte",
+    estado: "MG",
+    cadastradoDesde: "2021-11-10",
+    numeroAlunos: 89,
+    numeroAulas: 198,
+    renach: "MG456789123",
   },
   {
     id: "4",
@@ -255,6 +301,12 @@ const instrutoresMockados: Instrutor[] = [
     },
     disponibilidade: makeDisponibilidadeMock("Ana Costa"),
     telefone: "5511666666666",
+    cidade: "Curitiba",
+    estado: "PR",
+    cadastradoDesde: "2022-01-05",
+    numeroAlunos: 156,
+    numeroAulas: 287,
+    renach: "PR789123456",
   },
   {
     id: "5",
@@ -278,6 +330,12 @@ const instrutoresMockados: Instrutor[] = [
     },
     disponibilidade: makeDisponibilidadeMock("Pedro Alves"),
     telefone: "5511555555555",
+    cidade: "Porto Alegre",
+    estado: "RS",
+    cadastradoDesde: "2023-05-20",
+    numeroAlunos: 74,
+    numeroAulas: 145,
+    renach: "RS321654987",
   },
 ];
 
@@ -499,6 +557,47 @@ export default function InstrutorDetalhesScreen() {
             <ThemedText style={styles.distancia}>
               {instrutor.distancia.toFixed(1)} km de distância
             </ThemedText>
+          </View>
+
+          {/* Informações adicionais */}
+          <View style={styles.infoSection}>
+            <View style={styles.infoRow}>
+              <Ionicons name="location-outline" size={18} color="#666666" />
+              <ThemedText style={styles.infoText}>
+                {instrutor.cidade}, {instrutor.estado}
+              </ThemedText>
+            </View>
+
+            <View style={styles.infoRow}>
+              <Ionicons name="calendar-outline" size={18} color="#666666" />
+              <ThemedText style={styles.infoText}>
+                Cadastrado desde{" "}
+                {formatCadastroDesde(instrutor.cadastradoDesde)}
+              </ThemedText>
+            </View>
+
+            <View style={styles.infoRow}>
+              <Ionicons name="people-outline" size={18} color="#666666" />
+              <ThemedText style={styles.infoText}>
+                {instrutor.numeroAlunos}{" "}
+                {instrutor.numeroAlunos === 1 ? "aluno" : "alunos"}
+              </ThemedText>
+            </View>
+
+            <View style={styles.infoRow}>
+              <Ionicons name="book-outline" size={18} color="#666666" />
+              <ThemedText style={styles.infoText}>
+                {instrutor.numeroAulas}{" "}
+                {instrutor.numeroAulas === 1 ? "aula" : "aulas"}
+              </ThemedText>
+            </View>
+
+            <View style={styles.infoRow}>
+              <Ionicons name="card-outline" size={18} color="#666666" />
+              <ThemedText style={styles.infoText}>
+                RENACH: {instrutor.renach}
+              </ThemedText>
+            </View>
           </View>
         </View>
 
@@ -912,7 +1011,7 @@ const styles = StyleSheet.create({
   image: {
     width: 160,
     height: 160,
-    borderRadius: 80,
+    borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
   favoriteButton: {
@@ -977,6 +1076,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "500",
     color: "#666666",
+  },
+  infoSection: {
+    marginTop: 20,
+    gap: 12,
+    width: "100%",
+  },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  infoText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#666666",
+    flex: 1,
   },
   veiculoBadge: {
     flexDirection: "row",

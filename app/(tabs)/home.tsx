@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   userAvatar: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
   userInfo: {

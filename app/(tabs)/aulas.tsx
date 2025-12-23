@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
   cardInfo: {
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
   modalAvatar: {
     width: 120,
     height: 120,
-    borderRadius: 60,
+    borderRadius: 12,
     backgroundColor: "#F5F5F5",
     marginBottom: 12,
   },

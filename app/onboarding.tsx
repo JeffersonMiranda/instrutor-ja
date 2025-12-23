@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 160,
     height: 160,
-    borderRadius: 80,
+    borderRadius: 12,
     backgroundColor: "#FFFFFF",
   },
   title: {
