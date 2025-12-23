@@ -3,8 +3,8 @@ import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   Modal,
@@ -345,6 +345,14 @@ export default function InstrutorDetalhesScreen() {
   const scrollViewRef = useRef<ScrollView>(null);
   const disponibilidadeSectionRef = useRef<View>(null);
   const scrollViewContentRef = useRef<View>(null);
+
+  // Resetar scroll para o topo quando a tela ganha foco
+  useFocusEffect(
+    useCallback(() => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+      setShowFloatingButton(true); // Mostra o botão novamente quando a tela é aberta
+    }, [])
+  );
 
   // Ao trocar de instrutor, resetar seleção e garantir que o calendário volte ao mês atual
   useEffect(() => {

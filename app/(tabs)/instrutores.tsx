@@ -3,7 +3,7 @@ import { ThemedText } from "@/components/themed-text";
 import { formatBRL } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Image,
@@ -510,6 +510,7 @@ export default function InstrutoresScreen() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const flatListRef = useRef<FlatList>(null);
 
   const ITEMS_PER_PAGE = 5;
 
@@ -560,6 +561,13 @@ export default function InstrutoresScreen() {
       params.precoMax,
       params.categorias,
     ])
+  );
+
+  // Resetar scroll para o topo quando a tela ganha foco
+  useFocusEffect(
+    useCallback(() => {
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    }, [])
   );
 
   const navigateToFiltros = () => {
@@ -759,6 +767,7 @@ export default function InstrutoresScreen() {
       scrollable={false}
     >
       <FlatList
+        ref={flatListRef}
         data={instrutoresFiltrados}
         renderItem={renderInstrutorCard}
         keyExtractor={(item) => item.id}

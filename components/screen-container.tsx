@@ -1,6 +1,7 @@
 import { UserHeader } from "@/components/user-header";
 import type { Ionicons } from "@expo/vector-icons";
-import { ReactNode } from "react";
+import { useFocusEffect } from "expo-router";
+import { ReactNode, useCallback, useRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 interface ScreenContainerProps {
@@ -16,6 +17,15 @@ export function ScreenContainer({
   title = "Instrutores",
   scrollable = true,
 }: ScreenContainerProps) {
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  // Resetar scroll para o topo quando a tela ganha foco
+  useFocusEffect(
+    useCallback(() => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }, [])
+  );
+
   const content = <View style={styles.content}>{children}</View>;
 
   if (scrollable) {
@@ -23,6 +33,7 @@ export function ScreenContainer({
       <View style={styles.container}>
         <UserHeader icon={icon} title={title} />
         <ScrollView
+          ref={scrollViewRef}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
