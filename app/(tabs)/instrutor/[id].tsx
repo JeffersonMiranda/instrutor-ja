@@ -514,7 +514,7 @@ export default function InstrutorDetalhesScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => router.replace("/(tabs)")}
+            onPress={() => router.replace("/(tabs)/instrutores")}
           >
             <Ionicons name="arrow-back" size={24} color="#000000" />
           </TouchableOpacity>

@@ -204,7 +204,7 @@ export default function FiltrosScreen() {
   };
 
   const handleVoltar = () => {
-    router.replace("/(tabs)");
+    router.replace("/(tabs)/instrutores");
   };
 
   const handleAplicarFiltros = () => {

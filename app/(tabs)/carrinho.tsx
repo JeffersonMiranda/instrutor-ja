@@ -41,7 +41,7 @@ export default function CarrinhoScreen() {
           </ThemedText>
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => router.push("/(tabs)")}
+            onPress={() => router.push("/(tabs)/instrutores")}
           >
             <ThemedText style={styles.primaryButtonText}>
               Ver Instrutores

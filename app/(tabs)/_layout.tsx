@@ -46,7 +46,7 @@ export default function TabLayout() {
         }}
       >
         <Tabs.Screen
-          name="home"
+          name="index"
           options={{
             title: "Home",
             tabBarIcon: ({ color, size }) => (
@@ -55,7 +55,7 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="index"
+          name="instrutores"
           options={{
             title: "Instrutores",
             tabBarIcon: ({ color, size }) => (

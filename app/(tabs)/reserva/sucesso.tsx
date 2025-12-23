@@ -31,7 +31,7 @@ export default function ReservaSucessoScreen() {
 
         <TouchableOpacity
           style={styles.secondaryButton}
-          onPress={() => router.replace("/(tabs)")}
+          onPress={() => router.replace("/(tabs)/instrutores")}
         >
           <ThemedText style={styles.secondaryButtonText}>
             Voltar para Instrutores
