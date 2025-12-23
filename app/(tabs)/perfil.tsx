@@ -20,7 +20,7 @@ export default function PerfilScreen() {
   };
 
   return (
-    <ScreenContainer icon="person-outline" title="Perfil">
+    <ScreenContainer title="Perfil">
       <View style={styles.content}>
         <View style={styles.menuItem}>
           <Ionicons name="person-outline" size={24} color="#000000" />

@@ -29,7 +29,7 @@ export default function CarrinhoScreen() {
   const sortedDays = Object.keys(groupedByDay).sort(); // YYYY-MM-DD
 
   return (
-    <ScreenContainer icon="cart-outline" title="Carrinho" scrollable={true}>
+    <ScreenContainer title="Carrinho" scrollable={true}>
       {count === 0 ? (
         <View style={styles.empty}>
           <Ionicons name="cart-outline" size={64} color="#CCCCCC" />

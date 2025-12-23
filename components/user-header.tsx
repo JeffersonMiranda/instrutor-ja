@@ -5,14 +5,12 @@ import { router } from "expo-router";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 interface UserHeaderProps {
-  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   showBackButton?: boolean;
   onBack?: () => void;
 }
 
 export function UserHeader({
-  icon,
   title,
   showBackButton = false,
   onBack,
@@ -34,7 +32,6 @@ export function UserHeader({
           <Ionicons name="arrow-back" size={24} color="#000000" />
         </TouchableOpacity>
       )}
-      <Ionicons name={icon} size={20} color="#000000" />
       <ThemedText style={styles.title}>{title}</ThemedText>
       <View style={styles.spacer} />
       <TouchableOpacity

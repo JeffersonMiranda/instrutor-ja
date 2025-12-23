@@ -1,12 +1,10 @@
 import { UserHeader } from "@/components/user-header";
-import type { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { ReactNode, useCallback, useRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 interface ScreenContainerProps {
   children: ReactNode;
-  icon?: keyof typeof Ionicons.glyphMap;
   title?: string;
   scrollable?: boolean;
   showBackButton?: boolean;
@@ -15,7 +13,6 @@ interface ScreenContainerProps {
 
 export function ScreenContainer({
   children,
-  icon = "home-outline",
   title = "Instrutores",
   scrollable = true,
   showBackButton = false,
@@ -36,7 +33,6 @@ export function ScreenContainer({
     return (
       <View style={styles.container}>
         <UserHeader
-          icon={icon}
           title={title}
           showBackButton={showBackButton}
           onBack={onBack}
@@ -55,7 +51,6 @@ export function ScreenContainer({
   return (
     <View style={styles.container}>
       <UserHeader
-        icon={icon}
         title={title}
         showBackButton={showBackButton}
         onBack={onBack}

@@ -762,11 +762,7 @@ export default function InstrutoresScreen() {
   };
 
   return (
-    <ScreenContainer
-      icon="people-outline"
-      title="Instrutores"
-      scrollable={false}
-    >
+    <ScreenContainer title="Instrutores" scrollable={false}>
       <FlatList
         ref={flatListRef}
         data={instrutoresFiltrados}

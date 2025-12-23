@@ -224,7 +224,6 @@ export default function FiltrosScreen() {
 
   return (
     <ScreenContainer
-      icon="filter-outline"
       title="Filtros"
       scrollable={false}
       showBackButton

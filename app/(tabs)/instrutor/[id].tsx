@@ -534,7 +534,6 @@ export default function InstrutorDetalhesScreen() {
   return (
     <View style={styles.container}>
       <UserHeader
-        icon="person-outline"
         title="Detalhes do Instrutor"
         showBackButton
         onBack={() => router.replace("/(tabs)/instrutores")}

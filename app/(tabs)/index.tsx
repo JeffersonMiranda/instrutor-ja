@@ -46,7 +46,7 @@ export default function HomeScreen() {
   const totalGasto = reservas.reduce((acc, r) => acc + (r.precoHora || 0), 0);
 
   return (
-    <ScreenContainer icon="home-outline" title="Home" scrollable={true}>
+    <ScreenContainer title="Home" scrollable={true}>
       <View style={styles.content}>
         {/* Seção do usuário */}
         <View style={styles.userSection}>

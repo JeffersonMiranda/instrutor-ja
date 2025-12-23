@@ -36,7 +36,6 @@ export default function ConfirmacaoReservaScreen() {
 
   return (
     <ScreenContainer
-      icon="document-text-outline"
       title="Confirmar Reserva"
       scrollable={true}
       showBackButton

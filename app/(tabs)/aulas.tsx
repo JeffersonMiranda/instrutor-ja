@@ -120,7 +120,7 @@ export default function AulasScreen() {
   const sortedDays = Object.keys(groupedByDay).sort();
 
   return (
-    <ScreenContainer icon="book" title="Minhas Aulas">
+    <ScreenContainer title="Minhas Aulas">
       <View style={styles.content}>
         {reservas.length === 0 ? (
           <ThemedText style={styles.sectionTitle}>
