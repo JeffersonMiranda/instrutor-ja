@@ -466,14 +466,21 @@ export default function InstrutoresScreen() {
 
             <View style={styles.locationContainer}>
               <View style={styles.locationRow}>
-                <Ionicons name="location-outline" size={12} color="#666666" />
-                <ThemedText style={styles.locationText}>
-                  {item.bairro}, {item.cidade}, {item.estado}
-                </ThemedText>
+                <Ionicons
+                  name="location-outline"
+                  size={12}
+                  color="#666666"
+                  style={styles.locationIcon}
+                />
+                <View style={styles.locationTextContainer}>
+                  <ThemedText style={styles.locationText}>
+                    {item.bairro}, {item.cidade}, {item.estado}
+                  </ThemedText>
+                  <ThemedText style={styles.distanceText}>
+                    {item.distancia.toFixed(1)} km
+                  </ThemedText>
+                </View>
               </View>
-              <ThemedText style={styles.distanceText}>
-                {item.distancia.toFixed(1)} km
-              </ThemedText>
             </View>
 
             <View style={styles.carteiraPriceRow}>
@@ -662,8 +669,15 @@ const styles = StyleSheet.create({
   },
   locationRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: 4,
+  },
+  locationIcon: {
+    marginTop: 2,
+  },
+  locationTextContainer: {
+    flex: 1,
+    gap: 2,
   },
   locationText: {
     fontSize: 13,
@@ -674,7 +688,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "500",
     color: "#666666",
-    marginLeft: 16,
   },
   veiculoBadge: {
     flexDirection: "row",
