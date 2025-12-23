@@ -844,7 +844,7 @@ const styles = StyleSheet.create({
   cardContent: {
     flexDirection: "row",
     gap: 16,
-    alignItems: "flex-start",
+    alignItems: "stretch",
   },
   imageContainer: {
     position: "relative",
@@ -877,6 +877,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
     justifyContent: "space-between",
+    paddingTop: 0,
+    marginTop: 0,
+    paddingBottom: 0,
+    marginBottom: 0,
   },
   nameRow: {
     flexDirection: "row",
@@ -955,9 +959,13 @@ const styles = StyleSheet.create({
   },
   carteiraPriceRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     justifyContent: "space-between",
     gap: 12,
+    marginTop: 0,
+    paddingTop: 0,
+    marginBottom: 0,
+    paddingBottom: 0,
   },
   carteiraRow: {
     flexDirection: "row",
