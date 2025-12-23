@@ -9,6 +9,8 @@ interface ScreenContainerProps {
   icon?: keyof typeof Ionicons.glyphMap;
   title?: string;
   scrollable?: boolean;
+  showBackButton?: boolean;
+  onBack?: () => void;
 }
 
 export function ScreenContainer({
@@ -16,6 +18,8 @@ export function ScreenContainer({
   icon = "home-outline",
   title = "Instrutores",
   scrollable = true,
+  showBackButton = false,
+  onBack,
 }: ScreenContainerProps) {
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -31,7 +35,12 @@ export function ScreenContainer({
   if (scrollable) {
     return (
       <View style={styles.container}>
-        <UserHeader icon={icon} title={title} />
+        <UserHeader
+          icon={icon}
+          title={title}
+          showBackButton={showBackButton}
+          onBack={onBack}
+        />
         <ScrollView
           ref={scrollViewRef}
           contentContainerStyle={styles.scrollContent}
@@ -45,7 +54,12 @@ export function ScreenContainer({
 
   return (
     <View style={styles.container}>
-      <UserHeader icon={icon} title={title} />
+      <UserHeader
+        icon={icon}
+        title={title}
+        showBackButton={showBackButton}
+        onBack={onBack}
+      />
       {content}
     </View>
   );

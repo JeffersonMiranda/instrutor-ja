@@ -7,13 +7,33 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 interface UserHeaderProps {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
+  showBackButton?: boolean;
+  onBack?: () => void;
 }
 
-export function UserHeader({ icon, title }: UserHeaderProps) {
+export function UserHeader({
+  icon,
+  title,
+  showBackButton = false,
+  onBack,
+}: UserHeaderProps) {
   const { count } = useReservaCart();
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      router.back();
+    }
+  };
 
   return (
     <View style={styles.container}>
+      {showBackButton && (
+        <TouchableOpacity style={styles.backButton} onPress={handleBack}>
+          <Ionicons name="arrow-back" size={24} color="#000000" />
+        </TouchableOpacity>
+      )}
       <Ionicons name={icon} size={20} color="#000000" />
       <ThemedText style={styles.title}>{title}</ThemedText>
       <View style={styles.spacer} />
@@ -54,6 +74,10 @@ const styles = StyleSheet.create({
   },
   spacer: {
     flex: 1,
+  },
+  backButton: {
+    padding: 4,
+    marginRight: 4,
   },
   cartButton: {
     position: "relative",

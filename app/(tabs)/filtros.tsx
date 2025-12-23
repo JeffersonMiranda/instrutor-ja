@@ -1,7 +1,6 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL } from "@/utils/format";
-import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
@@ -224,12 +223,14 @@ export default function FiltrosScreen() {
   };
 
   return (
-    <ScreenContainer icon="filter-outline" title="Filtros" scrollable={false}>
+    <ScreenContainer
+      icon="filter-outline"
+      title="Filtros"
+      scrollable={false}
+      showBackButton
+      onBack={handleVoltar}
+    >
       <View style={styles.headerRow}>
-        <TouchableOpacity style={styles.backButton} onPress={handleVoltar}>
-          <Ionicons name="arrow-back" size={22} color="#111111" />
-        </TouchableOpacity>
-
         <TouchableOpacity onPress={clearAllFilters} style={styles.clearButton}>
           <ThemedText style={styles.clearButtonText}>Limpar</ThemedText>
         </TouchableOpacity>

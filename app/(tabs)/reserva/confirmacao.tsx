@@ -39,17 +39,8 @@ export default function ConfirmacaoReservaScreen() {
       icon="document-text-outline"
       title="Confirmar Reserva"
       scrollable={true}
+      showBackButton
     >
-      <View style={styles.headerRow}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={22} color="#111111" />
-        </TouchableOpacity>
-        <ThemedText style={styles.title}>Confirmação</ThemedText>
-        <View style={{ width: 40 }} />
-      </View>
 
       {count === 0 ? (
         <View style={styles.empty}>

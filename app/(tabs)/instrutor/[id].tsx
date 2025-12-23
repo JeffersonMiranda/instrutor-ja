@@ -533,7 +533,12 @@ export default function InstrutorDetalhesScreen() {
 
   return (
     <View style={styles.container}>
-      <UserHeader icon="person-outline" title="Detalhes do Instrutor" />
+      <UserHeader
+        icon="person-outline"
+        title="Detalhes do Instrutor"
+        showBackButton
+        onBack={() => router.replace("/(tabs)/instrutores")}
+      />
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
@@ -543,16 +548,6 @@ export default function InstrutorDetalhesScreen() {
         scrollEventThrottle={16}
       >
         <View ref={scrollViewContentRef}>
-          {/* Header com botão voltar e conteúdo */}
-          <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.replace("/(tabs)/instrutores")}
-            >
-              <Ionicons name="arrow-back" size={24} color="#000000" />
-            </TouchableOpacity>
-          </View>
-
           {/* Foto e informações principais */}
           <View style={styles.profileSection}>
             <View style={styles.imageContainer}>
@@ -1042,16 +1037,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    paddingHorizontal: 16,
-    paddingTop: 0,
-    paddingBottom: 0,
-  },
-  backButton: {
-    padding: 8,
   },
   profileSection: {
     alignItems: "center",
