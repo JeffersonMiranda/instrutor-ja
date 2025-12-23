@@ -514,7 +514,7 @@ export default function InstrutorDetalhesScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => router.replace("/(tabs)")}
           >
             <Ionicons name="arrow-back" size={24} color="#000000" />
           </TouchableOpacity>
@@ -564,10 +564,9 @@ export default function InstrutorDetalhesScreen() {
             <View style={styles.infoRow}>
               <Ionicons name="location-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
-                {instrutor.cidade}, {instrutor.estado}
+                {instrutor.cidade}
               </ThemedText>
             </View>
-
             <View style={styles.infoRow}>
               <Ionicons name="calendar-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
@@ -575,7 +574,6 @@ export default function InstrutorDetalhesScreen() {
                 {formatCadastroDesde(instrutor.cadastradoDesde)}
               </ThemedText>
             </View>
-
             <View style={styles.infoRow}>
               <Ionicons name="people-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
@@ -583,7 +581,6 @@ export default function InstrutorDetalhesScreen() {
                 {instrutor.numeroAlunos === 1 ? "aluno" : "alunos"}
               </ThemedText>
             </View>
-
             <View style={styles.infoRow}>
               <Ionicons name="book-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
@@ -591,7 +588,7 @@ export default function InstrutorDetalhesScreen() {
                 {instrutor.numeroAulas === 1 ? "aula" : "aulas"}
               </ThemedText>
             </View>
-
+            qu
             <View style={styles.infoRow}>
               <Ionicons name="card-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
