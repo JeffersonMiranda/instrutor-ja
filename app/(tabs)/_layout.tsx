@@ -88,6 +88,12 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
+          name="reserva"
+          options={{
+            href: null, // Oculta do menu inferior
+          }}
+        />
+        <Tabs.Screen
           name="reserva/confirmacao"
           options={{
             href: null, // Oculta do menu inferior
