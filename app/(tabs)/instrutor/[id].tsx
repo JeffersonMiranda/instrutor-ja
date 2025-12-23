@@ -1059,10 +1059,12 @@ const styles = StyleSheet.create({
   imageContainer: {
     position: "relative",
     marginBottom: 16,
+    width: "100%",
+    alignItems: "center",
   },
   image: {
-    width: 160,
-    height: 160,
+    width: "95%",
+    aspectRatio: 1,
     borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
