@@ -174,28 +174,6 @@ const getAdultImageUrl = (
   return `https://randomuser.me/api/portraits/men/${id}.jpg`;
 };
 
-// Função helper para formatar data de cadastro
-const formatCadastroDesde = (data: string): string => {
-  const date = new Date(data);
-  const meses = [
-    "janeiro",
-    "fevereiro",
-    "março",
-    "abril",
-    "maio",
-    "junho",
-    "julho",
-    "agosto",
-    "setembro",
-    "outubro",
-    "novembro",
-    "dezembro",
-  ];
-  return `${date.getDate()} de ${
-    meses[date.getMonth()]
-  } de ${date.getFullYear()}`;
-};
-
 const instrutoresMockados: Instrutor[] = [
   {
     id: "1",
@@ -561,19 +539,21 @@ export default function InstrutorDetalhesScreen() {
             <ThemedText style={styles.nota}>{instrutor.nota_media}</ThemedText>
           </View>
 
+          {/* Badge de experiência */}
+          <View style={styles.experienceBadge}>
+            <Ionicons name="ribbon-outline" size={18} color="#FFD700" />
+            <ThemedText style={styles.experienceText}>
+              Instrutor Credenciado desde{" "}
+              {new Date(instrutor.cadastradoDesde).getFullYear()}
+            </ThemedText>
+          </View>
+
           {/* Informações adicionais */}
           <View style={styles.infoSection}>
             <View style={styles.infoRow}>
               <Ionicons name="location-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
                 {instrutor.cidade}
-              </ThemedText>
-            </View>
-            <View style={styles.infoRow}>
-              <Ionicons name="calendar-outline" size={18} color="#666666" />
-              <ThemedText style={styles.infoText}>
-                Cadastrado desde{" "}
-                {formatCadastroDesde(instrutor.cadastradoDesde)}
               </ThemedText>
             </View>
             <View style={styles.infoRow}>
@@ -1063,6 +1043,25 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     color: "#000000",
+  },
+  experienceBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    alignSelf: "center",
+    marginTop: 8,
+    marginBottom: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: "#FFF9E6",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#FFD700",
+  },
+  experienceText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#333333",
   },
   distanciaRow: {
     flexDirection: "row",
