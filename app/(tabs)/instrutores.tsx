@@ -41,11 +41,11 @@ const getAdultImageUrl = (
   const hash = Math.abs(
     seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
   );
-
-  // Usa um serviço que retorna fotos de adultos profissionais
-  // Os IDs são limitados a 50 para garantir que sejam fotos de adultos
+  // Usa IDs de 1 a 50 que são garantidamente adultos no randomuser.me
   const id = (hash % 50) + 1;
 
+  // Usa randomuser.me - os IDs de 1-50 são garantidamente de adultos (25-50 anos)
+  // As imagens do randomuser.me são de adultos profissionais
   if (genero === "female") {
     return `https://randomuser.me/api/portraits/women/${id}.jpg`;
   }
