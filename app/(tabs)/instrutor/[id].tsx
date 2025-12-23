@@ -581,7 +581,6 @@ export default function InstrutorDetalhesScreen() {
                 {instrutor.numeroAulas === 1 ? "aula" : "aulas"}
               </ThemedText>
             </View>
-            qu
             <View style={styles.infoRow}>
               <Ionicons name="card-outline" size={18} color="#666666" />
               <ThemedText style={styles.infoText}>
