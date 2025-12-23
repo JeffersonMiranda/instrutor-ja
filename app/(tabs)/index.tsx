@@ -615,8 +615,8 @@ const styles = StyleSheet.create({
   },
   cardInfo: {
     flex: 1,
-    gap: 8,
-    justifyContent: "flex-start",
+    gap: 4,
+    justifyContent: "space-between",
   },
   nameRow: {
     flexDirection: "row",
