@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginTop: 18,
-    backgroundColor: "#111111",
+    backgroundColor: "#FFD700",
     borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 18,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: "#000000",
     fontWeight: "900",
   },
   secondaryButton: {

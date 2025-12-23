@@ -290,13 +290,13 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginTop: 10,
-    backgroundColor: "#111111",
+    backgroundColor: "#FFD700",
     borderRadius: 14,
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: "#000000",
     fontWeight: "900",
   },
 });
