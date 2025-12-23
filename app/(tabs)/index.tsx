@@ -464,23 +464,16 @@ export default function InstrutoresScreen() {
               </View>
             </View>
 
-            <View style={styles.locationContainer}>
-              <View style={styles.locationRow}>
-                <Ionicons
-                  name="location-outline"
-                  size={12}
-                  color="#666666"
-                  style={styles.locationIcon}
-                />
-                <View style={styles.locationTextContainer}>
-                  <ThemedText style={styles.locationText}>
-                    {item.bairro}, {item.cidade}
-                  </ThemedText>
-                  <ThemedText style={styles.distanceText}>
-                    {item.distancia.toFixed(1)} km
-                  </ThemedText>
-                </View>
-              </View>
+            <View style={styles.locationRow}>
+              <Ionicons
+                name="location-outline"
+                size={12}
+                color="#666666"
+                style={styles.locationIcon}
+              />
+              <ThemedText style={styles.locationText}>
+                {item.bairro}, {item.cidade}
+              </ThemedText>
             </View>
 
             <View style={styles.carteiraPriceRow}>

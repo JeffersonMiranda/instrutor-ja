@@ -552,13 +552,6 @@ export default function InstrutorDetalhesScreen() {
             <ThemedText style={styles.nota}>{instrutor.nota_media}</ThemedText>
           </View>
 
-          <View style={styles.distanciaRow}>
-            <Ionicons name="location" size={18} color="#000000" />
-            <ThemedText style={styles.distancia}>
-              {instrutor.distancia.toFixed(1)} km de distância
-            </ThemedText>
-          </View>
-
           {/* Informações adicionais */}
           <View style={styles.infoSection}>
             <View style={styles.infoRow}>
