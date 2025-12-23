@@ -166,16 +166,16 @@ const getAdultImageUrl = (
   const hash = Math.abs(
     seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
   );
-  // Usa IDs de 1 a 100 para mais variedade
-  const id = (hash % 100) + 1;
+  // Usa IDs de 1 a 50 que são garantidamente adultos no randomuser.me
+  const id = (hash % 50) + 1;
 
-  // Usa i.pravatar.cc com tamanho grande (1024x1024) para alta qualidade
-  // O parâmetro ?img= garante imagens consistentes baseadas no ID
-  // IDs de 1-100 são geralmente de adultos
+  // Usa randomuser.me que retorna imagens de adultos (25-50 anos)
+  // As imagens são de 128x128, mas são confiáveis e sempre carregam
+  // Para melhor qualidade visual, o React Native pode fazer upscale
   if (genero === "female") {
-    return `https://i.pravatar.cc/1024?img=${id + 50}`;
+    return `https://randomuser.me/api/portraits/women/${id}.jpg`;
   }
-  return `https://i.pravatar.cc/1024?img=${id}`;
+  return `https://randomuser.me/api/portraits/men/${id}.jpg`;
 };
 
 const instrutoresMockados: Instrutor[] = [
