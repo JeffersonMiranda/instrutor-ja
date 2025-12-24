@@ -2,7 +2,7 @@ import { FiltrosButton } from "@/components/filtros-button";
 import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
-import { getStatusUIHelper, StatusPill } from "@/components/status-pill";
+import { StatusPill } from "@/components/status-pill";
 import { StatusTimeline } from "@/components/status-timeline";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
@@ -277,9 +277,14 @@ export default function AulasScreen() {
                 {selectedItem && (
                   <>
                     <View style={styles.modalHeader}>
-                      <ThemedText style={styles.modalTitle}>
-                        Detalhes da Aula
-                      </ThemedText>
+                      <View style={styles.modalHeaderLeft}>
+                        <ThemedText style={styles.modalInstrutorName}>
+                          {selectedItem.instrutorNome}
+                        </ThemedText>
+                        <ThemedText style={styles.modalHeaderDate}>
+                          {formatDateExtenso(selectedItem.dateISO)}
+                        </ThemedText>
+                      </View>
                       <TouchableOpacity
                         onPress={() => setSelectedItem(null)}
                         style={styles.modalCloseButton}
@@ -289,92 +294,20 @@ export default function AulasScreen() {
                     </View>
 
                     <ScrollView style={styles.modalBody}>
-                      <View style={styles.modalInstrutorSection}>
+                      <View style={styles.modalTopSection}>
                         <Image
                           source={{ uri: selectedItem.instrutorFoto }}
                           style={styles.modalAvatar}
                         />
-                        <ThemedText style={styles.modalInstrutorName}>
-                          {selectedItem.instrutorNome}
-                        </ThemedText>
-                      </View>
-
-                      <View style={styles.modalInfoSection}>
-                        <View style={styles.modalInfoRow}>
-                          <Ionicons
-                            name="calendar-outline"
-                            size={20}
-                            color="#666666"
-                          />
-                          <View style={styles.modalInfoText}>
-                            <ThemedText style={styles.modalInfoLabel}>
-                              Data
-                            </ThemedText>
-                            <ThemedText style={styles.modalInfoValue}>
-                              {formatDateExtenso(selectedItem.dateISO)}
-                            </ThemedText>
-                          </View>
-                        </View>
-
-                        <View style={styles.modalInfoRow}>
-                          <Ionicons
-                            name="time-outline"
-                            size={20}
-                            color="#666666"
-                          />
-                          <View style={styles.modalInfoText}>
-                            <ThemedText style={styles.modalInfoLabel}>
-                              Horário
-                            </ThemedText>
-                            <ThemedText style={styles.modalInfoValue}>
-                              {formatTimeRange(selectedItem.time)}
-                            </ThemedText>
-                          </View>
-                        </View>
-
-                        <View style={styles.modalInfoRow}>
-                          <Ionicons
-                            name="cash-outline"
-                            size={20}
-                            color="#666666"
-                          />
-                          <View style={styles.modalInfoText}>
-                            <ThemedText style={styles.modalInfoLabel}>
-                              Preço
-                            </ThemedText>
-                            <ThemedText style={styles.modalInfoValue}>
-                              {formatBRL(selectedItem.precoHora)}
-                            </ThemedText>
-                          </View>
-                        </View>
-
-                        <View style={styles.modalInfoRow}>
-                          <Ionicons
-                            name="information-circle-outline"
-                            size={20}
-                            color="#666666"
-                          />
-                          <View style={styles.modalInfoText}>
-                            <ThemedText style={styles.modalInfoLabel}>
-                              Status
-                            </ThemedText>
-                            <View style={styles.modalStatusContainer}>
-                              {(() => {
-                                const ui = getStatusUIHelper(
-                                  selectedItem.status
-                                );
-                                return (
-                                  <>
-                                    <StatusPill status={selectedItem.status} />
-                                    <ThemedText
-                                      style={styles.modalStatusDescription}
-                                    >
-                                      {ui.description}
-                                    </ThemedText>
-                                  </>
-                                );
-                              })()}
-                            </View>
+                        <View style={styles.modalInfoRight}>
+                          <ThemedText style={styles.modalInfoValue}>
+                            {formatTimeRange(selectedItem.time)}
+                          </ThemedText>
+                          <ThemedText style={styles.modalInfoValue}>
+                            {formatBRL(selectedItem.precoHora)}
+                          </ThemedText>
+                          <View style={styles.modalStatusContainer}>
+                            <StatusPill status={selectedItem.status} />
                           </View>
                         </View>
                       </View>
@@ -650,10 +583,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#E0E0E0",
   },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "900",
-    color: "#111111",
+  modalHeaderLeft: {
+    flex: 1,
+    gap: 4,
+  },
+  modalHeaderDate: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#333333",
   },
   modalCloseButton: {
     width: 32,
@@ -666,49 +603,41 @@ const styles = StyleSheet.create({
   modalBody: {
     padding: 20,
   },
-  modalInstrutorSection: {
-    alignItems: "center",
-    marginBottom: 24,
-    paddingBottom: 24,
+  modalTopSection: {
+    flexDirection: "row",
+    gap: 16,
+    marginBottom: 16,
+    paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: "#E0E0E0",
   },
   modalAvatar: {
-    width: 120,
-    height: 120,
+    width: 100,
+    height: 100,
     borderRadius: 12,
     backgroundColor: "#F5F5F5",
-    marginBottom: 12,
+  },
+  modalInfoRight: {
+    flex: 1,
+    gap: 12,
+    alignItems: "flex-end",
+    justifyContent: "flex-start",
   },
   modalInstrutorName: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#111111",
-  },
-  modalInfoSection: {
-    gap: 20,
-  },
-  modalInfoRow: {
-    flexDirection: "row",
-    gap: 12,
-    alignItems: "flex-start",
-  },
-  modalInfoText: {
-    flex: 1,
-  },
-  modalInfoLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#666666",
-    marginBottom: 4,
+    marginTop: 4,
   },
   modalInfoValue: {
     fontSize: 16,
     fontWeight: "700",
     color: "#111111",
+    textAlign: "right",
   },
   modalStatusContainer: {
-    gap: 8,
+    marginTop: 4,
+    alignItems: "flex-end",
   },
   modalStatusDescription: {
     fontSize: 12,
