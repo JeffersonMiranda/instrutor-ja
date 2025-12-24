@@ -3,6 +3,7 @@ import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { getStatusUIHelper, StatusPill } from "@/components/status-pill";
+import { StatusTimeline } from "@/components/status-timeline";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
@@ -348,22 +349,6 @@ export default function AulasScreen() {
                                     >
                                       {ui.description}
                                     </ThemedText>
-                                    {selectedItem.detalhes && (
-                                      <View
-                                        style={styles.modalDetalhesContainer}
-                                      >
-                                        <Ionicons
-                                          name="information-circle"
-                                          size={14}
-                                          color="#666666"
-                                        />
-                                        <ThemedText
-                                          style={styles.modalDetalhesText}
-                                        >
-                                          {selectedItem.detalhes}
-                                        </ThemedText>
-                                      </View>
-                                    )}
                                   </>
                                 );
                               })()}
@@ -371,6 +356,27 @@ export default function AulasScreen() {
                           </View>
                         </View>
                       </View>
+
+                      {/* Timeline de Status */}
+                      <View style={styles.modalTimelineSection}>
+                        <ThemedText style={styles.modalTimelineTitle}>
+                          Andamento da Aula
+                        </ThemedText>
+                        <StatusTimeline currentStatus={selectedItem.status} />
+                      </View>
+
+                      {selectedItem.detalhes && (
+                        <View style={styles.modalDetalhesContainer}>
+                          <Ionicons
+                            name="information-circle"
+                            size={14}
+                            color="#666666"
+                          />
+                          <ThemedText style={styles.modalDetalhesText}>
+                            {selectedItem.detalhes}
+                          </ThemedText>
+                        </View>
+                      )}
                     </ScrollView>
                   </>
                 )}
@@ -672,6 +678,20 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#666666",
     lineHeight: 14,
+  },
+  modalTimelineSection: {
+    marginTop: 8,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: "#F9F9F9",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  modalTimelineTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111111",
+    marginBottom: 16,
   },
   modalDetalhesContainer: {
     marginTop: 8,
