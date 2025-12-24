@@ -3,8 +3,11 @@ import { NotificationsProvider } from "@/components/notifications-context";
 import { ReservaCartProvider } from "@/components/reserva-cart-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+
   return (
     <ReservaCartProvider>
       <NotificationsProvider>
@@ -26,10 +29,11 @@ export default function TabLayout() {
                 },
                 shadowOpacity: 0.05,
                 shadowRadius: 8,
-                minHeight: 85,
-                paddingBottom: 20,
+                height: 65 + insets.bottom,
+                paddingBottom: Math.max(insets.bottom, 8),
                 paddingTop: 8,
-                paddingHorizontal: 4,
+                paddingLeft: Math.max(insets.left, 4),
+                paddingRight: Math.max(insets.right, 4),
               },
               tabBarLabelStyle: {
                 fontSize: 11,
