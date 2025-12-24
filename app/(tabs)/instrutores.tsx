@@ -1,4 +1,5 @@
 import { CategoriaBadge } from "@/components/categoria-badge";
+import { FiltrosButton } from "@/components/filtros-button";
 import { ReviewStar } from "@/components/review-star";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
@@ -729,15 +730,7 @@ export default function InstrutoresScreen() {
           Disponíveis ({todosInstrutoresFiltrados.length})
         </ThemedText>
 
-        <TouchableOpacity
-          style={styles.toggleFiltrosButton}
-          onPress={navigateToFiltros}
-        >
-          <Ionicons name="filter" size={16} color="#111111" />
-          <ThemedText style={styles.toggleFiltrosText}>
-            Filtros ({filtrosAtivosCount})
-          </ThemedText>
-        </TouchableOpacity>
+        <FiltrosButton count={filtrosAtivosCount} onPress={navigateToFiltros} />
       </View>
     </View>
   );
@@ -959,26 +952,6 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 16,
-  },
-  toggleFiltrosButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    marginTop: 8,
-    marginBottom: 8,
-    backgroundColor: "#F2F2F2",
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    alignSelf: "flex-start",
-  },
-  toggleFiltrosText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111111",
   },
   modalOverlay: {
     flex: 1,

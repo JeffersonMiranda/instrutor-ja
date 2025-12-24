@@ -1,10 +1,12 @@
+import { FiltrosButton } from "@/components/filtros-button";
 import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   Image,
   Modal,
@@ -34,11 +36,21 @@ const getAdultImageUrl = (
 
 export default function AulasScreen() {
   const { reservas, removeItem } = useReservaCart();
+  const params = useLocalSearchParams<{
+    status?: string;
+    instrutores?: string;
+  }>();
   const [selectedItem, setSelectedItem] = useState<ReservaSlot | null>(null);
   const [itemToDelete, setItemToDelete] = useState<{
     id: string;
     nome: string;
   } | null>(null);
+  const [filtroStatus, setFiltroStatus] = useState<string[]>(
+    params.status ? params.status.split(",") : []
+  );
+  const [filtroInstrutores, setFiltroInstrutores] = useState<string[]>(
+    params.instrutores ? params.instrutores.split(",") : []
+  );
 
   const handleDeleteClick = (itemId: string, instrutorNome: string) => {
     setItemToDelete({ id: itemId, nome: instrutorNome });
@@ -108,14 +120,66 @@ export default function AulasScreen() {
     }
   };
 
-  const groupedByDay = reservas.reduce<Record<string, typeof reservas>>(
-    (acc, item) => {
-      if (!acc[item.dateISO]) acc[item.dateISO] = [];
-      acc[item.dateISO].push(item);
-      return acc;
-    },
-    {}
+  // Atualiza filtros quando volta da tela de filtros
+  useFocusEffect(
+    useCallback(() => {
+      if (params.status !== undefined) {
+        setFiltroStatus(params.status ? params.status.split(",") : []);
+      }
+      if (params.instrutores !== undefined) {
+        setFiltroInstrutores(
+          params.instrutores ? params.instrutores.split(",") : []
+        );
+      }
+    }, [params.status, params.instrutores])
   );
+
+  const navigateToFiltros = () => {
+    router.push({
+      pathname: "/(tabs)/aulas-filtros",
+      params: {
+        status: filtroStatus.join(","),
+        instrutores: filtroInstrutores.join(","),
+      },
+    });
+  };
+
+  const filtrarReservas = () => {
+    return reservas.filter((reserva) => {
+      // Filtro por status
+      if (filtroStatus.length > 0) {
+        if (!filtroStatus.includes(reserva.status || "PENDENTE_CONFIRMACAO")) {
+          return false;
+        }
+      }
+
+      // Filtro por instrutores
+      if (filtroInstrutores.length > 0) {
+        if (!filtroInstrutores.includes(reserva.instrutorNome)) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  };
+
+  const reservasFiltradas = filtrarReservas();
+
+  const filtrosAtivosCount = (() => {
+    let count = 0;
+    if (filtroStatus.length > 0) count += 1;
+    if (filtroInstrutores.length > 0) count += 1;
+    return count;
+  })();
+
+  const groupedByDay = reservasFiltradas.reduce<
+    Record<string, typeof reservasFiltradas>
+  >((acc, item) => {
+    if (!acc[item.dateISO]) acc[item.dateISO] = [];
+    acc[item.dateISO].push(item);
+    return acc;
+  }, {});
 
   const sortedDays = Object.keys(groupedByDay).sort();
 
@@ -127,102 +191,127 @@ export default function AulasScreen() {
             Você ainda não possui aulas agendadas
           </ThemedText>
         ) : (
-          <View style={styles.list}>
-            {sortedDays.map((day) => (
-              <View key={day} style={styles.dayGroup}>
-                <View style={styles.dayHeader}>
-                  <Ionicons name="calendar" size={16} color="#111111" />
-                  <ThemedText style={styles.dayTitle}>
-                    {formatDateExtenso(day)}
-                  </ThemedText>
-                </View>
+          <>
+            <View style={styles.header}>
+              <View style={styles.headerRow}>
+                <ThemedText style={styles.sectionTitle}>
+                  Aulas ({reservasFiltradas.length})
+                </ThemedText>
+                <FiltrosButton
+                  count={filtrosAtivosCount}
+                  onPress={navigateToFiltros}
+                />
+              </View>
+            </View>
+            {reservasFiltradas.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Ionicons name="search-outline" size={48} color="#CCCCCC" />
+                <ThemedText style={styles.emptyText}>
+                  Nenhuma aula encontrada com os filtros selecionados
+                </ThemedText>
+              </View>
+            ) : (
+              <View style={styles.list}>
+                {sortedDays.map((day) => (
+                  <View key={day} style={styles.dayGroup}>
+                    <View style={styles.dayHeader}>
+                      <Ionicons name="calendar" size={16} color="#111111" />
+                      <ThemedText style={styles.dayTitle}>
+                        {formatDateExtenso(day)}
+                      </ThemedText>
+                    </View>
 
-                <View style={styles.dayList}>
-                  {groupedByDay[day].map((item) =>
-                    (() => {
-                      const ui = getStatusUI(item.status);
-                      return (
-                        <TouchableOpacity
-                          key={item.id}
-                          style={styles.card}
-                          onPress={() => setSelectedItem(item)}
-                          activeOpacity={0.7}
-                        >
-                          <View style={styles.cardContent}>
-                            <View style={styles.imageContainer}>
-                              {item.status === "PENDENTE_CONFIRMACAO" && (
-                                <TouchableOpacity
-                                  onPress={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteClick(item.id, item.instrutorNome);
-                                  }}
-                                  style={styles.removeButton}
-                                >
-                                  <Ionicons
-                                    name="trash-outline"
-                                    size={18}
-                                    color="#111111"
+                    <View style={styles.dayList}>
+                      {groupedByDay[day].map((item) =>
+                        (() => {
+                          const ui = getStatusUI(item.status);
+                          return (
+                            <TouchableOpacity
+                              key={item.id}
+                              style={styles.card}
+                              onPress={() => setSelectedItem(item)}
+                              activeOpacity={0.7}
+                            >
+                              <View style={styles.cardContent}>
+                                <View style={styles.imageContainer}>
+                                  {item.status === "PENDENTE_CONFIRMACAO" && (
+                                    <TouchableOpacity
+                                      onPress={(e) => {
+                                        e.stopPropagation();
+                                        handleDeleteClick(
+                                          item.id,
+                                          item.instrutorNome
+                                        );
+                                      }}
+                                      style={styles.removeButton}
+                                    >
+                                      <Ionicons
+                                        name="trash-outline"
+                                        size={18}
+                                        color="#111111"
+                                      />
+                                    </TouchableOpacity>
+                                  )}
+                                  <Image
+                                    source={{
+                                      uri:
+                                        item.instrutorFoto ||
+                                        getAdultImageUrl(item.instrutorNome),
+                                    }}
+                                    style={styles.image}
                                   />
-                                </TouchableOpacity>
-                              )}
-                              <Image
-                                source={{
-                                  uri:
-                                    item.instrutorFoto ||
-                                    getAdultImageUrl(item.instrutorNome),
-                                }}
-                                style={styles.image}
-                              />
-                            </View>
-                            <View style={styles.cardInfo}>
-                            <ThemedText style={styles.cardTitle}>
-                              {item.instrutorNome}
-                            </ThemedText>
-                            <View style={styles.cardTimeContainer}>
-                              <Ionicons
-                                name="time-outline"
-                                size={14}
-                                color="#111111"
-                              />
-                              <ThemedText style={styles.cardTime}>
-                                {formatTimeRange(item.time)}
-                              </ThemedText>
-                            </View>
-                            <View style={styles.statusPriceRow}>
-                              <View style={styles.statusContainer}>
-                                <View
-                                  style={[
-                                    styles.statusPill,
-                                    {
-                                      backgroundColor: ui.bg,
-                                      borderColor: ui.border,
-                                    },
-                                  ]}
-                                >
-                                  <ThemedText
-                                    style={[
-                                      styles.statusText,
-                                      { color: ui.text },
-                                    ]}
-                                  >
-                                    {ui.label}
+                                </View>
+                                <View style={styles.cardInfo}>
+                                  <ThemedText style={styles.cardTitle}>
+                                    {item.instrutorNome}
                                   </ThemedText>
+                                  <View style={styles.cardTimeContainer}>
+                                    <Ionicons
+                                      name="time-outline"
+                                      size={14}
+                                      color="#111111"
+                                    />
+                                    <ThemedText style={styles.cardTime}>
+                                      {formatTimeRange(item.time)}
+                                    </ThemedText>
+                                  </View>
+                                  <View style={styles.statusPriceRow}>
+                                    <View style={styles.statusContainer}>
+                                      <View
+                                        style={[
+                                          styles.statusPill,
+                                          {
+                                            backgroundColor: ui.bg,
+                                            borderColor: ui.border,
+                                          },
+                                        ]}
+                                      >
+                                        <ThemedText
+                                          style={[
+                                            styles.statusText,
+                                            { color: ui.text },
+                                          ]}
+                                        >
+                                          {ui.label}
+                                        </ThemedText>
+                                      </View>
+                                    </View>
+                                    <ThemedText style={styles.cardPrice}>
+                                      {formatBRL(item.precoHora)}
+                                    </ThemedText>
+                                  </View>
                                 </View>
                               </View>
-                              <ThemedText style={styles.cardPrice}>
-                                {formatBRL(item.precoHora)}
-                              </ThemedText>
-                            </View>
-                          </View>
-                        </View>
-                        </TouchableOpacity>
-                      );
-                    })()
-                  )}
-                </View>
+                            </TouchableOpacity>
+                          );
+                        })()
+                      )}
+                    </View>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            )}
+          </>
         )}
       </View>
 
@@ -349,13 +438,17 @@ export default function AulasScreen() {
                                       {ui.description}
                                     </ThemedText>
                                     {selectedItem.detalhes && (
-                                      <View style={styles.modalDetalhesContainer}>
+                                      <View
+                                        style={styles.modalDetalhesContainer}
+                                      >
                                         <Ionicons
                                           name="information-circle"
                                           size={14}
                                           color="#666666"
                                         />
-                                        <ThemedText style={styles.modalDetalhesText}>
+                                        <ThemedText
+                                          style={styles.modalDetalhesText}
+                                        >
                                           {selectedItem.detalhes}
                                         </ThemedText>
                                       </View>
@@ -366,7 +459,6 @@ export default function AulasScreen() {
                             </View>
                           </View>
                         </View>
-
                       </View>
                     </ScrollView>
                   </>
@@ -430,12 +522,34 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   sectionTitle: {
+    fontSize: 18,
+    color: "#000000",
+    fontWeight: "700",
+    flex: 1,
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 60,
+    paddingHorizontal: 16,
+  },
+  emptyText: {
     fontSize: 16,
-    color: "#1A1A1A",
-    fontWeight: "500",
+    color: "#999999",
     textAlign: "center",
-    marginTop: 20,
+    marginTop: 16,
   },
   list: {
     gap: 16,
