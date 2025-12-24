@@ -38,13 +38,17 @@ const getAdultImageUrl = (
 };
 
 export default function AulasScreen() {
-  const { reservas, removeItem } = useReservaCart();
+  const { reservas, removeItem, updateReservaStatus } = useReservaCart();
   const params = useLocalSearchParams<{
     status?: string;
     instrutores?: string;
   }>();
   const [selectedItem, setSelectedItem] = useState<ReservaSlot | null>(null);
   const [itemToDelete, setItemToDelete] = useState<{
+    id: string;
+    nome: string;
+  } | null>(null);
+  const [itemToCancel, setItemToCancel] = useState<{
     id: string;
     nome: string;
   } | null>(null);
@@ -68,6 +72,29 @@ export default function AulasScreen() {
 
   const cancelDelete = () => {
     setItemToDelete(null);
+  };
+
+  const confirmCancel = () => {
+    if (itemToCancel) {
+      updateReservaStatus(
+        itemToCancel.id,
+        "CANCELADA",
+        "Aula cancelada pelo aluno."
+      );
+      // Atualiza o selectedItem se estiver aberto
+      if (selectedItem && selectedItem.id === itemToCancel.id) {
+        setSelectedItem({
+          ...selectedItem,
+          status: "CANCELADA",
+          detalhes: "Aula cancelada pelo aluno.",
+        });
+      }
+      setItemToCancel(null);
+    }
+  };
+
+  const cancelCancel = () => {
+    setItemToCancel(null);
   };
 
   // Atualiza filtros quando volta da tela de filtros
@@ -286,17 +313,23 @@ export default function AulasScreen() {
                   <>
                     <View style={styles.modalHeader}>
                       <View style={styles.modalHeaderLeft}>
-                        <ThemedText style={styles.modalInstrutorName}>
-                          {selectedItem.instrutorNome}
-                        </ThemedText>
-                        <ThemedText style={styles.modalHeaderDate}>
-                          {formatDateExtenso(selectedItem.dateISO)}
-                        </ThemedText>
-                        {selectedItem.bairro && selectedItem.cidade && (
-                          <ThemedText style={styles.modalHeaderLocationText}>
-                            {selectedItem.bairro}, {selectedItem.cidade}
+                        <Image
+                          source={{ uri: selectedItem.instrutorFoto }}
+                          style={styles.modalHeaderAvatar}
+                        />
+                        <View style={styles.modalHeaderNameRow}>
+                          <ThemedText style={styles.modalInstrutorName}>
+                            {selectedItem.instrutorNome}
                           </ThemedText>
-                        )}
+                          {selectedItem.verificado && (
+                            <Ionicons
+                              name="shield-checkmark"
+                              size={18}
+                              color="#3498db"
+                              style={styles.modalHeaderVerifiedIcon}
+                            />
+                          )}
+                        </View>
                       </View>
                       <TouchableOpacity
                         onPress={() => setSelectedItem(null)}
@@ -307,46 +340,90 @@ export default function AulasScreen() {
                     </View>
 
                     <ScrollView style={styles.modalBody}>
-                      <View style={styles.modalTopSection}>
-                        <Image
-                          source={{ uri: selectedItem.instrutorFoto }}
-                          style={styles.modalAvatar}
-                        />
-                        <View style={styles.modalInfoRight}>
-                          {selectedItem.renach && (
-                            <ThemedText style={styles.modalInfoValue}>
-                              RENACH: {selectedItem.renach}
+                      <View style={styles.modalInfoSection}>
+                        <View style={styles.modalInfoItem}>
+                          <ThemedText style={styles.modalInfoLabel}>
+                            Data
+                          </ThemedText>
+                          <ThemedText style={styles.modalInfoValue}>
+                            {formatDateExtenso(selectedItem.dateISO)}
+                          </ThemedText>
+                        </View>
+                        {selectedItem.bairro && selectedItem.cidade && (
+                          <View style={styles.modalInfoItem}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              Localidade
                             </ThemedText>
-                          )}
+                            <ThemedText style={styles.modalInfoValue}>
+                              {selectedItem.bairro}, {selectedItem.cidade}
+                            </ThemedText>
+                          </View>
+                        )}
+                        <View style={styles.modalInfoItem}>
+                          <ThemedText style={styles.modalInfoLabel}>
+                            Horário
+                          </ThemedText>
                           <ThemedText style={styles.modalInfoValue}>
                             {formatTimeRange(selectedItem.time)}
+                          </ThemedText>
+                        </View>
+                        <View style={styles.modalInfoItem}>
+                          <ThemedText style={styles.modalInfoLabel}>
+                            Preço
                           </ThemedText>
                           <ThemedText style={styles.modalInfoValue}>
                             {formatBRL(selectedItem.precoHora)}
                           </ThemedText>
-                          <View style={styles.modalStatusContainer}>
-                            <StatusPill status={selectedItem.status} />
-                          </View>
-                          {selectedItem.categoria && (
-                            <View style={styles.modalCategoriaRow}>
+                        </View>
+                        <View style={styles.modalInfoItem}>
+                          <ThemedText style={styles.modalInfoLabel}>
+                            Status
+                          </ThemedText>
+                          <StatusPill status={selectedItem.status} />
+                        </View>
+                        {selectedItem.categoria && (
+                          <View style={styles.modalInfoItem}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              Categoria
+                            </ThemedText>
+                            <View style={styles.modalCategoriaContainer}>
                               <CategoriaBadge
                                 categoria={selectedItem.categoria}
                               />
                             </View>
-                          )}
-                          {selectedItem.verificado && (
-                            <View style={styles.modalVerifiedRow}>
-                              <Ionicons
-                                name="shield-checkmark"
-                                size={16}
-                                color="#3498db"
-                              />
-                              <ThemedText style={styles.modalVerifiedText}>
-                                Verificado
-                              </ThemedText>
-                            </View>
-                          )}
-                        </View>
+                          </View>
+                        )}
+                        {selectedItem.renach && (
+                          <View style={styles.modalInfoItem}>
+                            <ThemedText style={styles.modalInfoLabel}>
+                              RENACH
+                            </ThemedText>
+                            <ThemedText style={styles.modalInfoValue}>
+                              {selectedItem.renach}
+                            </ThemedText>
+                          </View>
+                        )}
+                        {(selectedItem.status === "PENDENTE_CONFIRMACAO" ||
+                          selectedItem.status === "CONFIRMADA") && (
+                          <TouchableOpacity
+                            style={styles.modalCancelButton}
+                            onPress={() =>
+                              setItemToCancel({
+                                id: selectedItem.id,
+                                nome: selectedItem.instrutorNome,
+                              })
+                            }
+                          >
+                            <Ionicons
+                              name="close-circle-outline"
+                              size={18}
+                              color="#C62828"
+                            />
+                            <ThemedText style={styles.modalCancelButtonText}>
+                              Cancelar Aula
+                            </ThemedText>
+                          </TouchableOpacity>
+                        )}
                       </View>
 
                       {/* Timeline de Status */}
@@ -415,6 +492,52 @@ export default function AulasScreen() {
                   >
                     <ThemedText style={styles.deleteModalConfirmText}>
                       Confirmar
+                    </ThemedText>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+
+      {/* Modal de confirmação de cancelamento de aula */}
+      <Modal
+        visible={itemToCancel !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={cancelCancel}
+      >
+        <TouchableWithoutFeedback onPress={cancelCancel}>
+          <View style={styles.deleteModalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.deleteModalContent}>
+                <View style={styles.deleteModalHeader}>
+                  <Ionicons name="warning-outline" size={32} color="#C62828" />
+                  <ThemedText style={styles.deleteModalTitle}>
+                    Cancelar aula
+                  </ThemedText>
+                </View>
+
+                <ThemedText style={styles.deleteModalMessage}>
+                  Deseja cancelar essa aula? Esta ação não pode ser desfeita.
+                </ThemedText>
+
+                <View style={styles.deleteModalActions}>
+                  <TouchableOpacity
+                    onPress={cancelCancel}
+                    style={styles.deleteModalCancelButton}
+                  >
+                    <ThemedText style={styles.deleteModalCancelText}>
+                      Não
+                    </ThemedText>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={confirmCancel}
+                    style={styles.deleteModalConfirmButton}
+                  >
+                    <ThemedText style={styles.deleteModalConfirmText}>
+                      Sim, cancelar
                     </ThemedText>
                   </TouchableOpacity>
                 </View>
@@ -627,7 +750,25 @@ const styles = StyleSheet.create({
   },
   modalHeaderLeft: {
     flex: 1,
-    gap: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  modalHeaderAvatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "#F5F5F5",
+  },
+  modalHeaderNameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flex: 1,
+  },
+  modalHeaderVerifiedIcon: {
+    marginLeft: 4,
+    alignSelf: "center",
   },
   modalHeaderDate: {
     fontSize: 13,
@@ -651,38 +792,33 @@ const styles = StyleSheet.create({
   modalBody: {
     padding: 20,
   },
-  modalTopSection: {
-    flexDirection: "row",
+  modalInfoSection: {
     gap: 16,
+    alignItems: "flex-start",
     marginBottom: 16,
   },
-  modalAvatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 12,
-    backgroundColor: "#F5F5F5",
+  modalInfoItem: {
+    width: "100%",
+    gap: 4,
   },
-  modalInfoRight: {
-    flex: 1,
-    gap: 12,
-    alignItems: "flex-end",
-    justifyContent: "flex-start",
+  modalInfoLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#666666",
+    letterSpacing: 0.3,
   },
   modalInstrutorName: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: "600",
     color: "#111111",
-    marginTop: 4,
   },
   modalInfoValue: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "500",
     color: "#111111",
-    textAlign: "right",
   },
   modalStatusContainer: {
-    marginTop: 4,
-    alignItems: "flex-end",
+    alignItems: "flex-start",
   },
   modalVerifiedRow: {
     flexDirection: "row",
@@ -696,9 +832,29 @@ const styles = StyleSheet.create({
     color: "#3498db",
   },
   modalCategoriaRow: {
-    marginTop: 4,
-    alignItems: "flex-end",
+    alignItems: "flex-start",
+  },
+  modalCategoriaContainer: {
+    alignSelf: "flex-start",
+  },
+  modalCancelButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    backgroundColor: "#FFEBEE",
+    borderWidth: 1,
+    borderColor: "#C62828",
     width: "100%",
+    justifyContent: "center",
+  },
+  modalCancelButtonText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#C62828",
   },
   modalStatusDescription: {
     fontSize: 12,

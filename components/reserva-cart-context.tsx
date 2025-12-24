@@ -34,6 +34,11 @@ type ReservaCartContextValue = {
   reservas: ReservaSlot[];
   addItem: (item: Omit<ReservaSlot, "id">) => void;
   removeItem: (id: string) => void;
+  updateReservaStatus: (
+    id: string,
+    status: ReservaSlot["status"],
+    detalhes?: string
+  ) => void;
   clear: () => void;
   confirmar: () => void;
   total: number;
@@ -212,6 +217,17 @@ export function ReservaCartProvider({
     setItems((prev) => prev.filter((x) => x.id !== id));
   };
 
+  const updateReservaStatus = useCallback(
+    (id: string, status: ReservaSlot["status"], detalhes?: string) => {
+      setReservas((prev) =>
+        prev.map((reserva) =>
+          reserva.id === id ? { ...reserva, status, detalhes } : reserva
+        )
+      );
+    },
+    []
+  );
+
   const clear = () => setItems([]);
 
   const confirmar = useCallback(() => {
@@ -244,6 +260,7 @@ export function ReservaCartProvider({
       reservas,
       addItem,
       removeItem,
+      updateReservaStatus,
       clear,
       confirmar,
       total,
@@ -251,7 +268,7 @@ export function ReservaCartProvider({
       formatItemSubtitle: (item) =>
         `${formatTimeRange(item.time)} • ${formatBRL(item.precoHora)}`,
     }),
-    [items, reservas, total, confirmar]
+    [items, reservas, total, confirmar, updateReservaStatus]
   );
 
   return (

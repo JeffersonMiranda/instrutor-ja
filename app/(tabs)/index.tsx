@@ -78,7 +78,7 @@ export default function HomeScreen() {
               />
               <ThemedText style={styles.statValue}>
                 {aulasConfirmadas}
-              </ThemedText>
+        </ThemedText>
               <ThemedText style={styles.statLabel}>Confirmadas</ThemedText>
             </View>
 
@@ -102,7 +102,7 @@ export default function HomeScreen() {
             </View>
             <ThemedText style={styles.totalValue}>
               {formatBRL(totalGasto)}
-            </ThemedText>
+        </ThemedText>
           </View>
         </View>
 
@@ -114,7 +114,7 @@ export default function HomeScreen() {
           <Ionicons name="search-outline" size={24} color="#000000" />
           <ThemedText style={styles.searchButtonText}>
             Pesquisar Instrutores
-          </ThemedText>
+        </ThemedText>
           <Ionicons name="arrow-forward" size={20} color="#000000" />
         </TouchableOpacity>
       </View>
