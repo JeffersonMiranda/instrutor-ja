@@ -266,13 +266,14 @@ export default function AulasScreen() {
       <Modal
         visible={selectedItem !== null}
         transparent
-        animationType="fade"
+        animationType="slide"
         onRequestClose={() => setSelectedItem(null)}
       >
         <TouchableWithoutFeedback onPress={() => setSelectedItem(null)}>
           <View style={styles.modalOverlay}>
             <TouchableWithoutFeedback>
               <View style={styles.modalContent}>
+                <View style={styles.modalHandle} />
                 {selectedItem && (
                   <>
                     <View style={styles.modalHeader}>
@@ -621,23 +622,31 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 16,
+    justifyContent: "flex-end",
   },
   modalContent: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    width: "100%",
-    maxWidth: 500,
-    maxHeight: "80%",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: "90%",
     overflow: "hidden",
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: "#E0E0E0",
+    borderRadius: 2,
+    alignSelf: "center",
+    marginTop: 8,
+    marginBottom: 8,
   },
   modalHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: "#E0E0E0",
   },
