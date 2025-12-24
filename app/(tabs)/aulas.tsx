@@ -315,7 +315,7 @@ export default function AulasScreen() {
                       {/* Timeline de Status */}
                       <View style={styles.modalTimelineSection}>
                         <ThemedText style={styles.modalTimelineTitle}>
-                          Andamento da Aula
+                          Histórico
                         </ThemedText>
                         <StatusTimeline currentStatus={selectedItem.status} />
                       </View>

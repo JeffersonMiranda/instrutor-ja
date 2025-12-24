@@ -69,23 +69,26 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
             />
           </View>
           <View style={styles.stepInfo}>
-            <ThemedText
-              style={[
-                styles.stepTitle,
-                isRejected && styles.stepTitleRejected,
-                !isRejected && currentIndex >= 0 && styles.stepTitleCompleted,
-                !isRejected && currentIndex < 0 && styles.stepTitlePending,
-              ]}
-            >
-              {statusLabels["PENDENTE_CONFIRMACAO"]}
-            </ThemedText>
+            <View style={styles.stepTitleRow}>
+              <ThemedText
+                style={[
+                  styles.stepTitle,
+                  isRejected && styles.stepTitleRejected,
+                  !isRejected && currentIndex < 0 && styles.stepTitlePending,
+                ]}
+              >
+                {statusLabels["PENDENTE_CONFIRMACAO"]}
+              </ThemedText>
+              {!isRejected && currentIndex < 0 && (
+                <ThemedText style={styles.stepSubtitleInline}>
+                  Status atual
+                </ThemedText>
+              )}
+            </View>
             {isRejected && (
               <ThemedText style={styles.stepSubtitle}>
                 Aula recusada pelo instrutor
               </ThemedText>
-            )}
-            {!isRejected && currentIndex < 0 && (
-              <ThemedText style={styles.stepSubtitle}>Status atual</ThemedText>
             )}
           </View>
         </View>
@@ -121,28 +124,30 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
               )}
             </View>
             <View style={styles.stepInfo}>
-              <ThemedText
-                style={[
-                  styles.stepTitle,
-                  isCancelled && styles.stepTitleRejected,
-                  !isCancelled &&
-                    currentIndex >= 1 &&
-                    styles.stepTitleCompleted,
-                  !isCancelled && currentIndex < 1 && styles.stepTitlePending,
-                ]}
-              >
-                {isCancelled
-                  ? statusLabels["CANCELADA"]
-                  : statusLabels["CONFIRMADA"]}
-              </ThemedText>
+              <View style={styles.stepTitleRow}>
+                <ThemedText
+                  style={[
+                    styles.stepTitle,
+                    isCancelled && styles.stepTitleRejected,
+                    !isCancelled &&
+                      currentIndex === 1 &&
+                      styles.stepTitleCurrent,
+                    !isCancelled && currentIndex < 1 && styles.stepTitlePending,
+                  ]}
+                >
+                  {isCancelled
+                    ? statusLabels["CANCELADA"]
+                    : statusLabels["CONFIRMADA"]}
+                </ThemedText>
+                {!isCancelled && currentIndex === 1 && (
+                  <ThemedText style={styles.stepSubtitleInline}>
+                    Status atual
+                  </ThemedText>
+                )}
+              </View>
               {isCancelled && (
                 <ThemedText style={styles.stepSubtitle}>
                   Aula cancelada após confirmação
-                </ThemedText>
-              )}
-              {!isCancelled && currentIndex === 1 && (
-                <ThemedText style={styles.stepSubtitle}>
-                  Status atual
                 </ThemedText>
               )}
               {!isCancelled && currentIndex < 1 && (
@@ -171,20 +176,22 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
               </View>
             </View>
             <View style={styles.stepInfo}>
-              <ThemedText
-                style={[
-                  styles.stepTitle,
-                  currentIndex >= 2 && styles.stepTitleCompleted,
-                  currentIndex < 2 && styles.stepTitlePending,
-                ]}
-              >
-                {statusLabels["CONCLUIDA"]}
-              </ThemedText>
-              {currentIndex === 2 && (
-                <ThemedText style={styles.stepSubtitle}>
-                  Status atual
+              <View style={styles.stepTitleRow}>
+                <ThemedText
+                  style={[
+                    styles.stepTitle,
+                    currentIndex === 2 && styles.stepTitleCurrent,
+                    currentIndex < 2 && styles.stepTitlePending,
+                  ]}
+                >
+                  {statusLabels["CONCLUIDA"]}
                 </ThemedText>
-              )}
+                {currentIndex === 2 && (
+                  <ThemedText style={styles.stepSubtitleInline}>
+                    Status atual
+                  </ThemedText>
+                )}
+              </View>
               {currentIndex < 2 && (
                 <ThemedText style={styles.stepSubtitle}>Pendente</ThemedText>
               )}
@@ -201,7 +208,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   stepContainer: {
-    marginBottom: 4,
+    marginBottom: 16,
   },
   stepContent: {
     flexDirection: "row",
@@ -219,12 +226,12 @@ const styles = StyleSheet.create({
   },
   lineCompleted: {
     backgroundColor: "#2E7D32",
-    height: 40,
+    height: 52,
     top: 20,
   },
   linePending: {
     backgroundColor: "#E0E0E0",
-    height: 40,
+    height: 52,
     top: 20,
   },
   indicator: {
@@ -263,11 +270,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 2,
   },
+  stepTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
   stepTitle: {
     fontSize: 14,
     fontWeight: "600",
     color: "#111111",
-    marginBottom: 4,
   },
   stepTitleCurrent: {
     fontWeight: "700",
@@ -276,9 +288,10 @@ const styles = StyleSheet.create({
   stepTitlePending: {
     color: "#999999",
   },
-  stepTitleCompleted: {
-    fontWeight: "600",
-    color: "#2E7D32",
+  stepSubtitleInline: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#666666",
   },
   stepTitleRejected: {
     fontWeight: "700",
