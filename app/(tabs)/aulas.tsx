@@ -235,25 +235,23 @@ export default function AulasScreen() {
                                   </ThemedText>
                                 </View>
                               )}
-                              <View style={styles.cardTimeContainer}>
-                                <Ionicons
-                                  name="time-outline"
-                                  size={14}
-                                  color="#111111"
-                                />
-                                <ThemedText style={styles.cardTime}>
-                                  {formatTimeRange(item.time)}
-                                </ThemedText>
-                              </View>
-                              <View style={styles.statusPriceRow}>
-                                <View style={styles.statusCategoriaRow}>
-                                  <StatusPill status={item.status} />
-                                  {item.categoria ? (
-                                    <CategoriaBadge
-                                      categoria={item.categoria}
-                                    />
-                                  ) : null}
+                              <View style={styles.timeStatusRow}>
+                                <View style={styles.cardTimeContainer}>
+                                  <Ionicons
+                                    name="time-outline"
+                                    size={14}
+                                    color="#111111"
+                                  />
+                                  <ThemedText style={styles.cardTime}>
+                                    {formatTimeRange(item.time)}
+                                  </ThemedText>
                                 </View>
+                                <StatusPill status={item.status} />
+                              </View>
+                              <View style={styles.categoriaPriceRow}>
+                                {item.categoria ? (
+                                  <CategoriaBadge categoria={item.categoria} />
+                                ) : null}
                                 <ThemedText style={styles.cardPrice}>
                                   {formatBRL(item.precoHora)}
                                 </ThemedText>
@@ -584,11 +582,17 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#666666",
   },
+  timeStatusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 2,
+  },
   cardTimeContainer: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 2,
   },
   cardTime: {
     fontSize: 14,
@@ -596,16 +600,11 @@ const styles = StyleSheet.create({
     color: "#111111",
     letterSpacing: 0.3,
   },
-  statusPriceRow: {
+  categoriaPriceRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  statusCategoriaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
   },
   cardPrice: {
     fontSize: 14,
