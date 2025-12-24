@@ -1,108 +1,165 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import AppIntroSlider from "react-native-app-intro-slider";
+import { useRef, useState } from "react";
+import {
+  Dimensions,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const slides = [
   {
     key: "1",
-    title: "Aprenda a Dirigir com Segurança e Legalidade",
-    text: "Encontre apenas Instrutores de Trânsito credenciados pelo DETRAN. Chega de improviso: só profissionais com credencial verificada.",
+    title: "Instrutores Verificados",
+    description:
+      "Encontre apenas instrutores credenciados pelo DETRAN. Profissionais verificados e confiáveis.",
     icon: "shield-checkmark",
-    highlightText: "credenciados pelo DETRAN",
   },
   {
     key: "2",
-    title: "Você no Controle: Agenda e Preço Justo",
-    text: "Escolha o instrutor, o local e a hora que funcionam para você. Compare preços e economize até 50% em relação à autoescola tradicional.",
+    title: "Agende no Seu Ritmo",
+    description:
+      "Escolha o instrutor, local e horário que funcionam para você. Economize até 50% em relação à autoescola.",
     icon: "calendar",
-    highlightText: "economize até 50%",
   },
   {
     key: "3",
-    title: "Pagamento Simples, sem Complicações",
-    text: "Você paga o valor total diretamente ao instrutor no início da aula. Aceitamos Pix, dinheiro ou cartão (conforme o instrutor).",
+    title: "Pagamento Simples",
+    description:
+      "Pague diretamente ao instrutor no início da aula. Aceitamos Pix, dinheiro ou cartão.",
     icon: "card",
-    highlightText:
-      "Você paga o valor total diretamente ao instrutor no início da aula",
-    isAlert: true,
   },
 ];
 
 export default function OnboardingScreen() {
-  const renderItem = ({ item }: { item: (typeof slides)[0] }) => {
-    // Destacar o texto específico
-    const parts = item.text.split(item.highlightText);
-    const beforeHighlight = parts[0];
-    const afterHighlight = parts[1] || "";
+  const [activeIndex, setActiveIndex] = useState(0);
+  const flatListRef = useRef<FlatList>(null);
+
+  const renderItem = ({ item, index }: { item: (typeof slides)[0]; index: number }) => {
+    const isLastSlide = index === slides.length - 1;
 
     return (
       <View style={styles.slide}>
-        <View style={styles.iconContainer}>
-          <Ionicons
-            name={item.icon as any}
-            size={80}
-            color={item.key === "2" ? "#FFC300" : "#34495e"}
-          />
+        {/* Card central com ícone */}
+        <View style={styles.card}>
+          <Ionicons name={item.icon as any} size={100} color="#FFD700" />
         </View>
 
-        <Text style={styles.title}>{item.title}</Text>
-
+        {/* Título e descrição */}
         <View style={styles.textContainer}>
-          {item.isAlert ? (
-            <>
-              <View style={styles.alertBox}>
-                <Text style={styles.alertText}>{item.highlightText}</Text>
-              </View>
-              <Text style={styles.text}>
-                {item.text.split(item.highlightText)[1]?.trim()}
-              </Text>
-            </>
-          ) : (
-            <Text style={styles.text}>
-              {beforeHighlight}
-              <Text style={styles.highlight}> {item.highlightText} </Text>
-              {afterHighlight}
-            </Text>
-          )}
+          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.description}>{item.description}</Text>
         </View>
+
+        {/* Botões no último slide */}
+        {isLastSlide && (
+          <View style={styles.buttonsContainer}>
+            <TouchableOpacity
+              style={styles.signUpButton}
+              onPress={() => router.replace("/register")}
+            >
+              <Text style={styles.signUpButtonText}>Cadastre-se</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.loginButton}
+              onPress={() => router.replace("/login")}
+            >
+              <Text style={styles.loginButtonText}>Login</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   };
 
-  const renderNextButton = () => {
-    return <Ionicons name="arrow-forward" size={28} color="#000000" />;
+  const handleNext = () => {
+    if (activeIndex < slides.length - 1) {
+      const nextIndex = activeIndex + 1;
+      flatListRef.current?.scrollToIndex({ index: nextIndex, animated: true });
+      setActiveIndex(nextIndex);
+    }
   };
 
-  const renderDoneButton = () => {
-    return (
-      <TouchableOpacity
-        style={styles.doneButton}
-        onPress={() => router.replace("/login")}
-      >
-        <Text style={styles.doneButtonText}>Começar a Economizar</Text>
-      </TouchableOpacity>
-    );
+  const handlePrev = () => {
+    if (activeIndex > 0) {
+      const prevIndex = activeIndex - 1;
+      flatListRef.current?.scrollToIndex({ index: prevIndex, animated: true });
+      setActiveIndex(prevIndex);
+    }
   };
 
-  const renderPrevButton = () => {
-    return <Ionicons name="arrow-back" size={28} color="#000000" />;
-  };
+  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+    if (viewableItems.length > 0) {
+      const index = viewableItems[0].index;
+      if (index !== null && index !== undefined) {
+        setActiveIndex(index);
+      }
+    }
+  }).current;
+
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 50,
+  }).current;
 
   return (
     <View style={styles.container}>
-      <AppIntroSlider
+      <FlatList
+        ref={flatListRef}
         data={slides}
         renderItem={renderItem}
-        renderNextButton={renderNextButton}
-        renderDoneButton={renderDoneButton}
-        renderPrevButton={renderPrevButton}
-        activeDotStyle={styles.activeDot}
-        dotStyle={styles.dot}
-        showPrevButton
-        onDone={() => router.replace("/login")}
-        bottomButton
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(item) => item.key}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+        scrollEnabled={true}
+        getItemLayout={(_, index) => ({
+          length: SCREEN_WIDTH,
+          offset: SCREEN_WIDTH * index,
+          index,
+        })}
       />
+
+      {/* Navegação abaixo do conteúdo */}
+      <View style={styles.navigationContainer}>
+        <TouchableOpacity
+          style={styles.navButton}
+          onPress={handlePrev}
+          disabled={activeIndex === 0}
+        >
+          <Ionicons
+            name="arrow-back"
+            size={28}
+            color={activeIndex === 0 ? "#CCCCCC" : "#000000"}
+          />
+        </TouchableOpacity>
+
+        <View style={styles.dotsContainer}>
+          {slides.map((_, index) => (
+            <View
+              key={index}
+              style={[
+                styles.dot,
+                index === activeIndex && styles.activeDot,
+              ]}
+            />
+          ))}
+        </View>
+
+        {activeIndex < slides.length - 1 ? (
+          <TouchableOpacity style={styles.navButton} onPress={handleNext}>
+            <Ionicons name="arrow-forward" size={28} color="#000000" />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.navButton} />
+        )}
+      </View>
     </View>
   );
 }
@@ -110,90 +167,120 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFC300",
+    backgroundColor: "#FFD700",
   },
   slide: {
+    width: SCREEN_WIDTH,
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFC300",
     paddingHorizontal: 32,
-    paddingVertical: 20,
+    paddingTop: 60,
+    paddingBottom: 100,
   },
-  iconContainer: {
-    marginBottom: 24,
+  card: {
+    width: 280,
+    height: 280,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
-    width: 160,
-    height: 160,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
+    marginBottom: 48,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  textContainer: {
+    alignItems: "center",
+    paddingHorizontal: 20,
+    marginBottom: 32,
   },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: "700",
     color: "#000000",
     textAlign: "center",
     marginBottom: 16,
-    paddingHorizontal: 20,
-    lineHeight: 32,
   },
-  textContainer: {
-    paddingHorizontal: 20,
-    alignItems: "center",
-    maxWidth: "100%",
-  },
-  text: {
+  description: {
     fontSize: 16,
-    color: "#000000",
+    color: "#333333",
     textAlign: "center",
-    lineHeight: 22,
-    marginTop: 0,
+    lineHeight: 24,
   },
-  highlight: {
-    color: "#000000",
-    fontWeight: "700",
-    textDecorationLine: "underline",
-  },
-  alertBox: {
-    backgroundColor: "#FFFFFF",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
+  buttonsContainer: {
     width: "100%",
-    borderWidth: 2,
-    borderColor: "#000000",
+    maxWidth: 320,
+    gap: 16,
+    marginTop: 24,
   },
-  alertText: {
-    fontSize: 16,
-    color: "#000000",
-    fontWeight: "700",
-    textAlign: "center",
-    lineHeight: 22,
-  },
-  doneButton: {
+  signUpButton: {
     backgroundColor: "#FFFFFF",
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    borderRadius: 25,
-    marginHorizontal: 8,
-    borderWidth: 2,
-    borderColor: "#000000",
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
   },
-  doneButtonText: {
-    color: "#000000",
+  signUpButtonText: {
     fontSize: 16,
     fontWeight: "700",
+    color: "#000000",
+  },
+  loginButton: {
+    paddingVertical: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loginButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#000000",
+  },
+  navigationContainer: {
+    position: "absolute",
+    bottom: 40,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 32,
+  },
+  navButton: {
+    width: 50,
+    height: 50,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dotsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   activeDot: {
     backgroundColor: "#000000",
     width: 10,
     height: 10,
+    borderRadius: 5,
   },
   dot: {
     backgroundColor: "#000000",
     width: 8,
     height: 8,
+    borderRadius: 4,
     opacity: 0.3,
   },
 });

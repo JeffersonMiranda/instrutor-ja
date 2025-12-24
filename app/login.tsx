@@ -21,8 +21,8 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const tintColor = useThemeColor({}, "tint");
-  const backgroundColor = "#FFC300";
+  const tintColor = "#FFD700";
+  const backgroundColor = "#FFFFFF";
   const textColor = "#000000";
 
   const handleLogin = async () => {
@@ -48,7 +48,7 @@ export default function LoginScreen() {
         <View style={[styles.content, { backgroundColor }]}>
           {/* Header */}
           <View style={styles.header}>
-            <LogoCarroEstrada width={100} height={100} color="#FFC300" />
+            <LogoCarroEstrada width={100} height={100} color="#FFD700" />
             <ThemedText type="title" style={styles.title}>
               Bem-vindo
             </ThemedText>
@@ -125,7 +125,7 @@ export default function LoginScreen() {
               activeOpacity={0.8}
             >
               <ThemedText
-                style={[styles.loginButtonText, { color: backgroundColor }]}
+                style={[styles.loginButtonText, { color: "#000000" }]}
               >
                 {isLoading ? "Entrando..." : "Entrar"}
               </ThemedText>
