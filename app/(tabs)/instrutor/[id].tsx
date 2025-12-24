@@ -1,3 +1,4 @@
+import { CategoriaBadge } from "@/components/categoria-badge";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ReviewStar } from "@/components/review-star";
 import { ThemedText } from "@/components/themed-text";
@@ -619,11 +620,7 @@ export default function InstrutorDetalhesScreen() {
                 return (
                   <View key={categoria} style={styles.precoRow}>
                     <View style={styles.precoRowLeft}>
-                      <View style={styles.categoriaBadge}>
-                        <ThemedText style={styles.categoriaText}>
-                          {categoria}
-                        </ThemedText>
-                      </View>
+                      <CategoriaBadge categoria={categoria} />
                       {temVeiculo && (
                         <View style={styles.veiculoBadgeInline}>
                           <Ionicons
@@ -1166,19 +1163,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-  },
-  categoriaBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "#CCCCCC",
-    backgroundColor: "transparent",
-  },
-  categoriaText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#666666",
   },
   veiculoBadgeInline: {
     flexDirection: "row",

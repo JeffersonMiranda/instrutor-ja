@@ -1,3 +1,4 @@
+import { CategoriaBadge } from "@/components/categoria-badge";
 import { ReviewStar } from "@/components/review-star";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
@@ -708,9 +709,7 @@ export default function InstrutoresScreen() {
             <View style={styles.carteiraPriceRow}>
               <View style={styles.carteiraRow}>
                 {item.tipo_carteira.map((tipo, index) => (
-                  <View key={index} style={styles.carteiraBadge}>
-                    <ThemedText style={styles.carteiraText}>{tipo}</ThemedText>
-                  </View>
+                  <CategoriaBadge key={index} categoria={tipo} />
                 ))}
               </View>
               <ThemedText style={styles.preco}>
@@ -951,17 +950,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 4,
     flex: 1,
-  },
-  carteiraBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
-    backgroundColor: "#FFD700",
-  },
-  carteiraText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#000000",
   },
   preco: {
     fontSize: 14,
