@@ -554,10 +554,12 @@ export default function InstrutorDetalhesScreen() {
             </View>
 
             <View style={styles.nameRow}>
-              <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
-              {instrutor.verificado && (
-                <Ionicons name="shield-checkmark" size={20} color="#3498db" />
-              )}
+              <View style={styles.nameRowLeft}>
+                <ThemedText style={styles.nome}>{instrutor.nome}</ThemedText>
+                {instrutor.verificado && (
+                  <Ionicons name="shield-checkmark" size={20} color="#3498db" />
+                )}
+              </View>
               <TouchableOpacity
                 style={styles.favoriteButton}
                 onPress={() => setIsFavorited(!isFavorited)}
@@ -579,21 +581,19 @@ export default function InstrutorDetalhesScreen() {
               </ThemedText>
             </View>
 
-            {/* Badge de experiência */}
-            <View style={styles.experienceBadge}>
-              <Ionicons name="ribbon-outline" size={18} color="#FFD700" />
-              <ThemedText style={styles.experienceText}>
-                Instrutor Credenciado desde{" "}
-                {new Date(instrutor.cadastradoDesde).getFullYear()}
-              </ThemedText>
-            </View>
-
             {/* Informações adicionais */}
             <View style={styles.infoSection}>
               <View style={styles.infoRow}>
                 <Ionicons name="location-outline" size={18} color="#666666" />
                 <ThemedText style={styles.infoText}>
                   {instrutor.cidade}
+                </ThemedText>
+              </View>
+              <View style={styles.infoRow}>
+                <Ionicons name="ribbon-outline" size={18} color="#666666" />
+                <ThemedText style={styles.infoText}>
+                  Instrutor Credenciado desde{" "}
+                  {new Date(instrutor.cadastradoDesde).getFullYear()}
                 </ThemedText>
               </View>
               <View style={styles.infoRow}>
@@ -1058,7 +1058,6 @@ const styles = StyleSheet.create({
   },
   favoriteButton: {
     padding: 8,
-    marginLeft: "auto",
   },
   verifiedBadge: {
     position: "absolute",
@@ -1076,8 +1075,15 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    justifyContent: "space-between",
+    width: "100%",
     marginBottom: 12,
+  },
+  nameRowLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flex: 1,
   },
   nome: {
     fontSize: 24,
@@ -1099,25 +1105,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     color: "#000000",
-  },
-  experienceBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    alignSelf: "center",
-    marginTop: 8,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: "#FFF9E6",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#FFD700",
-  },
-  experienceText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333333",
   },
   distanciaRow: {
     flexDirection: "row",
