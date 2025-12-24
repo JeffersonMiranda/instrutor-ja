@@ -164,7 +164,6 @@ export default function AulasScreen() {
                 {sortedDays.map((day) => (
                   <View key={day} style={styles.dayGroup}>
                     <View style={styles.dayHeader}>
-                      <Ionicons name="calendar" size={16} color="#111111" />
                       <ThemedText style={styles.dayTitle}>
                         {formatDateExtenso(day)}
                       </ThemedText>
