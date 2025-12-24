@@ -607,9 +607,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 16,
     marginBottom: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
   },
   modalAvatar: {
     width: 100,
