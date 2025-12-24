@@ -130,7 +130,20 @@ export default function AulasScreen() {
     return acc;
   }, {});
 
-  const sortedDays = Object.keys(groupedByDay).sort();
+  // Ordena os dias por data (mais antiga primeiro)
+  const sortedDays = Object.keys(groupedByDay).sort((a, b) => {
+    // Compara diretamente as strings ISO (YYYY-MM-DD) - mais antiga primeiro
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+  });
+
+  // Ordena as reservas dentro de cada dia por horário
+  sortedDays.forEach((day) => {
+    groupedByDay[day].sort((a, b) => {
+      return a.time.localeCompare(b.time);
+    });
+  });
 
   return (
     <ScreenContainer title="Minhas Aulas">
@@ -210,6 +223,18 @@ export default function AulasScreen() {
                               <ThemedText style={styles.cardTitle}>
                                 {item.instrutorNome}
                               </ThemedText>
+                              {item.bairro && item.cidade && (
+                                <View style={styles.locationRow}>
+                                  <Ionicons
+                                    name="location-outline"
+                                    size={12}
+                                    color="#666666"
+                                  />
+                                  <ThemedText style={styles.locationText}>
+                                    {item.bairro}, {item.cidade}
+                                  </ThemedText>
+                                </View>
+                              )}
                               <View style={styles.cardTimeContainer}>
                                 <Ionicons
                                   name="time-outline"
@@ -221,9 +246,7 @@ export default function AulasScreen() {
                                 </ThemedText>
                               </View>
                               <View style={styles.statusPriceRow}>
-                                <View style={styles.statusContainer}>
-                                  <StatusPill status={item.status} />
-                                </View>
+                                <StatusPill status={item.status} />
                                 <ThemedText style={styles.cardPrice}>
                                   {formatBRL(item.precoHora)}
                                 </ThemedText>
@@ -523,6 +546,17 @@ const styles = StyleSheet.create({
     flex: 1,
     marginBottom: 8,
   },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginBottom: 8,
+  },
+  locationText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#666666",
+  },
   cardTimeContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -537,13 +571,9 @@ const styles = StyleSheet.create({
   },
   statusPriceRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  statusContainer: {
-    flex: 1,
-    gap: 4,
   },
   cardPrice: {
     fontSize: 14,

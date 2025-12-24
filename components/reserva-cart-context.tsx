@@ -12,6 +12,8 @@ export type ReservaSlot = {
   instrutorId: string;
   instrutorNome: string;
   instrutorFoto?: string;
+  bairro?: string;
+  cidade?: string;
   dateISO: string; // YYYY-MM-DD
   time: string; // HH:mm
   precoHora: number;
@@ -63,6 +65,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "1",
     instrutorNome: "João Silva",
     instrutorFoto: getAdultImageUrl("João Silva"),
+    bairro: "Vila Madalena",
+    cidade: "São Paulo",
     dateISO: "2025-12-15",
     time: "08:00",
     precoHora: 80,
@@ -73,6 +77,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "2",
     instrutorNome: "Maria Santos",
     instrutorFoto: getAdultImageUrl("Maria Santos", "female"),
+    bairro: "Copacabana",
+    cidade: "Rio de Janeiro",
     dateISO: "2025-12-16",
     time: "10:00",
     precoHora: 75,
@@ -83,6 +89,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "3",
     instrutorNome: "Carlos Oliveira",
     instrutorFoto: getAdultImageUrl("Carlos Oliveira"),
+    bairro: "Savassi",
+    cidade: "Belo Horizonte",
     dateISO: "2025-12-14",
     time: "14:00",
     precoHora: 90,
@@ -93,6 +101,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "4",
     instrutorNome: "Ana Costa",
     instrutorFoto: getAdultImageUrl("Ana Costa", "female"),
+    bairro: "Batel",
+    cidade: "Curitiba",
     dateISO: "2025-12-17",
     time: "16:00",
     precoHora: 85,
@@ -105,6 +115,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "1",
     instrutorNome: "João Silva",
     instrutorFoto: getAdultImageUrl("João Silva"),
+    bairro: "Vila Madalena",
+    cidade: "São Paulo",
     dateISO: "2025-12-18",
     time: "09:00",
     precoHora: 80,
@@ -115,6 +127,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "2",
     instrutorNome: "Maria Santos",
     instrutorFoto: getAdultImageUrl("Maria Santos", "female"),
+    bairro: "Copacabana",
+    cidade: "Rio de Janeiro",
     dateISO: "2025-12-19",
     time: "11:00",
     precoHora: 75,
@@ -125,6 +139,8 @@ const mockReservas: ReservaSlot[] = [
     instrutorId: "5",
     instrutorNome: "Pedro Alves",
     instrutorFoto: getAdultImageUrl("Pedro Alves"),
+    bairro: "Moinhos de Vento",
+    cidade: "Porto Alegre",
     dateISO: "2025-12-20",
     time: "14:00",
     precoHora: 70,

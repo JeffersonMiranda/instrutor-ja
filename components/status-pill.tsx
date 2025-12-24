@@ -53,8 +53,8 @@ export function StatusPill({ status }: StatusPillProps) {
 
   return (
     <View style={styles.container}>
-      <ThemedText style={styles.text}>{ui.label}</ThemedText>
       <View style={[styles.bullet, { backgroundColor: ui.color }]} />
+      <ThemedText style={styles.text}>{ui.label}</ThemedText>
     </View>
   );
 }
@@ -67,17 +67,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-end",
     gap: 6,
   },
   text: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "600",
     color: "#111111",
   },
   bullet: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
 });
