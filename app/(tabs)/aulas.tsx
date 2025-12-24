@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   list: {
-    gap: 16,
+    gap: 24,
   },
   dayGroup: {
     gap: 10,
