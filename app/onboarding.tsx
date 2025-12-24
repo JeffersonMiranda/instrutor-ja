@@ -15,24 +15,24 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const slides = [
   {
     key: "1",
-    title: "Instrutores Verificados",
+    title: "Sua CNH, Suas Regras.",
     description:
-      "Encontre apenas instrutores credenciados pelo DETRAN. Profissionais verificados e confiáveis.",
-    icon: "shield-checkmark",
+      "Esqueça a burocracia. Encontre instrutores avaliados perto de você, compare os preços por hora e escolha quem melhor se adapta à sua agenda.",
+    icon: "map",
   },
   {
     key: "2",
-    title: "Agende no Seu Ritmo",
+    title: "Instrutores Credenciados.",
     description:
-      "Escolha o instrutor, local e horário que funcionam para você. Economize até 50% em relação à autoescola.",
-    icon: "calendar",
+      "Segurança não é opcional. Aceitamos apenas profissionais com credencial ativa no DETRAN e documentação do veículo verificada pela nossa equipe.",
+    icon: "shield-checkmark",
   },
   {
     key: "3",
-    title: "Pagamento Simples",
+    title: "Zero Cartão no App.",
     description:
-      "Pague diretamente ao instrutor no início da aula. Aceitamos Pix, dinheiro ou cartão.",
-    icon: "card",
+      "Não pedimos seu cartão de crédito. O pagamento é feito diretamente ao instrutor (Pix, Dinheiro ou Maquininha) no início da aula. Sem taxas escondidas.",
+    icon: "cash",
   },
 ];
 
@@ -53,23 +53,26 @@ export default function OnboardingScreen() {
         {/* Título e descrição */}
         <View style={styles.textContainer}>
           <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.description}>{item.description}</Text>
+          {item.key === "3" ? (
+            <Text style={styles.description}>
+              Não pedimos seu cartão de crédito. O pagamento é feito{" "}
+              <Text style={styles.highlight}>diretamente ao instrutor</Text>{" "}
+              (Pix, Dinheiro ou Maquininha) no início da aula. Sem taxas
+              escondidas.
+            </Text>
+          ) : (
+            <Text style={styles.description}>{item.description}</Text>
+          )}
         </View>
 
-        {/* Botões no último slide */}
+        {/* Botão no último slide */}
         {isLastSlide && (
           <View style={styles.buttonsContainer}>
             <TouchableOpacity
-              style={styles.signUpButton}
-              onPress={() => router.replace("/register")}
-            >
-              <Text style={styles.signUpButtonText}>Cadastre-se</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.loginButton}
+              style={styles.startButton}
               onPress={() => router.replace("/login")}
             >
-              <Text style={styles.loginButtonText}>Login</Text>
+              <Text style={styles.startButtonText}>Entendi, quero começar!</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -213,13 +216,16 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 24,
   },
+  highlight: {
+    fontWeight: "700",
+    color: "#000000",
+  },
   buttonsContainer: {
     width: "100%",
     maxWidth: 320,
-    gap: 16,
     marginTop: 24,
   },
-  signUpButton: {
+  startButton: {
     backgroundColor: "#FFFFFF",
     paddingVertical: 16,
     borderRadius: 12,
@@ -234,19 +240,9 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
   },
-  signUpButtonText: {
+  startButtonText: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#000000",
-  },
-  loginButton: {
-    paddingVertical: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loginButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
     color: "#000000",
   },
   navigationContainer: {
