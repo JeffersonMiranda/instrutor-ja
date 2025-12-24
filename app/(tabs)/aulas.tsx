@@ -248,11 +248,11 @@ export default function AulasScreen() {
                               <View style={styles.statusPriceRow}>
                                 <View style={styles.statusCategoriaRow}>
                                   <StatusPill status={item.status} />
-                                  {item.categoria && (
+                                  {item.categoria ? (
                                     <CategoriaBadge
                                       categoria={item.categoria}
                                     />
-                                  )}
+                                  ) : null}
                                 </View>
                                 <ThemedText style={styles.cardPrice}>
                                   {formatBRL(item.precoHora)}
@@ -327,6 +327,13 @@ export default function AulasScreen() {
                           <View style={styles.modalStatusContainer}>
                             <StatusPill status={selectedItem.status} />
                           </View>
+                          {selectedItem.categoria && (
+                            <View style={styles.modalCategoriaRow}>
+                              <CategoriaBadge
+                                categoria={selectedItem.categoria}
+                              />
+                            </View>
+                          )}
                           {selectedItem.verificado && (
                             <View style={styles.modalVerifiedRow}>
                               <Ionicons
@@ -337,13 +344,6 @@ export default function AulasScreen() {
                               <ThemedText style={styles.modalVerifiedText}>
                                 Verificado
                               </ThemedText>
-                            </View>
-                          )}
-                          {selectedItem.categoria && (
-                            <View style={styles.modalCategoriaRow}>
-                              <CategoriaBadge
-                                categoria={selectedItem.categoria}
-                              />
                             </View>
                           )}
                         </View>
@@ -630,13 +630,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   modalHeaderDate: {
-    fontSize: 14,
-    fontWeight: "500",
+    fontSize: 13,
+    fontWeight: "400",
     color: "#333333",
   },
   modalHeaderLocationText: {
-    fontSize: 13,
-    fontWeight: "500",
+    fontSize: 12,
+    fontWeight: "400",
     color: "#666666",
     marginTop: 0,
   },
@@ -657,8 +657,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalAvatar: {
-    width: 100,
-    height: 100,
+    width: 120,
+    height: 120,
     borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
@@ -669,8 +669,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
   },
   modalInstrutorName: {
-    fontSize: 18,
-    fontWeight: "700",
+    fontSize: 16,
+    fontWeight: "600",
     color: "#111111",
     marginTop: 4,
   },
@@ -698,6 +698,7 @@ const styles = StyleSheet.create({
   modalCategoriaRow: {
     marginTop: 4,
     alignItems: "flex-end",
+    width: "100%",
   },
   modalStatusDescription: {
     fontSize: 12,
