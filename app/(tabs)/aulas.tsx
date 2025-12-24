@@ -562,17 +562,16 @@ const styles = StyleSheet.create({
   cardTitleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 4,
     marginBottom: 4,
   },
   cardTitle: {
     fontSize: 18,
     fontWeight: "700",
     color: "#000000",
-    flex: 1,
   },
   cardVerifiedIcon: {
-    marginLeft: 4,
+    marginLeft: 0,
   },
   locationRow: {
     flexDirection: "row",

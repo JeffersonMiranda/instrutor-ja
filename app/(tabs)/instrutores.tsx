@@ -842,6 +842,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     flex: 1,
+    minWidth: 0,
   },
   verifiedIcon: {
     marginLeft: 0,
@@ -859,7 +860,7 @@ const styles = StyleSheet.create({
   },
   cardInfo: {
     flex: 1,
-    gap: 2,
+    gap: 0,
     justifyContent: "space-between",
     paddingTop: 0,
     marginTop: 0,
@@ -875,7 +876,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     color: "#000000",
-    flex: 1,
   },
   ratingContainer: {
     flexDirection: "row",
@@ -897,7 +897,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    marginTop: -2,
+    marginTop: -4,
   },
   locationText: {
     fontSize: 13,
