@@ -113,15 +113,15 @@ export default function HomeScreen() {
 
           <View style={styles.statsGrid}>
             <View style={styles.statCard}>
-              <Ionicons name="time-outline" size={24} color="#F9A825" />
+              <Ionicons name="time-outline" size={18} color="#F9A825" />
               <ThemedText style={styles.statValue}>{aulasPendentes}</ThemedText>
               <ThemedText style={styles.statLabel}>Pendentes</ThemedText>
             </View>
 
             <View style={styles.statCard}>
               <Ionicons
-                name="checkmark-circle-outline"
-                size={24}
+                name="checkmark-circle"
+                size={18}
                 color="#2E7D32"
               />
               <ThemedText style={styles.statValue}>
@@ -133,7 +133,7 @@ export default function HomeScreen() {
             <View style={styles.statCard}>
               <Ionicons
                 name="checkmark-done-outline"
-                size={24}
+                size={18}
                 color="#1565C0"
               />
               <ThemedText style={styles.statValue}>
@@ -510,18 +510,14 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: 12,
   },
   statCard: {
     flex: 1,
-    minWidth: "47%",
     alignItems: "center",
     padding: 16,
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
     gap: 8,
   },
   statValue: {
@@ -542,8 +538,6 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
   },
   totalRow: {
     flexDirection: "row",
