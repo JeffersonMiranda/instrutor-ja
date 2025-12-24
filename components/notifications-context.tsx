@@ -32,73 +32,237 @@ const NotificationsContext = createContext<NotificationsContextValue | null>(
   null
 );
 
-// Mock de notificações
+// Função helper para formatar dia da semana
+const getDiaSemana = (dateISO: string): string => {
+  const date = new Date(`${dateISO}T00:00:00`);
+  const dias = [
+    "Domingo",
+    "Segunda",
+    "Terça",
+    "Quarta",
+    "Quinta",
+    "Sexta",
+    "Sábado",
+  ];
+  return dias[date.getDay()];
+};
+
+// Função helper para formatar horário
+const formatTime = (time: string): string => {
+  const [hours] = time.split(":");
+  return `${hours}h`;
+};
+
+// Mock de notificações baseadas nas aulas mockadas
 const mockNotifications: NotificationType[] = [
+  // Confirmações de Agendamento (aulas CONFIRMADA)
   {
-    id: "1",
+    id: "notif-1",
     title: "Confirmação de Agendamento",
-    message: "Tudo certo! Sua aula com Ricardo foi confirmada para Quarta, 14:00.",
+    message: `Tudo certo! Sua aula com Maria Santos foi confirmada para ${getDiaSemana("2025-12-15")}, ${formatTime("10:00")}.`,
     type: "confirmacao_agendamento",
-    date: new Date().toISOString(),
+    date: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 dias atrás
     read: false,
-    instrutorNome: "Ricardo",
-    dateISO: "2025-12-18",
-    time: "14:00",
+    instrutorNome: "Maria Santos",
+    dateISO: "2025-12-15",
+    time: "10:00",
   },
   {
-    id: "2",
-    title: "Atenção: Aula Cancelada",
-    message: "A aula de amanhã foi cancelada pelo instrutor. Toque para reagendar.",
-    type: "recusa_cancelamento",
+    id: "notif-2",
+    title: "Confirmação de Agendamento",
+    message: `Tudo certo! Sua aula com Ana Costa foi confirmada para ${getDiaSemana("2025-12-15")}, ${formatTime("16:00")}.`,
+    type: "confirmacao_agendamento",
+    date: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 dias atrás
+    read: false,
+    instrutorNome: "Ana Costa",
+    dateISO: "2025-12-15",
+    time: "16:00",
+  },
+  {
+    id: "notif-3",
+    title: "Confirmação de Agendamento",
+    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-16")}, ${formatTime("09:00")}.`,
+    type: "confirmacao_agendamento",
+    date: new Date(Date.now() - 86400000).toISOString(), // 1 dia atrás
+    read: false,
+    instrutorNome: "João Silva",
+    dateISO: "2025-12-16",
+    time: "09:00",
+  },
+  {
+    id: "notif-4",
+    title: "Confirmação de Agendamento",
+    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-17")}, ${formatTime("14:00")}.`,
+    type: "confirmacao_agendamento",
     date: new Date(Date.now() - 3600000).toISOString(), // 1 hora atrás
     read: false,
     instrutorNome: "João Silva",
-    dateISO: "2025-12-20",
-    time: "08:00",
-  },
-  {
-    id: "3",
-    title: "Lembrete: Aula Amanhã",
-    message: "Lembrete: Você tem aula de direção amanhã às 14:00. Não esqueça sua CNH/LADV!",
-    type: "lembrete_vespera",
-    date: new Date(Date.now() - 1800000).toISOString(), // 30 minutos atrás
-    read: false,
-    instrutorNome: "Maria Santos",
-    dateISO: "2025-12-19",
+    dateISO: "2025-12-17",
     time: "14:00",
   },
   {
-    id: "4",
+    id: "notif-5",
+    title: "Confirmação de Agendamento",
+    message: `Tudo certo! Sua aula com Maria Santos foi confirmada para ${getDiaSemana("2025-12-18")}, ${formatTime("10:00")}.`,
+    type: "confirmacao_agendamento",
+    date: new Date(Date.now() - 1800000).toISOString(), // 30 minutos atrás
+    read: false,
+    instrutorNome: "Maria Santos",
+    dateISO: "2025-12-18",
+    time: "10:00",
+  },
+  {
+    id: "notif-6",
+    title: "Confirmação de Agendamento",
+    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-19")}, ${formatTime("09:00")}.`,
+    type: "confirmacao_agendamento",
+    date: new Date(Date.now() - 900000).toISOString(), // 15 minutos atrás
+    read: false,
+    instrutorNome: "João Silva",
+    dateISO: "2025-12-19",
+    time: "09:00",
+  },
+  {
+    id: "notif-7",
+    title: "Confirmação de Agendamento",
+    message: `Tudo certo! Sua aula com Carlos Oliveira foi confirmada para ${getDiaSemana("2025-12-20")}, ${formatTime("11:00")}.`,
+    type: "confirmacao_agendamento",
+    date: new Date(Date.now() - 600000).toISOString(), // 10 minutos atrás
+    read: false,
+    instrutorNome: "Carlos Oliveira",
+    dateISO: "2025-12-20",
+    time: "11:00",
+  },
+
+  // Recusa/Cancelamento (aulas RECUSADA ou CANCELADA)
+  {
+    id: "notif-8",
+    title: "Atenção: Aula Cancelada",
+    message: "A aula de amanhã foi cancelada pelo instrutor. Toque para reagendar.",
+    type: "recusa_cancelamento",
+    date: new Date(Date.now() - 7200000).toISOString(), // 2 horas atrás
+    read: false,
+    instrutorNome: "Ana Costa",
+    dateISO: "2025-12-17",
+    time: "08:00",
+  },
+  {
+    id: "notif-9",
+    title: "Atenção: Aula Cancelada",
+    message: "A aula foi cancelada pelo instrutor. Toque para reagendar.",
+    type: "recusa_cancelamento",
+    date: new Date(Date.now() - 10800000).toISOString(), // 3 horas atrás
+    read: true,
+    instrutorNome: "Pedro Alves",
+    dateISO: "2025-12-18",
+    time: "17:00",
+  },
+
+  // Lembrete de Véspera (24h antes) - para aulas futuras
+  {
+    id: "notif-10",
+    title: "Lembrete: Aula Amanhã",
+    message: `Lembrete: Você tem aula de direção amanhã às ${formatTime("09:00")}. Não esqueça sua CNH/LADV!`,
+    type: "lembrete_vespera",
+    date: new Date(Date.now() - 3600000).toISOString(), // 1 hora atrás
+    read: false,
+    instrutorNome: "João Silva",
+    dateISO: "2025-12-19",
+    time: "09:00",
+  },
+  {
+    id: "notif-11",
+    title: "Lembrete: Aula Amanhã",
+    message: `Lembrete: Você tem aula de direção amanhã às ${formatTime("11:00")}. Não esqueça sua CNH/LADV!`,
+    type: "lembrete_vespera",
+    date: new Date(Date.now() - 5400000).toISOString(), // 1.5 horas atrás
+    read: false,
+    instrutorNome: "Carlos Oliveira",
+    dateISO: "2025-12-20",
+    time: "11:00",
+  },
+
+  // Lembrete de Saída (1-2h antes)
+  {
+    id: "notif-12",
     title: "Sua aula começa em breve!",
     message: "Sua aula começa em breve! Prepare-se para ir ao ponto de encontro.",
     type: "lembrete_saida",
-    date: new Date(Date.now() - 900000).toISOString(), // 15 minutos atrás
+    date: new Date(Date.now() - 1800000).toISOString(), // 30 minutos atrás
     read: false,
+    instrutorNome: "João Silva",
+    dateISO: "2025-12-19",
+    time: "09:00",
+  },
+
+  // Lembrete de Pagamento (5 min após término) - para aulas CONCLUIDA
+  {
+    id: "notif-13",
+    title: "Lembrete de Pagamento",
+    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    type: "lembrete_pagamento",
+    date: new Date(Date.now() - 10800000).toISOString(), // 3 horas atrás
+    read: true,
     instrutorNome: "Carlos Oliveira",
     dateISO: "2025-12-15",
     time: "14:00",
   },
   {
-    id: "5",
+    id: "notif-14",
     title: "Lembrete de Pagamento",
     message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
     type: "lembrete_pagamento",
-    date: new Date(Date.now() - 7200000).toISOString(), // 2 horas atrás
-    read: true,
-    instrutorNome: "Ana Costa",
-    dateISO: "2025-12-17",
-    time: "16:00",
+    date: new Date(Date.now() - 14400000).toISOString(), // 4 horas atrás
+    read: false,
+    instrutorNome: "Carlos Oliveira",
+    dateISO: "2025-12-16",
+    time: "15:00",
   },
   {
-    id: "6",
+    id: "notif-15",
+    title: "Lembrete de Pagamento",
+    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    type: "lembrete_pagamento",
+    date: new Date(Date.now() - 18000000).toISOString(), // 5 horas atrás
+    read: true,
+    instrutorNome: "Ana Costa",
+    dateISO: "2025-12-19",
+    time: "15:00",
+  },
+  {
+    id: "notif-16",
+    title: "Lembrete de Pagamento",
+    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    type: "lembrete_pagamento",
+    date: new Date(Date.now() - 21600000).toISOString(), // 6 horas atrás
+    read: false,
+    instrutorNome: "Pedro Alves",
+    dateISO: "2025-12-20",
+    time: "14:00",
+  },
+
+  // Recibo Confirmado (pagamento confirmado pelo instrutor)
+  {
+    id: "notif-17",
     title: "Recibo Confirmado",
     message: "Pagamento confirmado pelo instrutor. Obrigado!",
     type: "recibo_confirmado",
-    date: new Date(Date.now() - 86400000).toISOString(), // 1 dia atrás
+    date: new Date(Date.now() - 172800000).toISOString(), // 2 dias atrás
     read: true,
-    instrutorNome: "Pedro Alves",
-    dateISO: "2025-12-14",
+    instrutorNome: "Carlos Oliveira",
+    dateISO: "2025-12-15",
     time: "14:00",
+  },
+  {
+    id: "notif-18",
+    title: "Recibo Confirmado",
+    message: "Pagamento confirmado pelo instrutor. Obrigado!",
+    type: "recibo_confirmado",
+    date: new Date(Date.now() - 129600000).toISOString(), // 1.5 dias atrás
+    read: true,
+    instrutorNome: "Carlos Oliveira",
+    dateISO: "2025-12-16",
+    time: "15:00",
   },
 ];
 
@@ -200,4 +364,5 @@ export function getNotificationColor(type: NotificationType["type"]) {
       return "#666666";
   }
 }
+
 
