@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
   searchButtonText: {
     flex: 1,
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "600",
     color: "#000000",
   },
   aulasSection: {
