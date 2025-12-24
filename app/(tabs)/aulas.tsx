@@ -148,30 +148,33 @@ export default function AulasScreen() {
                           onPress={() => setSelectedItem(item)}
                           activeOpacity={0.7}
                         >
-                          {item.status === "PENDENTE_CONFIRMACAO" && (
-                            <TouchableOpacity
-                              onPress={(e) => {
-                                e.stopPropagation();
-                                handleDeleteClick(item.id, item.instrutorNome);
-                              }}
-                              style={styles.removeButton}
-                            >
-                              <Ionicons
-                                name="trash-outline"
-                                size={18}
-                                color="#111111"
+                          <View style={styles.cardContent}>
+                            <View style={styles.imageContainer}>
+                              {item.status === "PENDENTE_CONFIRMACAO" && (
+                                <TouchableOpacity
+                                  onPress={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteClick(item.id, item.instrutorNome);
+                                  }}
+                                  style={styles.removeButton}
+                                >
+                                  <Ionicons
+                                    name="trash-outline"
+                                    size={18}
+                                    color="#111111"
+                                  />
+                                </TouchableOpacity>
+                              )}
+                              <Image
+                                source={{
+                                  uri:
+                                    item.instrutorFoto ||
+                                    getAdultImageUrl(item.instrutorNome),
+                                }}
+                                style={styles.image}
                               />
-                            </TouchableOpacity>
-                          )}
-                          <Image
-                            source={{
-                              uri:
-                                item.instrutorFoto ||
-                                getAdultImageUrl(item.instrutorNome),
-                            }}
-                            style={styles.avatar}
-                          />
-                          <View style={styles.cardInfo}>
+                            </View>
+                            <View style={styles.cardInfo}>
                             <ThemedText style={styles.cardTitle}>
                               {item.instrutorNome}
                             </ThemedText>
@@ -205,27 +208,13 @@ export default function AulasScreen() {
                                     {ui.label}
                                   </ThemedText>
                                 </View>
-                                <ThemedText style={styles.statusDescription}>
-                                  {ui.description}
-                                </ThemedText>
-                                {item.detalhes && (
-                                  <View style={styles.detalhesContainer}>
-                                    <Ionicons
-                                      name="information-circle"
-                                      size={14}
-                                      color="#666666"
-                                    />
-                                    <ThemedText style={styles.detalhesText}>
-                                      {item.detalhes}
-                                    </ThemedText>
-                                  </View>
-                                )}
                               </View>
                               <ThemedText style={styles.cardPrice}>
                                 {formatBRL(item.precoHora)}
                               </ThemedText>
                             </View>
                           </View>
+                        </View>
                         </TouchableOpacity>
                       );
                     })()
@@ -359,6 +348,18 @@ export default function AulasScreen() {
                                     >
                                       {ui.description}
                                     </ThemedText>
+                                    {selectedItem.detalhes && (
+                                      <View style={styles.modalDetalhesContainer}>
+                                        <Ionicons
+                                          name="information-circle"
+                                          size={14}
+                                          color="#666666"
+                                        />
+                                        <ThemedText style={styles.modalDetalhesText}>
+                                          {selectedItem.detalhes}
+                                        </ThemedText>
+                                      </View>
+                                    )}
                                   </>
                                 );
                               })()}
@@ -366,16 +367,6 @@ export default function AulasScreen() {
                           </View>
                         </View>
 
-                        {selectedItem.detalhes && (
-                          <View style={styles.modalDetalhesSection}>
-                            <ThemedText style={styles.modalDetalhesTitle}>
-                              Detalhes
-                            </ThemedText>
-                            <ThemedText style={styles.modalDetalhesText}>
-                              {selectedItem.detalhes}
-                            </ThemedText>
-                          </View>
-                        )}
                       </View>
                     </ScrollView>
                   </>
@@ -459,38 +450,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   dayTitle: {
-    fontSize: 14,
-    fontWeight: "900",
+    fontSize: 16,
+    fontWeight: "700",
     color: "#111111",
   },
   dayList: {
     gap: 10,
   },
   card: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
+    width: "100%",
     backgroundColor: "#FFFFFF",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    gap: 12,
+    borderRadius: 16,
+    paddingVertical: 12,
+  },
+  cardContent: {
+    flexDirection: "row",
+    gap: 16,
+    alignItems: "stretch",
+  },
+  imageContainer: {
     position: "relative",
   },
-  avatar: {
-    width: 60,
-    height: 60,
+  image: {
+    width: 100,
+    height: 100,
     borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
   cardInfo: {
     flex: 1,
+    gap: 4,
+    justifyContent: "space-between",
+    paddingTop: 0,
+    marginTop: 0,
+    paddingBottom: 0,
+    marginBottom: 0,
   },
   cardTitle: {
-    fontSize: 14,
-    fontWeight: "900",
-    color: "#111111",
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#000000",
+    flex: 1,
     marginBottom: 8,
   },
   cardTimeContainer: {
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
   },
   cardTime: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "500",
     color: "#111111",
     letterSpacing: 0.3,
   },
@@ -517,11 +517,9 @@ const styles = StyleSheet.create({
   },
   cardPrice: {
     fontSize: 14,
-    fontWeight: "900",
-    color: "#111111",
-    letterSpacing: 0.3,
-    alignSelf: "flex-start",
-    marginTop: 4,
+    fontWeight: "500",
+    color: "#000000",
+    marginTop: 0,
   },
   statusPill: {
     alignSelf: "flex-start",
@@ -538,6 +536,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "500",
     color: "#666666",
+    lineHeight: 14,
   },
   detalhesContainer: {
     marginTop: 8,
@@ -560,8 +559,8 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     position: "absolute",
-    top: 8,
-    right: 8,
+    top: 4,
+    right: 4,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -675,27 +674,26 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "500",
     color: "#666666",
-    lineHeight: 18,
+    lineHeight: 14,
   },
-  modalDetalhesSection: {
+  modalDetalhesContainer: {
     marginTop: 8,
-    padding: 16,
-    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
     backgroundColor: "#F5F5F5",
     borderWidth: 1,
     borderColor: "#E0E0E0",
   },
-  modalDetalhesTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111111",
-    marginBottom: 8,
-  },
   modalDetalhesText: {
-    fontSize: 14,
+    flex: 1,
+    fontSize: 12,
     fontWeight: "500",
     color: "#666666",
-    lineHeight: 20,
+    lineHeight: 16,
   },
   deleteModalOverlay: {
     flex: 1,
