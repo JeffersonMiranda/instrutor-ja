@@ -112,7 +112,7 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="filtros"
+          name="instrutores-filtros"
           options={{
             href: null, // Oculta do menu inferior
           }}

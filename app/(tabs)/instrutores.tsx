@@ -575,7 +575,7 @@ export default function InstrutoresScreen() {
 
   const navigateToFiltros = () => {
     router.push({
-      pathname: "/(tabs)/filtros",
+      pathname: "/(tabs)/instrutores-filtros",
       params: {
         distanciaMin: filtroDistanciaMin.toString(),
         distanciaMax: filtroDistanciaMax.toString(),

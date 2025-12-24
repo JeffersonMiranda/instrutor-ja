@@ -150,7 +150,7 @@ const RangeSlider = ({
   );
 };
 
-export default function FiltrosScreen() {
+export default function InstrutoresFiltrosScreen() {
   const params = useLocalSearchParams<{
     distanciaMin?: string;
     distanciaMax?: string;
@@ -535,3 +535,4 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 });
+
