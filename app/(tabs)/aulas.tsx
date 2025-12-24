@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   dayTitle: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: "700",
     color: "#111111",
   },
