@@ -47,6 +47,28 @@ const getDiaSemana = (dateISO: string): string => {
   return dias[date.getDay()];
 };
 
+// Função helper para formatar data completa
+const formatDateCompleta = (dateISO: string): string => {
+  const date = new Date(`${dateISO}T00:00:00`);
+  const meses = [
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+  ];
+  const dia = date.getDate();
+  const mes = meses[date.getMonth()];
+  return `${dia} de ${mes}`;
+};
+
 // Função helper para formatar horário
 const formatTime = (time: string): string => {
   const [hours] = time.split(":");
@@ -59,7 +81,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-1",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com Maria Santos foi confirmada para ${getDiaSemana("2025-12-15")}, ${formatTime("10:00")}.`,
+    message: `Tudo certo! Sua aula com Maria Santos foi confirmada para ${getDiaSemana("2025-12-15")}, ${formatDateCompleta("2025-12-15")} às ${formatTime("10:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 dias atrás
     read: false,
@@ -70,7 +92,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-2",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com Ana Costa foi confirmada para ${getDiaSemana("2025-12-15")}, ${formatTime("16:00")}.`,
+    message: `Tudo certo! Sua aula com Ana Costa foi confirmada para ${getDiaSemana("2025-12-15")}, ${formatDateCompleta("2025-12-15")} às ${formatTime("16:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 dias atrás
     read: false,
@@ -81,7 +103,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-3",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-16")}, ${formatTime("09:00")}.`,
+    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-16")}, ${formatDateCompleta("2025-12-16")} às ${formatTime("09:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 86400000).toISOString(), // 1 dia atrás
     read: false,
@@ -92,7 +114,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-4",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-17")}, ${formatTime("14:00")}.`,
+    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-17")}, ${formatDateCompleta("2025-12-17")} às ${formatTime("14:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 3600000).toISOString(), // 1 hora atrás
     read: false,
@@ -103,7 +125,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-5",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com Maria Santos foi confirmada para ${getDiaSemana("2025-12-18")}, ${formatTime("10:00")}.`,
+    message: `Tudo certo! Sua aula com Maria Santos foi confirmada para ${getDiaSemana("2025-12-18")}, ${formatDateCompleta("2025-12-18")} às ${formatTime("10:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 1800000).toISOString(), // 30 minutos atrás
     read: false,
@@ -114,7 +136,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-6",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-19")}, ${formatTime("09:00")}.`,
+    message: `Tudo certo! Sua aula com João Silva foi confirmada para ${getDiaSemana("2025-12-19")}, ${formatDateCompleta("2025-12-19")} às ${formatTime("09:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 900000).toISOString(), // 15 minutos atrás
     read: false,
@@ -125,7 +147,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-7",
     title: "Confirmação de Agendamento",
-    message: `Tudo certo! Sua aula com Carlos Oliveira foi confirmada para ${getDiaSemana("2025-12-20")}, ${formatTime("11:00")}.`,
+    message: `Tudo certo! Sua aula com Carlos Oliveira foi confirmada para ${getDiaSemana("2025-12-20")}, ${formatDateCompleta("2025-12-20")} às ${formatTime("11:00")}.`,
     type: "confirmacao_agendamento",
     date: new Date(Date.now() - 600000).toISOString(), // 10 minutos atrás
     read: false,
@@ -138,7 +160,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-8",
     title: "Atenção: Aula Cancelada",
-    message: "A aula de amanhã foi cancelada pelo instrutor. Toque para reagendar.",
+    message: `A aula com Ana Costa de ${formatDateCompleta("2025-12-17")} às ${formatTime("08:00")} foi cancelada pelo instrutor. Toque para reagendar.`,
     type: "recusa_cancelamento",
     date: new Date(Date.now() - 7200000).toISOString(), // 2 horas atrás
     read: false,
@@ -149,7 +171,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-9",
     title: "Atenção: Aula Cancelada",
-    message: "A aula foi cancelada pelo instrutor. Toque para reagendar.",
+    message: `A aula com Pedro Alves de ${formatDateCompleta("2025-12-18")} às ${formatTime("17:00")} foi cancelada pelo instrutor. Toque para reagendar.`,
     type: "recusa_cancelamento",
     date: new Date(Date.now() - 10800000).toISOString(), // 3 horas atrás
     read: true,
@@ -162,7 +184,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-10",
     title: "Lembrete: Aula Amanhã",
-    message: `Lembrete: Você tem aula de direção amanhã às ${formatTime("09:00")}. Não esqueça sua CNH/LADV!`,
+    message: `Lembrete: Você tem aula de direção com João Silva amanhã, ${formatDateCompleta("2025-12-19")} às ${formatTime("09:00")}. Não esqueça sua CNH/LADV!`,
     type: "lembrete_vespera",
     date: new Date(Date.now() - 3600000).toISOString(), // 1 hora atrás
     read: false,
@@ -173,7 +195,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-11",
     title: "Lembrete: Aula Amanhã",
-    message: `Lembrete: Você tem aula de direção amanhã às ${formatTime("11:00")}. Não esqueça sua CNH/LADV!`,
+    message: `Lembrete: Você tem aula de direção com Carlos Oliveira amanhã, ${formatDateCompleta("2025-12-20")} às ${formatTime("11:00")}. Não esqueça sua CNH/LADV!`,
     type: "lembrete_vespera",
     date: new Date(Date.now() - 5400000).toISOString(), // 1.5 horas atrás
     read: false,
@@ -186,7 +208,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-12",
     title: "Sua aula começa em breve!",
-    message: "Sua aula começa em breve! Prepare-se para ir ao ponto de encontro.",
+    message: `Sua aula com João Silva começa em breve às ${formatTime("09:00")}! Prepare-se para ir ao ponto de encontro.`,
     type: "lembrete_saida",
     date: new Date(Date.now() - 1800000).toISOString(), // 30 minutos atrás
     read: false,
@@ -199,7 +221,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-13",
     title: "Lembrete de Pagamento",
-    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    message: `Aula com Carlos Oliveira de ${formatDateCompleta("2025-12-15")} às ${formatTime("14:00")} finalizada? Lembre-se de realizar o pagamento direto ao instrutor.`,
     type: "lembrete_pagamento",
     date: new Date(Date.now() - 10800000).toISOString(), // 3 horas atrás
     read: true,
@@ -210,7 +232,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-14",
     title: "Lembrete de Pagamento",
-    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    message: `Aula com Carlos Oliveira de ${formatDateCompleta("2025-12-16")} às ${formatTime("15:00")} finalizada? Lembre-se de realizar o pagamento direto ao instrutor.`,
     type: "lembrete_pagamento",
     date: new Date(Date.now() - 14400000).toISOString(), // 4 horas atrás
     read: false,
@@ -221,7 +243,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-15",
     title: "Lembrete de Pagamento",
-    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    message: `Aula com Ana Costa de ${formatDateCompleta("2025-12-19")} às ${formatTime("15:00")} finalizada? Lembre-se de realizar o pagamento direto ao instrutor.`,
     type: "lembrete_pagamento",
     date: new Date(Date.now() - 18000000).toISOString(), // 5 horas atrás
     read: true,
@@ -232,7 +254,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-16",
     title: "Lembrete de Pagamento",
-    message: "Aula finalizada? Lembre-se de realizar o pagamento direto ao instrutor.",
+    message: `Aula com Pedro Alves de ${formatDateCompleta("2025-12-20")} às ${formatTime("14:00")} finalizada? Lembre-se de realizar o pagamento direto ao instrutor.`,
     type: "lembrete_pagamento",
     date: new Date(Date.now() - 21600000).toISOString(), // 6 horas atrás
     read: false,
@@ -245,7 +267,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-17",
     title: "Recibo Confirmado",
-    message: "Pagamento confirmado pelo instrutor. Obrigado!",
+    message: `Pagamento da aula com Carlos Oliveira de ${formatDateCompleta("2025-12-15")} às ${formatTime("14:00")} confirmado pelo instrutor. Obrigado!`,
     type: "recibo_confirmado",
     date: new Date(Date.now() - 172800000).toISOString(), // 2 dias atrás
     read: true,
@@ -256,7 +278,7 @@ const mockNotifications: NotificationType[] = [
   {
     id: "notif-18",
     title: "Recibo Confirmado",
-    message: "Pagamento confirmado pelo instrutor. Obrigado!",
+    message: `Pagamento da aula com Carlos Oliveira de ${formatDateCompleta("2025-12-16")} às ${formatTime("15:00")} confirmado pelo instrutor. Obrigado!`,
     type: "recibo_confirmado",
     date: new Date(Date.now() - 129600000).toISOString(), // 1.5 dias atrás
     read: true,
