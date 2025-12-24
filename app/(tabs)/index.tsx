@@ -142,16 +142,6 @@ export default function HomeScreen() {
               <ThemedText style={styles.statLabel}>Concluídas</ThemedText>
             </View>
           </View>
-
-          <View style={styles.totalCard}>
-            <View style={styles.totalRow}>
-              <Ionicons name="cash-outline" size={20} color="#111111" />
-              <ThemedText style={styles.totalLabel}>Total Investido</ThemedText>
-            </View>
-            <ThemedText style={styles.totalValue}>
-              {formatBRL(totalGasto)}
-        </ThemedText>
-          </View>
         </View>
 
         {/* Seção: Próximas Aulas Confirmadas */}
