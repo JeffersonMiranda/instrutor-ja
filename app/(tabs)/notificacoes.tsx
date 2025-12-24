@@ -10,8 +10,7 @@ import { router } from "expo-router";
 import { StyleSheet, TouchableOpacity, View, ScrollView } from "react-native";
 
 export default function NotificacoesScreen() {
-  const { notifications, markAsRead, markAllAsRead, unreadCount } =
-    useNotifications();
+  const { notifications, markAsRead } = useNotifications();
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -48,20 +47,7 @@ export default function NotificacoesScreen() {
             </ThemedText>
           </View>
         ) : (
-          <>
-            {unreadCount > 0 && (
-              <View style={styles.headerActions}>
-                <TouchableOpacity
-                  style={styles.markAllButton}
-                  onPress={markAllAsRead}
-                >
-                  <ThemedText style={styles.markAllText}>
-                    Marcar todas como lidas
-                  </ThemedText>
-                </TouchableOpacity>
-              </View>
-            )}
-            <ScrollView
+          <ScrollView
               style={styles.notificationsList}
               showsVerticalScrollIndicator={false}
             >
@@ -113,7 +99,6 @@ export default function NotificacoesScreen() {
                 );
               })}
             </ScrollView>
-          </>
         )}
       </View>
     </ScreenContainer>
@@ -123,20 +108,6 @@ export default function NotificacoesScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-  },
-  headerActions: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
-  },
-  markAllButton: {
-    alignSelf: "flex-end",
-  },
-  markAllText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#FFD700",
   },
   notificationsList: {
     flex: 1,
