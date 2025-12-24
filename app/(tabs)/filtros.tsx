@@ -1,3 +1,4 @@
+import { CategoriaBadge } from "@/components/categoria-badge";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL } from "@/utils/format";
@@ -343,15 +344,7 @@ export default function FiltrosScreen() {
                   ]}
                   onPress={() => toggleCategoria(categoria)}
                 >
-                  <ThemedText
-                    style={[
-                      styles.filtroButtonText,
-                      filtroCategorias.includes(categoria) &&
-                        styles.filtroButtonTextActive,
-                    ]}
-                  >
-                    {categoria}
-                  </ThemedText>
+                  <CategoriaBadge categoria={categoria} />
                 </TouchableOpacity>
               ))}
             </View>
