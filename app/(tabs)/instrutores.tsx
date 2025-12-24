@@ -1,3 +1,4 @@
+import { ReviewStar } from "@/components/review-star";
 import { ScreenContainer } from "@/components/screen-container";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL } from "@/utils/format";
@@ -670,14 +671,6 @@ export default function InstrutoresScreen() {
     filtroCategorias,
   ]);
 
-  const renderStars = (nota: number) => {
-    return (
-      <View style={styles.starContainer}>
-        <Ionicons name="star" size={16} color="#FFD700" />
-      </View>
-    );
-  };
-
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
     return (
       <TouchableOpacity
@@ -700,7 +693,7 @@ export default function InstrutoresScreen() {
                 {item.nome}
               </ThemedText>
               <View style={styles.ratingContainer}>
-                {renderStars(item.nota_media)}
+                <ReviewStar nota={item.nota_media} size={16} />
                 <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
               </View>
             </View>

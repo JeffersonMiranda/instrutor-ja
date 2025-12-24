@@ -1,4 +1,5 @@
 import { useReservaCart } from "@/components/reserva-cart-context";
+import { ReviewStar } from "@/components/review-star";
 import { ThemedText } from "@/components/themed-text";
 import { UserHeader } from "@/components/user-header";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
@@ -458,27 +459,6 @@ export default function InstrutorDetalhesScreen() {
     );
   }
 
-  const renderStars = (nota: number) => {
-    const stars = [];
-    const fullStars = Math.floor(nota);
-    const hasHalfStar = nota % 1 >= 0.5;
-
-    for (let i = 0; i < 5; i++) {
-      if (i < fullStars) {
-        stars.push(<Ionicons key={i} name="star" size={20} color="#FFD700" />);
-      } else if (i === fullStars && hasHalfStar) {
-        stars.push(
-          <Ionicons key={i} name="star-half" size={20} color="#FFD700" />
-        );
-      } else {
-        stars.push(
-          <Ionicons key={i} name="star-outline" size={20} color="#FFD700" />
-        );
-      }
-    }
-    return stars;
-  };
-
   // Retorna o ícone do veículo baseado na categoria
   const getVeiculoIcon = (categoria: string): "bicycle-outline" | "car" => {
     // A e ACC são motos
@@ -560,25 +540,22 @@ export default function InstrutorDetalhesScreen() {
                   <Ionicons name="shield-checkmark" size={20} color="#3498db" />
                 )}
               </View>
-              <TouchableOpacity
-                style={styles.favoriteButton}
-                onPress={() => setIsFavorited(!isFavorited)}
-              >
-                <Ionicons
-                  name={isFavorited ? "heart" : "heart-outline"}
-                  size={28}
-                  color={isFavorited ? "#FFD700" : "#666666"}
-                />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.ratingRow}>
-              <View style={styles.starsContainer}>
-                {renderStars(instrutor.nota_media)}
+              <View style={styles.nameRowRight}>
+                <ReviewStar nota={instrutor.nota_media} size={20} />
+                <ThemedText style={styles.notaInline}>
+                  {instrutor.nota_media}
+                </ThemedText>
+                <TouchableOpacity
+                  style={styles.favoriteButton}
+                  onPress={() => setIsFavorited(!isFavorited)}
+                >
+                  <Ionicons
+                    name={isFavorited ? "heart" : "heart-outline"}
+                    size={28}
+                    color={isFavorited ? "#FFD700" : "#666666"}
+                  />
+                </TouchableOpacity>
               </View>
-              <ThemedText style={styles.nota}>
-                {instrutor.nota_media}
-              </ThemedText>
             </View>
 
             {/* Informações adicionais */}
@@ -592,7 +569,7 @@ export default function InstrutorDetalhesScreen() {
               <View style={styles.infoRow}>
                 <Ionicons name="ribbon-outline" size={18} color="#666666" />
                 <ThemedText style={styles.infoText}>
-                  Instrutor Credenciado desde{" "}
+                  Credenciado desde{" "}
                   {new Date(instrutor.cadastradoDesde).getFullYear()}
                 </ThemedText>
               </View>
@@ -1085,23 +1062,17 @@ const styles = StyleSheet.create({
     gap: 8,
     flex: 1,
   },
+  nameRowRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
   nome: {
     fontSize: 24,
     fontWeight: "700",
     color: "#000000",
   },
-  ratingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 12,
-  },
-  starsContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  nota: {
+  notaInline: {
     fontSize: 18,
     fontWeight: "600",
     color: "#000000",
