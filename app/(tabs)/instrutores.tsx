@@ -840,11 +840,11 @@ const styles = StyleSheet.create({
   nameLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 4,
     flex: 1,
   },
   verifiedIcon: {
-    marginLeft: 4,
+    marginLeft: 0,
   },
   onlineIndicator: {
     position: "absolute",
@@ -859,7 +859,7 @@ const styles = StyleSheet.create({
   },
   cardInfo: {
     flex: 1,
-    gap: 4,
+    gap: 2,
     justifyContent: "space-between",
     paddingTop: 0,
     marginTop: 0,
@@ -897,6 +897,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    marginTop: -2,
   },
   locationText: {
     fontSize: 13,
