@@ -210,7 +210,7 @@ export default function InstrutoresFiltrosScreen() {
   const handleAplicarFiltros = () => {
     // Navega de volta passando os filtros atualizados
     router.replace({
-      pathname: "/(tabs)",
+      pathname: "/(tabs)/instrutores",
       params: {
         distanciaMin: filtroDistanciaMin.toString(),
         distanciaMax: filtroDistanciaMax.toString(),
