@@ -44,10 +44,6 @@ export default function AulasScreen() {
     instrutores?: string;
   }>();
   const [selectedItem, setSelectedItem] = useState<ReservaSlot | null>(null);
-  const [itemToDelete, setItemToDelete] = useState<{
-    id: string;
-    nome: string;
-  } | null>(null);
   const [itemToCancel, setItemToCancel] = useState<{
     id: string;
     nome: string;
@@ -58,21 +54,6 @@ export default function AulasScreen() {
   const [filtroInstrutores, setFiltroInstrutores] = useState<string[]>(
     params.instrutores ? params.instrutores.split(",") : []
   );
-
-  const handleDeleteClick = (itemId: string, instrutorNome: string) => {
-    setItemToDelete({ id: itemId, nome: instrutorNome });
-  };
-
-  const confirmDelete = () => {
-    if (itemToDelete) {
-      removeItem(itemToDelete.id);
-      setItemToDelete(null);
-    }
-  };
-
-  const cancelDelete = () => {
-    setItemToDelete(null);
-  };
 
   const confirmCancel = () => {
     if (itemToCancel) {
@@ -219,24 +200,6 @@ export default function AulasScreen() {
                         >
                           <View style={styles.cardContent}>
                             <View style={styles.imageContainer}>
-                              {item.status === "PENDENTE_CONFIRMACAO" && (
-                                <TouchableOpacity
-                                  onPress={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteClick(
-                                      item.id,
-                                      item.instrutorNome
-                                    );
-                                  }}
-                                  style={styles.removeButton}
-                                >
-                                  <Ionicons
-                                    name="trash-outline"
-                                    size={18}
-                                    color="#111111"
-                                  />
-                                </TouchableOpacity>
-                              )}
                               <Image
                                 source={{
                                   uri:
@@ -247,9 +210,19 @@ export default function AulasScreen() {
                               />
                             </View>
                             <View style={styles.cardInfo}>
-                              <ThemedText style={styles.cardTitle}>
-                                {item.instrutorNome}
-                              </ThemedText>
+                              <View style={styles.cardTitleRow}>
+                                <ThemedText style={styles.cardTitle}>
+                                  {item.instrutorNome}
+                                </ThemedText>
+                                {item.verificado && (
+                                  <Ionicons
+                                    name="shield-checkmark"
+                                    size={16}
+                                    color="#3498db"
+                                    style={styles.cardVerifiedIcon}
+                                  />
+                                )}
+                              </View>
                               {item.bairro && item.cidade && (
                                 <View style={styles.locationRow}>
                                   <Ionicons
@@ -455,52 +428,6 @@ export default function AulasScreen() {
         </TouchableWithoutFeedback>
       </Modal>
 
-      {/* Modal de confirmação de exclusão */}
-      <Modal
-        visible={itemToDelete !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={cancelDelete}
-      >
-        <TouchableWithoutFeedback onPress={cancelDelete}>
-          <View style={styles.deleteModalOverlay}>
-            <TouchableWithoutFeedback>
-              <View style={styles.deleteModalContent}>
-                <View style={styles.deleteModalHeader}>
-                  <Ionicons name="warning-outline" size={32} color="#C62828" />
-                  <ThemedText style={styles.deleteModalTitle}>
-                    Cancelar reserva
-                  </ThemedText>
-                </View>
-
-                <ThemedText style={styles.deleteModalMessage}>
-                  Deseja cancelar essa reserva?
-                </ThemedText>
-
-                <View style={styles.deleteModalActions}>
-                  <TouchableOpacity
-                    onPress={cancelDelete}
-                    style={styles.deleteModalCancelButton}
-                  >
-                    <ThemedText style={styles.deleteModalCancelText}>
-                      Cancelar
-                    </ThemedText>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={confirmDelete}
-                    style={styles.deleteModalConfirmButton}
-                  >
-                    <ThemedText style={styles.deleteModalConfirmText}>
-                      Confirmar
-                    </ThemedText>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
-
       {/* Modal de confirmação de cancelamento de aula */}
       <Modal
         visible={itemToCancel !== null}
@@ -625,25 +552,33 @@ const styles = StyleSheet.create({
   },
   cardInfo: {
     flex: 1,
-    gap: 4,
+    gap: 2,
     justifyContent: "space-between",
     paddingTop: 0,
     marginTop: 0,
     paddingBottom: 0,
     marginBottom: 0,
   },
+  cardTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 4,
+  },
   cardTitle: {
     fontSize: 18,
     fontWeight: "700",
     color: "#000000",
     flex: 1,
-    marginBottom: 4,
+  },
+  cardVerifiedIcon: {
+    marginLeft: 4,
   },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    marginBottom: 8,
+    marginBottom: 2,
   },
   locationText: {
     fontSize: 13,
@@ -654,7 +589,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 8,
+    marginBottom: 2,
   },
   cardTime: {
     fontSize: 14,
@@ -697,25 +632,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#666666",
     lineHeight: 16,
-  },
-  removeButton: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
-    zIndex: 10,
   },
   modalOverlay: {
     flex: 1,
