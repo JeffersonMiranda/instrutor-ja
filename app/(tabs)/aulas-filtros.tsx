@@ -1,9 +1,16 @@
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
+import { StatusPill } from "@/components/status-pill";
 import { ThemedText } from "@/components/themed-text";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function AulasFiltrosScreen() {
   const { reservas } = useReservaCart();
@@ -27,21 +34,37 @@ export default function AulasFiltrosScreen() {
     "RECUSADA",
   ];
 
-  const statusLabels: Record<string, string> = {
-    PENDENTE_CONFIRMACAO: "Pendente",
-    CONFIRMADA: "Confirmada",
-    CONCLUIDA: "Concluída",
-    CANCELADA: "Cancelada",
-    RECUSADA: "Recusada",
+  // Função helper para gerar URL de imagem de adulto baseado no nome
+  const getAdultImageUrl = (
+    nome: string,
+    genero: "male" | "female" = "male"
+  ): string => {
+    const seed = nome.toLowerCase().replace(/\s+/g, "");
+    const hash = Math.abs(
+      seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+    );
+    const id = (hash % 50) + 1;
+
+    if (genero === "female") {
+      return `https://randomuser.me/api/portraits/women/${id}.jpg`;
+    }
+    return `https://randomuser.me/api/portraits/men/${id}.jpg`;
   };
 
-  // Obtém instrutores únicos das reservas
+  // Obtém instrutores únicos das reservas com suas fotos
   const instrutoresDisponiveis = useMemo(() => {
-    const instrutores = new Set<string>();
+    const instrutoresMap = new Map<string, string>();
     reservas.forEach((reserva) => {
-      instrutores.add(reserva.instrutorNome);
+      if (!instrutoresMap.has(reserva.instrutorNome)) {
+        instrutoresMap.set(
+          reserva.instrutorNome,
+          reserva.instrutorFoto || getAdultImageUrl(reserva.instrutorNome)
+        );
+      }
     });
-    return Array.from(instrutores).sort();
+    return Array.from(instrutoresMap.entries())
+      .map(([nome, foto]) => ({ nome, foto }))
+      .sort((a, b) => a.nome.localeCompare(b.nome));
   }, [reservas]);
 
   const clearAllFilters = () => {
@@ -98,58 +121,71 @@ export default function AulasFiltrosScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.filtrosContainer}>
-          {/* Filtro por Status */}
-          <View style={styles.filtroSection}>
-            <ThemedText style={styles.filtroLabel}>Status</ThemedText>
-            <View style={styles.filtroButtons}>
-              {statusDisponiveis.map((status) => (
-                <TouchableOpacity
-                  key={status}
-                  style={[
-                    styles.filtroButton,
-                    filtroStatus.includes(status) && styles.filtroButtonActive,
-                  ]}
-                  onPress={() => toggleStatus(status)}
-                >
-                  <ThemedText
-                    style={[
-                      styles.filtroButtonText,
-                      filtroStatus.includes(status) &&
-                        styles.filtroButtonTextActive,
-                    ]}
-                  >
-                    {statusLabels[status]}
-                  </ThemedText>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
           {/* Filtro por Instrutores */}
           <View style={styles.filtroSection}>
             <ThemedText style={styles.filtroLabel}>Instrutores</ThemedText>
-            <View style={styles.filtroButtons}>
-              {instrutoresDisponiveis.map((instrutor) => (
-                <TouchableOpacity
-                  key={instrutor}
-                  style={[
-                    styles.filtroButton,
-                    filtroInstrutores.includes(instrutor) &&
-                      styles.filtroButtonActive,
-                  ]}
-                  onPress={() => toggleInstrutor(instrutor)}
-                >
-                  <ThemedText
+            <View style={styles.instrutoresGrid}>
+              {instrutoresDisponiveis.map((instrutor) => {
+                const isSelected = filtroInstrutores.includes(instrutor.nome);
+                return (
+                  <TouchableOpacity
+                    key={instrutor.nome}
                     style={[
-                      styles.filtroButtonText,
-                      filtroInstrutores.includes(instrutor) &&
-                        styles.filtroButtonTextActive,
+                      styles.instrutorCard,
+                      isSelected && styles.instrutorCardActive,
                     ]}
+                    onPress={() => toggleInstrutor(instrutor.nome)}
                   >
-                    {instrutor}
-                  </ThemedText>
-                </TouchableOpacity>
-              ))}
+                    <View style={styles.instrutorImageContainer}>
+                      <Image
+                        source={{ uri: instrutor.foto }}
+                        style={styles.instrutorImage}
+                      />
+                      {isSelected && (
+                        <View style={styles.instrutorCheckmark}>
+                          <View style={styles.instrutorCheckmarkInner} />
+                        </View>
+                      )}
+                    </View>
+                    <ThemedText
+                      style={[
+                        styles.instrutorName,
+                        isSelected && styles.instrutorNameActive,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {instrutor.nome}
+                    </ThemedText>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Filtro por Status */}
+          <View style={styles.filtroSection}>
+            <ThemedText style={styles.filtroLabel}>Status</ThemedText>
+            <View style={styles.statusGrid}>
+              {statusDisponiveis.map((status) => {
+                const isSelected = filtroStatus.includes(status);
+                return (
+                  <TouchableOpacity
+                    key={status}
+                    style={[
+                      styles.statusCard,
+                      isSelected && styles.statusCardActive,
+                    ]}
+                    onPress={() => toggleStatus(status)}
+                  >
+                    <StatusPill status={status as any} />
+                    {isSelected && (
+                      <View style={styles.statusCheckmark}>
+                        <View style={styles.statusCheckmarkInner} />
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
         </View>
@@ -234,6 +270,87 @@ const styles = StyleSheet.create({
   },
   filtroButtonTextActive: {
     color: "#FFFFFF",
+    fontWeight: "700",
+  },
+  statusGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  statusCard: {
+    position: "relative",
+  },
+  statusCardActive: {
+    opacity: 1,
+  },
+  statusCheckmark: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#FFD700",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  statusCheckmarkInner: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#000000",
+  },
+  instrutoresGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 16,
+  },
+  instrutorCard: {
+    alignItems: "center",
+    width: 100,
+  },
+  instrutorCardActive: {
+    opacity: 1,
+  },
+  instrutorImageContainer: {
+    position: "relative",
+    marginBottom: 8,
+  },
+  instrutorImage: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "#F5F5F5",
+  },
+  instrutorCheckmark: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "#FFD700",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  instrutorCheckmarkInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#000000",
+  },
+  instrutorName: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#999999",
+    textAlign: "center",
+  },
+  instrutorNameActive: {
+    color: "#000000",
     fontWeight: "700",
   },
   footer: {

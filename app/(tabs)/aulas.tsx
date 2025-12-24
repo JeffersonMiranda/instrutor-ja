@@ -2,6 +2,7 @@ import { FiltrosButton } from "@/components/filtros-button";
 import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ScreenContainer } from "@/components/screen-container";
+import { getStatusUIHelper, StatusPill } from "@/components/status-pill";
 import { ThemedText } from "@/components/themed-text";
 import { formatBRL, formatDateExtenso, formatTimeRange } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
@@ -65,59 +66,6 @@ export default function AulasScreen() {
 
   const cancelDelete = () => {
     setItemToDelete(null);
-  };
-
-  const getStatusUI = (
-    status?:
-      | "PENDENTE_CONFIRMACAO"
-      | "CONFIRMADA"
-      | "CONCLUIDA"
-      | "RECUSADA"
-      | "CANCELADA"
-  ) => {
-    switch (status) {
-      case "CONFIRMADA":
-        return {
-          label: "Confirmada",
-          description: "Aula confirmada pelo instrutor",
-          bg: "#E8F5E9",
-          border: "#2E7D32",
-          text: "#2E7D32",
-        };
-      case "CONCLUIDA":
-        return {
-          label: "Concluída",
-          description: "Aula já foi realizada",
-          bg: "#E3F2FD",
-          border: "#1565C0",
-          text: "#1565C0",
-        };
-      case "CANCELADA":
-        return {
-          label: "Cancelada",
-          description: "Aula foi cancelada pelo instrutor",
-          bg: "#FFEBEE",
-          border: "#C62828",
-          text: "#C62828",
-        };
-      case "RECUSADA":
-        return {
-          label: "Recusada",
-          description: "Aula foi recusada pelo instrutor",
-          bg: "#FFEBEE",
-          border: "#C62828",
-          text: "#C62828",
-        };
-      case "PENDENTE_CONFIRMACAO":
-      default:
-        return {
-          label: "Pendente",
-          description: "Aguardando confirmação do instrutor",
-          bg: "#FFF8E1",
-          border: "#F9A825",
-          text: "#8D6E00",
-        };
-    }
   };
 
   // Atualiza filtros quando volta da tela de filtros
@@ -222,90 +170,68 @@ export default function AulasScreen() {
                     </View>
 
                     <View style={styles.dayList}>
-                      {groupedByDay[day].map((item) =>
-                        (() => {
-                          const ui = getStatusUI(item.status);
-                          return (
-                            <TouchableOpacity
-                              key={item.id}
-                              style={styles.card}
-                              onPress={() => setSelectedItem(item)}
-                              activeOpacity={0.7}
-                            >
-                              <View style={styles.cardContent}>
-                                <View style={styles.imageContainer}>
-                                  {item.status === "PENDENTE_CONFIRMACAO" && (
-                                    <TouchableOpacity
-                                      onPress={(e) => {
-                                        e.stopPropagation();
-                                        handleDeleteClick(
-                                          item.id,
-                                          item.instrutorNome
-                                        );
-                                      }}
-                                      style={styles.removeButton}
-                                    >
-                                      <Ionicons
-                                        name="trash-outline"
-                                        size={18}
-                                        color="#111111"
-                                      />
-                                    </TouchableOpacity>
-                                  )}
-                                  <Image
-                                    source={{
-                                      uri:
-                                        item.instrutorFoto ||
-                                        getAdultImageUrl(item.instrutorNome),
-                                    }}
-                                    style={styles.image}
+                      {groupedByDay[day].map((item) => (
+                        <TouchableOpacity
+                          key={item.id}
+                          style={styles.card}
+                          onPress={() => setSelectedItem(item)}
+                          activeOpacity={0.7}
+                        >
+                          <View style={styles.cardContent}>
+                            <View style={styles.imageContainer}>
+                              {item.status === "PENDENTE_CONFIRMACAO" && (
+                                <TouchableOpacity
+                                  onPress={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteClick(
+                                      item.id,
+                                      item.instrutorNome
+                                    );
+                                  }}
+                                  style={styles.removeButton}
+                                >
+                                  <Ionicons
+                                    name="trash-outline"
+                                    size={18}
+                                    color="#111111"
                                   />
-                                </View>
-                                <View style={styles.cardInfo}>
-                                  <ThemedText style={styles.cardTitle}>
-                                    {item.instrutorNome}
-                                  </ThemedText>
-                                  <View style={styles.cardTimeContainer}>
-                                    <Ionicons
-                                      name="time-outline"
-                                      size={14}
-                                      color="#111111"
-                                    />
-                                    <ThemedText style={styles.cardTime}>
-                                      {formatTimeRange(item.time)}
-                                    </ThemedText>
-                                  </View>
-                                  <View style={styles.statusPriceRow}>
-                                    <View style={styles.statusContainer}>
-                                      <View
-                                        style={[
-                                          styles.statusPill,
-                                          {
-                                            backgroundColor: ui.bg,
-                                            borderColor: ui.border,
-                                          },
-                                        ]}
-                                      >
-                                        <ThemedText
-                                          style={[
-                                            styles.statusText,
-                                            { color: ui.text },
-                                          ]}
-                                        >
-                                          {ui.label}
-                                        </ThemedText>
-                                      </View>
-                                    </View>
-                                    <ThemedText style={styles.cardPrice}>
-                                      {formatBRL(item.precoHora)}
-                                    </ThemedText>
-                                  </View>
-                                </View>
+                                </TouchableOpacity>
+                              )}
+                              <Image
+                                source={{
+                                  uri:
+                                    item.instrutorFoto ||
+                                    getAdultImageUrl(item.instrutorNome),
+                                }}
+                                style={styles.image}
+                              />
+                            </View>
+                            <View style={styles.cardInfo}>
+                              <ThemedText style={styles.cardTitle}>
+                                {item.instrutorNome}
+                              </ThemedText>
+                              <View style={styles.cardTimeContainer}>
+                                <Ionicons
+                                  name="time-outline"
+                                  size={14}
+                                  color="#111111"
+                                />
+                                <ThemedText style={styles.cardTime}>
+                                  {formatTimeRange(item.time)}
+                                </ThemedText>
                               </View>
-                            </TouchableOpacity>
-                          );
-                        })()
-                      )}
+                              <View style={styles.statusPriceRow}>
+                                <View style={styles.statusContainer}>
+                                  <StatusPill status={item.status} />
+                                </View>
+                                <ThemedText style={styles.cardPrice}>
+                                  {formatBRL(item.precoHora)}
+                                </ThemedText>
+                              </View>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
                     </View>
                   </View>
                 ))}
@@ -411,27 +337,12 @@ export default function AulasScreen() {
                             </ThemedText>
                             <View style={styles.modalStatusContainer}>
                               {(() => {
-                                const ui = getStatusUI(selectedItem.status);
+                                const ui = getStatusUIHelper(
+                                  selectedItem.status
+                                );
                                 return (
                                   <>
-                                    <View
-                                      style={[
-                                        styles.modalStatusPill,
-                                        {
-                                          backgroundColor: ui.bg,
-                                          borderColor: ui.border,
-                                        },
-                                      ]}
-                                    >
-                                      <ThemedText
-                                        style={[
-                                          styles.modalStatusText,
-                                          { color: ui.text },
-                                        ]}
-                                      >
-                                        {ui.label}
-                                      </ThemedText>
-                                    </View>
+                                    <StatusPill status={selectedItem.status} />
                                     <ThemedText
                                       style={styles.modalStatusDescription}
                                     >
@@ -635,23 +546,6 @@ const styles = StyleSheet.create({
     color: "#000000",
     marginTop: 0,
   },
-  statusPill: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: "900",
-  },
-  statusDescription: {
-    fontSize: 11,
-    fontWeight: "500",
-    color: "#666666",
-    lineHeight: 14,
-  },
   detalhesContainer: {
     marginTop: 8,
     flexDirection: "row",
@@ -772,17 +666,6 @@ const styles = StyleSheet.create({
   },
   modalStatusContainer: {
     gap: 8,
-  },
-  modalStatusPill: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  modalStatusText: {
-    fontSize: 12,
-    fontWeight: "900",
   },
   modalStatusDescription: {
     fontSize: 12,
