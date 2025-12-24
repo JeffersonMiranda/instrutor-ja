@@ -567,37 +567,38 @@ export default function InstrutorDetalhesScreen() {
 
             {/* Informações adicionais */}
             <View style={styles.infoSection}>
-              <View style={styles.infoRow}>
-                <Ionicons name="location-outline" size={18} color="#666666" />
-                <ThemedText style={styles.infoText}>
-                  {instrutor.cidade}
+              <View style={styles.infoItem}>
+                <ThemedText style={styles.infoLabel}>Localidade</ThemedText>
+                <ThemedText style={styles.infoValue}>
+                  {instrutor.bairro}, {instrutor.cidade}
                 </ThemedText>
               </View>
-              <View style={styles.infoRow}>
-                <Ionicons name="ribbon-outline" size={18} color="#666666" />
-                <ThemedText style={styles.infoText}>
-                  Credenciado desde{" "}
+              <View style={styles.infoItem}>
+                <ThemedText style={styles.infoLabel}>
+                  Credenciado desde
+                </ThemedText>
+                <ThemedText style={styles.infoValue}>
                   {new Date(instrutor.cadastradoDesde).getFullYear()}
                 </ThemedText>
               </View>
-              <View style={styles.infoRow}>
-                <Ionicons name="people-outline" size={18} color="#666666" />
-                <ThemedText style={styles.infoText}>
+              <View style={styles.infoItem}>
+                <ThemedText style={styles.infoLabel}>Alunos</ThemedText>
+                <ThemedText style={styles.infoValue}>
                   {instrutor.numeroAlunos}{" "}
                   {instrutor.numeroAlunos === 1 ? "aluno" : "alunos"}
                 </ThemedText>
               </View>
-              <View style={styles.infoRow}>
-                <Ionicons name="book-outline" size={18} color="#666666" />
-                <ThemedText style={styles.infoText}>
+              <View style={styles.infoItem}>
+                <ThemedText style={styles.infoLabel}>Aulas</ThemedText>
+                <ThemedText style={styles.infoValue}>
                   {instrutor.numeroAulas}{" "}
                   {instrutor.numeroAulas === 1 ? "aula" : "aulas"}
                 </ThemedText>
               </View>
-              <View style={styles.infoRow}>
-                <Ionicons name="card-outline" size={18} color="#666666" />
-                <ThemedText style={styles.infoText}>
-                  RENACH: {instrutor.renach}
+              <View style={styles.infoItem}>
+                <ThemedText style={styles.infoLabel}>RENACH</ThemedText>
+                <ThemedText style={styles.infoValue}>
+                  {instrutor.renach}
                 </ThemedText>
               </View>
             </View>
@@ -1096,19 +1097,24 @@ const styles = StyleSheet.create({
   },
   infoSection: {
     marginTop: 20,
-    gap: 12,
+    gap: 16,
+    alignItems: "flex-start",
     width: "100%",
   },
-  infoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  infoItem: {
+    width: "100%",
+    gap: 4,
   },
-  infoText: {
+  infoLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#666666",
+    letterSpacing: 0.3,
+  },
+  infoValue: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#666666",
-    flex: 1,
+    color: "#111111",
   },
   descricaoText: {
     fontSize: 15,
