@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     borderColor: "#E0E0E0",
   },
   modalTimelineTitle: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: "700",
     color: "#111111",
     marginBottom: 16,

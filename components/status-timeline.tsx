@@ -27,6 +27,14 @@ const statusLabels: Record<StatusType, string> = {
   CANCELADA: "Cancelada",
 };
 
+const statusDescriptions: Record<StatusType, string> = {
+  PENDENTE_CONFIRMACAO: "Aguardando o instrutor confirmar a aula",
+  CONFIRMADA: "Aula confirmada pelo instrutor",
+  CONCLUIDA: "Aula já foi realizada",
+  RECUSADA: "Aula recusada pelo instrutor",
+  CANCELADA: "Aula cancelada após confirmação",
+};
+
 const getStatusIndex = (status?: StatusType): number => {
   if (!status) return 0;
   if (status === "RECUSADA") return 0; // Recusada é alternativa a confirmada, fica no mesmo nível
@@ -69,25 +77,22 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
             />
           </View>
           <View style={styles.stepInfo}>
-            <View style={styles.stepTitleRow}>
-              <ThemedText
-                style={[
-                  styles.stepTitle,
-                  isRejected && styles.stepTitleRejected,
-                  !isRejected && currentIndex < 0 && styles.stepTitlePending,
-                ]}
-              >
-                {statusLabels["PENDENTE_CONFIRMACAO"]}
-              </ThemedText>
-              {!isRejected && currentIndex < 0 && (
-                <ThemedText style={styles.stepSubtitleInline}>
-                  Status atual
-                </ThemedText>
-              )}
-            </View>
-            {isRejected && (
+            <ThemedText
+              style={[
+                styles.stepTitle,
+                isRejected && styles.stepTitleRejected,
+                !isRejected && currentIndex < 0 && styles.stepTitlePending,
+              ]}
+            >
+              {statusLabels["PENDENTE_CONFIRMACAO"]}
+            </ThemedText>
+            {isRejected ? (
               <ThemedText style={styles.stepSubtitle}>
-                Aula recusada pelo instrutor
+                {statusDescriptions["RECUSADA"]}
+              </ThemedText>
+            ) : (
+              <ThemedText style={styles.stepSubtitle}>
+                {statusDescriptions["PENDENTE_CONFIRMACAO"]}
               </ThemedText>
             )}
           </View>
@@ -124,34 +129,25 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
               )}
             </View>
             <View style={styles.stepInfo}>
-              <View style={styles.stepTitleRow}>
-                <ThemedText
-                  style={[
-                    styles.stepTitle,
-                    isCancelled && styles.stepTitleRejected,
-                    !isCancelled &&
-                      currentIndex === 1 &&
-                      styles.stepTitleCurrent,
-                    !isCancelled && currentIndex < 1 && styles.stepTitlePending,
-                  ]}
-                >
-                  {isCancelled
-                    ? statusLabels["CANCELADA"]
-                    : statusLabels["CONFIRMADA"]}
-                </ThemedText>
-                {!isCancelled && currentIndex === 1 && (
-                  <ThemedText style={styles.stepSubtitleInline}>
-                    Status atual
-                  </ThemedText>
-                )}
-              </View>
-              {isCancelled && (
+              <ThemedText
+                style={[
+                  styles.stepTitle,
+                  isCancelled && styles.stepTitleRejected,
+                  !isCancelled && currentIndex < 1 && styles.stepTitlePending,
+                ]}
+              >
+                {isCancelled
+                  ? statusLabels["CANCELADA"]
+                  : statusLabels["CONFIRMADA"]}
+              </ThemedText>
+              {isCancelled ? (
                 <ThemedText style={styles.stepSubtitle}>
-                  Aula cancelada após confirmação
+                  {statusDescriptions["CANCELADA"]}
                 </ThemedText>
-              )}
-              {!isCancelled && currentIndex < 1 && (
-                <ThemedText style={styles.stepSubtitle}>Pendente</ThemedText>
+              ) : (
+                <ThemedText style={styles.stepSubtitle}>
+                  {statusDescriptions["CONFIRMADA"]}
+                </ThemedText>
               )}
             </View>
           </View>
@@ -176,25 +172,17 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
               </View>
             </View>
             <View style={styles.stepInfo}>
-              <View style={styles.stepTitleRow}>
-                <ThemedText
-                  style={[
-                    styles.stepTitle,
-                    currentIndex === 2 && styles.stepTitleCurrent,
-                    currentIndex < 2 && styles.stepTitlePending,
-                  ]}
-                >
-                  {statusLabels["CONCLUIDA"]}
-                </ThemedText>
-                {currentIndex === 2 && (
-                  <ThemedText style={styles.stepSubtitleInline}>
-                    Status atual
-                  </ThemedText>
-                )}
-              </View>
-              {currentIndex < 2 && (
-                <ThemedText style={styles.stepSubtitle}>Pendente</ThemedText>
-              )}
+              <ThemedText
+                style={[
+                  styles.stepTitle,
+                  currentIndex < 2 && styles.stepTitlePending,
+                ]}
+              >
+                {statusLabels["CONCLUIDA"]}
+              </ThemedText>
+              <ThemedText style={styles.stepSubtitle}>
+                {statusDescriptions["CONCLUIDA"]}
+              </ThemedText>
             </View>
           </View>
         </View>
@@ -270,28 +258,14 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 2,
   },
-  stepTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 4,
-  },
   stepTitle: {
     fontSize: 14,
     fontWeight: "600",
     color: "#111111",
-  },
-  stepTitleCurrent: {
-    fontWeight: "700",
-    color: "#1565C0",
+    marginBottom: 4,
   },
   stepTitlePending: {
     color: "#999999",
-  },
-  stepSubtitleInline: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#666666",
   },
   stepTitleRejected: {
     fontWeight: "700",
