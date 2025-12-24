@@ -79,6 +79,7 @@ interface Instrutor {
   telefone?: string;
   cidade: string;
   estado: string;
+  bairro: string;
   cadastradoDesde: string; // formato: "YYYY-MM-DD"
   numeroAlunos: number;
   numeroAulas: number;
@@ -203,6 +204,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511999999999",
     cidade: "São Paulo",
     estado: "SP",
+    bairro: "Vila Madalena",
     cadastradoDesde: "2020-03-15",
     numeroAlunos: 127,
     numeroAulas: 342,
@@ -234,6 +236,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511888888888",
     cidade: "Rio de Janeiro",
     estado: "RJ",
+    bairro: "Copacabana",
     cadastradoDesde: "2019-08-22",
     numeroAlunos: 203,
     numeroAulas: 521,
@@ -265,6 +268,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511777777777",
     cidade: "Belo Horizonte",
     estado: "MG",
+    bairro: "Savassi",
     cadastradoDesde: "2021-11-10",
     numeroAlunos: 89,
     numeroAulas: 198,
@@ -294,6 +298,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511666666666",
     cidade: "Curitiba",
     estado: "PR",
+    bairro: "Batel",
     cadastradoDesde: "2022-01-05",
     numeroAlunos: 156,
     numeroAulas: 287,
@@ -325,6 +330,7 @@ const instrutoresMockados: Instrutor[] = [
     telefone: "5511555555555",
     cidade: "Porto Alegre",
     estado: "RS",
+    bairro: "Moinhos de Vento",
     cadastradoDesde: "2023-05-20",
     numeroAlunos: 74,
     numeroAulas: 145,
@@ -855,6 +861,10 @@ export default function InstrutorDetalhesScreen() {
                                       instrutorId: instrutor.id,
                                       instrutorNome: instrutor.nome,
                                       instrutorFoto: instrutor.imagem,
+                                      bairro: instrutor.bairro,
+                                      cidade: instrutor.cidade,
+                                      renach: instrutor.renach,
+                                      verificado: instrutor.verificado,
                                       dateISO: selectedDate,
                                       time: hora,
                                       precoHora: preco,

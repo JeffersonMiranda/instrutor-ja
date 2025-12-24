@@ -1,3 +1,4 @@
+import { CategoriaBadge } from "@/components/categoria-badge";
 import { FiltrosButton } from "@/components/filtros-button";
 import type { ReservaSlot } from "@/components/reserva-cart-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
@@ -245,7 +246,14 @@ export default function AulasScreen() {
                                 </ThemedText>
                               </View>
                               <View style={styles.statusPriceRow}>
-                                <StatusPill status={item.status} />
+                                <View style={styles.statusCategoriaRow}>
+                                  <StatusPill status={item.status} />
+                                  {item.categoria && (
+                                    <CategoriaBadge
+                                      categoria={item.categoria}
+                                    />
+                                  )}
+                                </View>
                                 <ThemedText style={styles.cardPrice}>
                                   {formatBRL(item.precoHora)}
                                 </ThemedText>
@@ -284,6 +292,11 @@ export default function AulasScreen() {
                         <ThemedText style={styles.modalHeaderDate}>
                           {formatDateExtenso(selectedItem.dateISO)}
                         </ThemedText>
+                        {selectedItem.bairro && selectedItem.cidade && (
+                          <ThemedText style={styles.modalHeaderLocationText}>
+                            {selectedItem.bairro}, {selectedItem.cidade}
+                          </ThemedText>
+                        )}
                       </View>
                       <TouchableOpacity
                         onPress={() => setSelectedItem(null)}
@@ -300,6 +313,11 @@ export default function AulasScreen() {
                           style={styles.modalAvatar}
                         />
                         <View style={styles.modalInfoRight}>
+                          {selectedItem.renach && (
+                            <ThemedText style={styles.modalInfoValue}>
+                              RENACH: {selectedItem.renach}
+                            </ThemedText>
+                          )}
                           <ThemedText style={styles.modalInfoValue}>
                             {formatTimeRange(selectedItem.time)}
                           </ThemedText>
@@ -309,6 +327,25 @@ export default function AulasScreen() {
                           <View style={styles.modalStatusContainer}>
                             <StatusPill status={selectedItem.status} />
                           </View>
+                          {selectedItem.verificado && (
+                            <View style={styles.modalVerifiedRow}>
+                              <Ionicons
+                                name="shield-checkmark"
+                                size={16}
+                                color="#3498db"
+                              />
+                              <ThemedText style={styles.modalVerifiedText}>
+                                Verificado
+                              </ThemedText>
+                            </View>
+                          )}
+                          {selectedItem.categoria && (
+                            <View style={styles.modalCategoriaRow}>
+                              <CategoriaBadge
+                                categoria={selectedItem.categoria}
+                              />
+                            </View>
+                          )}
                         </View>
                       </View>
 
@@ -508,6 +545,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
+  statusCategoriaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   cardPrice: {
     fontSize: 14,
     fontWeight: "500",
@@ -585,12 +627,18 @@ const styles = StyleSheet.create({
   },
   modalHeaderLeft: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   modalHeaderDate: {
     fontSize: 14,
     fontWeight: "500",
     color: "#333333",
+  },
+  modalHeaderLocationText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#666666",
+    marginTop: 0,
   },
   modalCloseButton: {
     width: 32,
@@ -633,6 +681,21 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   modalStatusContainer: {
+    marginTop: 4,
+    alignItems: "flex-end",
+  },
+  modalVerifiedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 4,
+  },
+  modalVerifiedText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#3498db",
+  },
+  modalCategoriaRow: {
     marginTop: 4,
     alignItems: "flex-end",
   },
