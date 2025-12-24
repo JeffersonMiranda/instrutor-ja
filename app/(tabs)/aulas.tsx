@@ -130,11 +130,11 @@ export default function AulasScreen() {
     return acc;
   }, {});
 
-  // Ordena os dias por data (mais antiga primeiro)
+  // Ordena os dias por data (mais recente primeiro)
   const sortedDays = Object.keys(groupedByDay).sort((a, b) => {
     // Compara diretamente as strings ISO (YYYY-MM-DD)
-    // Para datas mais antigas primeiro: se a < b, a vem antes (retorna negativo)
-    return a.localeCompare(b);
+    // Para datas mais recentes primeiro: inverte a comparação
+    return b.localeCompare(a);
   });
 
   // Ordena as reservas dentro de cada dia por horário
