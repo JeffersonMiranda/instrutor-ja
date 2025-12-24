@@ -235,7 +235,7 @@ export default function AulasScreen() {
                                   </ThemedText>
                                 </View>
                               )}
-                              <View style={styles.timeStatusRow}>
+                              <View style={styles.timeCategoriaRow}>
                                 <View style={styles.cardTimeContainer}>
                                   <Ionicons
                                     name="time-outline"
@@ -246,12 +246,12 @@ export default function AulasScreen() {
                                     {formatTimeRange(item.time)}
                                   </ThemedText>
                                 </View>
-                                <StatusPill status={item.status} />
-                              </View>
-                              <View style={styles.categoriaPriceRow}>
                                 {item.categoria ? (
                                   <CategoriaBadge categoria={item.categoria} />
                                 ) : null}
+                              </View>
+                              <View style={styles.statusPriceRow}>
+                                <StatusPill status={item.status} />
                                 <ThemedText style={styles.cardPrice}>
                                   {formatBRL(item.precoHora)}
                                 </ThemedText>
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: "#666666",
   },
-  timeStatusRow: {
+  timeCategoriaRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     color: "#111111",
     letterSpacing: 0.3,
   },
-  categoriaPriceRow: {
+  statusPriceRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
