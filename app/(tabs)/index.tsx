@@ -102,7 +102,7 @@ export default function HomeScreen() {
         >
           <Ionicons name="search-outline" size={24} color="#000000" />
           <ThemedText style={styles.searchButtonText}>
-            Pesquisar Instrutores
+            Encontrar Instrutor(a)
         </ThemedText>
           <Ionicons name="arrow-forward" size={20} color="#000000" />
         </TouchableOpacity>
