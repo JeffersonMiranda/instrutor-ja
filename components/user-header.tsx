@@ -1,4 +1,4 @@
-import { useReservaCart } from "@/components/reserva-cart-context";
+import { useNotifications } from "@/components/notifications-context";
 import { ThemedText } from "@/components/themed-text";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -15,7 +15,7 @@ export function UserHeader({
   showBackButton = false,
   onBack,
 }: UserHeaderProps) {
-  const { count } = useReservaCart();
+  const { unreadCount } = useNotifications();
 
   const handleBack = () => {
     if (onBack) {
@@ -35,14 +35,14 @@ export function UserHeader({
       <ThemedText style={styles.title}>{title}</ThemedText>
       <View style={styles.spacer} />
       <TouchableOpacity
-        style={styles.cartButton}
-        onPress={() => router.push("/(tabs)/carrinho")}
+        style={styles.notificationButton}
+        onPress={() => router.push("/(tabs)/notificacoes")}
       >
-        <Ionicons name="cart-outline" size={24} color="#111111" />
-        {count > 0 && (
+        <Ionicons name="notifications-outline" size={24} color="#111111" />
+        {unreadCount > 0 && (
           <View style={styles.badge}>
             <ThemedText style={styles.badgeText}>
-              {count > 9 ? "9+" : count}
+              {unreadCount > 9 ? "9+" : unreadCount}
             </ThemedText>
           </View>
         )}
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     padding: 4,
     marginRight: 4,
   },
-  cartButton: {
+  notificationButton: {
     position: "relative",
     width: 40,
     height: 40,
