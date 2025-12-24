@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#000000",
     flex: 1,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   locationRow: {
     flexDirection: "row",

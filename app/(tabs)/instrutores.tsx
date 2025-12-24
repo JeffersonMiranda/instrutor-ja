@@ -682,18 +682,23 @@ export default function InstrutoresScreen() {
         <View style={styles.cardContent}>
           <View style={styles.imageContainer}>
             <Image source={{ uri: item.imagem }} style={styles.image} />
-            {item.verificado && (
-              <View style={styles.verifiedBadge}>
-                <Ionicons name="shield-checkmark" size={18} color="#3498db" />
-              </View>
-            )}
           </View>
 
           <View style={styles.cardInfo}>
             <View style={styles.nameRow}>
-              <ThemedText style={styles.nome} numberOfLines={1}>
-                {item.nome}
-              </ThemedText>
+              <View style={styles.nameLeft}>
+                <ThemedText style={styles.nome} numberOfLines={1}>
+                  {item.nome}
+                </ThemedText>
+                {item.verificado && (
+                  <Ionicons
+                    name="shield-checkmark"
+                    size={16}
+                    color="#3498db"
+                    style={styles.verifiedIcon}
+                  />
+                )}
+              </View>
               <View style={styles.ratingContainer}>
                 <ReviewStar nota={item.nota_media} size={16} />
                 <ThemedText style={styles.nota}>{item.nota_media}</ThemedText>
@@ -832,12 +837,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#F5F5F5",
   },
-  verifiedBadge: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    justifyContent: "center",
+  nameLeft: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 6,
+    flex: 1,
+  },
+  verifiedIcon: {
+    marginLeft: 4,
   },
   onlineIndicator: {
     position: "absolute",
