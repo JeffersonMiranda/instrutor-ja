@@ -1,4 +1,5 @@
 import { CategoriaBadge } from "@/components/categoria-badge";
+import { useFavorites } from "@/components/favorites-context";
 import { FiltrosButton } from "@/components/filtros-button";
 import { ReviewStar } from "@/components/review-star";
 import { ScreenContainer } from "@/components/screen-container";
@@ -514,6 +515,8 @@ export default function InstrutoresScreen() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const [activeTab, setActiveTab] = useState<"todos" | "favoritos">("todos");
+  const { favoritos } = useFavorites();
   const flatListRef = useRef<FlatList>(null);
 
   const ITEMS_PER_PAGE = 5;
@@ -590,7 +593,17 @@ export default function InstrutoresScreen() {
   };
 
   const filtrarInstrutores = () => {
-    return todosInstrutoresMockados.filter((instrutor) => {
+    let instrutores = todosInstrutoresMockados;
+
+    // Filtro por aba (todos ou favoritos)
+    if (activeTab === "favoritos") {
+      instrutores = instrutores.filter((instrutor) =>
+        favoritos.includes(instrutor.id)
+      );
+    }
+
+    // Aplica os outros filtros
+    return instrutores.filter((instrutor) => {
       // Filtro por distância (range)
       if (
         filtroDistanciaAtivo &&
@@ -659,7 +672,7 @@ export default function InstrutoresScreen() {
     }
   };
 
-  // Reset paginação quando filtros mudam
+  // Reset paginação quando filtros ou aba mudam
   useEffect(() => {
     setPage(1);
     setHasMore(true);
@@ -671,6 +684,8 @@ export default function InstrutoresScreen() {
     filtroPrecoMin,
     filtroPrecoMax,
     filtroCategorias,
+    activeTab,
+    favoritos,
   ]);
 
   const renderInstrutorCard = ({ item }: { item: Instrutor }) => {
@@ -730,6 +745,39 @@ export default function InstrutoresScreen() {
 
   const renderHeader = () => (
     <View style={styles.header}>
+      <View style={styles.tabsContainer}>
+        <TouchableOpacity
+          style={[styles.tab, activeTab === "todos" && styles.tabActive]}
+          onPress={() => setActiveTab("todos")}
+        >
+          <ThemedText
+            style={[
+              styles.tabText,
+              activeTab === "todos" && styles.tabTextActive,
+            ]}
+          >
+            Todos
+          </ThemedText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, activeTab === "favoritos" && styles.tabActive]}
+          onPress={() => setActiveTab("favoritos")}
+        >
+          <Ionicons
+            name={activeTab === "favoritos" ? "heart" : "heart-outline"}
+            size={16}
+            color={activeTab === "favoritos" ? "#FFD700" : "#666666"}
+          />
+          <ThemedText
+            style={[
+              styles.tabText,
+              activeTab === "favoritos" && styles.tabTextActive,
+            ]}
+          >
+            Favoritos
+          </ThemedText>
+        </TouchableOpacity>
+      </View>
       <View style={styles.headerRow}>
         <ThemedText style={styles.sectionTitle}>
           Disponíveis ({todosInstrutoresFiltrados.length})
@@ -789,6 +837,37 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     gap: 12,
     width: "100%",
+  },
+  tabsContainer: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 16,
+  },
+  tab: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    backgroundColor: "#F5F5F5",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+  tabActive: {
+    backgroundColor: "#FFD700",
+    borderColor: "#FFD700",
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#666666",
+  },
+  tabTextActive: {
+    color: "#000000",
+    fontWeight: "700",
   },
   headerRow: {
     flexDirection: "row",

@@ -1,4 +1,5 @@
 import { CategoriaBadge } from "@/components/categoria-badge";
+import { useFavorites } from "@/components/favorites-context";
 import { useReservaCart } from "@/components/reserva-cart-context";
 import { ReviewStar } from "@/components/review-star";
 import { ThemedText } from "@/components/themed-text";
@@ -350,7 +351,8 @@ export default function InstrutorDetalhesScreen() {
     categoria: string;
     time: string;
   } | null>(null);
-  const [isFavorited, setIsFavorited] = useState(false);
+  const { isFavorito, toggleFavorito } = useFavorites();
+  const isFavorited = isFavorito(id || "");
   const [showFloatingButton, setShowFloatingButton] = useState(true);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const cart = useReservaCart();
@@ -554,7 +556,7 @@ export default function InstrutorDetalhesScreen() {
                 </ThemedText>
                 <TouchableOpacity
                   style={styles.favoriteButton}
-                  onPress={() => setIsFavorited(!isFavorited)}
+                  onPress={() => toggleFavorito(id || "")}
                 >
                   <Ionicons
                     name={isFavorited ? "heart" : "heart-outline"}
