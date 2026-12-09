@@ -1,50 +1,36 @@
-# Welcome to your Expo app 👋
+# Instrutor Já *(MVP Prototype)*
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile marketplace connecting first-time driver's license candidates and licensed drivers in Brazil with accredited independent driving instructors—designed around Brazil's updated driver education rules (Contran Resolution nº 1.020/2025).
 
-## Get started
+**[Live Web Preview ↗](LINK-DO-SEU-DEPLOY-AQUI)**
 
-1. Install dependencies
+## Preview
 
-   ```bash
-   npm install
-   ```
+<!-- Drag and drop your demo .mp4 video here in GitHub's web editor -->
 
-2. Start the app
+## About the Project
 
-   ```bash
-   npx expo start
-   ```
+**Instrutor Já** makes it easier for students to find, compare, and book practical driving lessons directly with independent, Senatran-accredited instructors—helping reduce licensing costs and bureaucracy.
 
-In the output, you'll find options to open the app in a
+- **AI-Assisted Development:** Built from scratch using **React Native (Expo)** and **AI-assisted workflows in Cursor**, focusing on clean design, smooth navigation, and intuitive user flows.
+- **Current Stage (Mocked Data):** This prototype uses **mocked data** to test the main app experience—including student and instructor sign-up, instructor search, profile checks, and lesson scheduling—before connecting a live backend.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Tech Stack
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Mobile & Web:** React Native, Expo, React, TypeScript, React Native Web
+- **Navigation & UI:** Expo Router, React Navigation, Reanimated, Gesture Handler, React Native Calendars
+- **Tools:** Cursor (AI-assisted coding), ESLint
 
-## Get a fresh project
-
-When you're ready, run:
+## Running Locally
 
 ```bash
-npm run reset-project
-```
+# Install dependencies
+npm install
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+# Start Expo development server
+npm start
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+# Run in the browser, iOS simulator, or Android emulator
+npm run web
+npm run ios
+npm run android
