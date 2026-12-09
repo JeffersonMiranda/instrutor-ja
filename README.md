@@ -7,7 +7,7 @@ A mobile marketplace connecting first-time driver's license candidates and licen
 
 ## Preview
 
-<!-- Drag and drop your demo .mp4 video here in GitHub's web editor -->
+https://github.com/user-attachments/assets/cd438faf-0b27-4208-a9d5-2da6d303a5fb
 
 ## About the Project
 
