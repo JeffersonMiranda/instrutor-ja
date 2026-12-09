@@ -9,8 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "predeploy": "npx expo export -p web",
-    "deploy": "gh-pages -d dist"
+    "predeploy": "npx expo export -p web && touch dist/.nojekyll && cp dist/index.html dist/404.html && mkdir -p dist/assets/fonts && cp dist/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/*.ttf dist/assets/fonts/ && sed -i '' 's|/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/|/assets/fonts/|g' dist/_expo/static/js/web/*.js",
+    "deploy": "gh-pages -d dist -t"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
