@@ -2,7 +2,8 @@
 
 A mobile marketplace connecting first-time driver's license candidates and licensed drivers in Brazil with accredited independent driving instructors—designed around Brazil's updated driver education rules (Contran Resolution nº 1.020/2025).
 
-**[Live Web Preview ↗](https://jeffersonmiranda.github.io/instrutor-ja/)**
+**[Live Web Preview ↗](https://jeffersonmiranda.github.io/instrutor-ja/)**  
+> 💡 **Viewing on desktop?** Switch your browser's DevTools to mobile view for the best experience.
 
 ## Preview
 
@@ -30,7 +31,7 @@ npm install
 # Start Expo development server
 npm start
 
-# Run in the browser, iOS simulator, or Android emulator
+# Run in the browser (use DevTools mobile view on desktop), iOS simulator, or Android emulator
 npm run web
 npm run ios
 npm run android
